@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="nx-build" content="11301454">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b6fa8">
@@ -320,5 +321,8 @@ function edAg(i){const a=i==null?{h:'',t:'',l:''}:{...D.ag[i]};
 $('agadd').onclick=()=>edAg(null);
 rAv();rAt();rAd();rAg();
 </script>
+<div id="nxupd" style="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-160%);z-index:200;display:flex;align-items:center;gap:10px;background:#10324a;color:#fff;padding:10px 10px 10px 16px;border-radius:16px;font:800 14px Nunito,system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .35s;white-space:nowrap">Hay una versión nueva del panel<button id="nxupdb" style="border:0;border-radius:11px;background:#38bdf8;color:#05233a;font:800 13.5px Nunito,system-ui,sans-serif;padding:8px 12px">Actualizar</button></div>
+<script>(function(){var B=document.querySelector('meta[name="nx-build"]').content,last=0,nb=null;function check(){if(Date.now()-last<60000)return;last=Date.now();fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="nx-build" content="([0-9]+)"/);if(m&&m[1]!==B){nb=m[1];document.getElementById('nxupd').style.transform='translate(-50%,0)'}}).catch(function(){})}
+document.getElementById('nxupdb').onclick=function(){location.replace(location.pathname+'?v='+(nb||Date.now()))};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});addEventListener('focus',check);setInterval(check,10*60000);setTimeout(check,4000)})();</script>
 </body>
 </html>
