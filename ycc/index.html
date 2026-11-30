@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="YCC Water Park">
 <title>YCC Water Park · Mapa interactivo</title>
-<meta name="robots" content="noindex, nofollow"><meta name="description" content="Vista previa del mapa interactivo de YCC Water Park: encontrá cada tobogán, pileta, comida y servicio, y llegá caminando dentro del parque.">
+<meta name="robots" content="noindex, nofollow"><link rel="manifest" href="/ycc/manifest.webmanifest"><link rel="apple-touch-icon" href="/ycc/icon-192.png"><meta name="description" content="Vista previa del mapa interactivo de YCC Water Park: encontrá cada tobogán, pileta, comida y servicio, y llegá caminando dentro del parque.">
 <meta property="og:title" content="YCC Water Park · Mapa interactivo"><meta property="og:description" content="Encontrá cada tobogán y llegá caminando dentro del parque.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -511,7 +511,7 @@ $('phs').onclick=async()=>{if(!PHB)return;const f=new File([PHB],'ycc_water_park
 reset(0);setTimeout(()=>toast('Tocá cualquier juego del mapa'),900);
 if('serviceWorker' in navigator&&location.hostname!=='localhost'&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 </script>
-<script>window.NXI={title:'Instalá el mapa del parque',sub:'Abrilo como una app, sin descargar nada',icon:'/icon-192.png',pos:'bottom',offset:12,key:'nx_inst_acuatico_demo',delay:15000,delayIos:22000,busy:function(){return !!document.querySelector('.modal.on,.sheet.on,.nav.on,.arr.on,.clist.on')}};</script><script>// NEXOS · Aviso para instalar la app (Android: botón Instalar · iPhone: cómo "Agregar a inicio")
+<script>window.NXI={title:'Instalá el mapa del parque',sub:'Abrilo como una app, sin descargar nada',icon:'/ycc/icon-192.png',pos:'bottom',offset:12,key:'nx_inst_ycc',delay:30000,delayIos:30000,busy:function(){return !!document.querySelector('.modal.on,.sheet.on,.nav.on,.arr.on,.clist.on,#wel:not(.off)')}};</script><script>// NEXOS · Aviso para instalar la app (Android: botón Instalar · iPhone: cómo "Agregar a inicio")
 // Configuración opcional antes de cargar: window.NXI = { title, sub, icon, pos:'top'|'bottom', offset, key, skip:fn }
 (function () {
   var C = window.NXI || {};
@@ -564,11 +564,11 @@ if('serviceWorker' in navigator&&location.hostname!=='localhost'&&location.proto
 
   addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); dip = e;
-    setTimeout(function () { if (!(C.busy && C.busy())) show(); }, C.delay || 12000);
+    (function w(d){setTimeout(function () { if (C.busy && C.busy()) return w(8000); show(); }, d);})(C.delay || 12000);
   });
   addEventListener('appinstalled', function () { hide(); });
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
-  if (ios) setTimeout(function () { if (C.busy && C.busy()) return; iosText(); show(); }, C.delayIos || 20000);
+  if (ios) (function w(d){setTimeout(function () { if (C.busy && C.busy()) return w(8000); iosText(); show(); }, d);})(C.delayIos || 20000);
 })();
 </script>
 <div class="upd" id="upd"><i></i>Hay una versión nueva del mapa<button id="updb">Actualizar</button><button class="ux" id="updx" aria-label="Cerrar">✕</button></div>
