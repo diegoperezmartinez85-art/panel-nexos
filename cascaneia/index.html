@@ -38,11 +38,21 @@ body.zl .mk:not(.sv) .l{display:block}
 .mk .w{position:absolute;left:62%;top:-9px;font:900 10.5px Nunito;color:#fff;background:#0f2a3a;padding:1px 5px;border-radius:7px;white-space:nowrap;border:1.5px solid #fff}
 .mk .w.ok{background:#16a34a}.mk .w.mid{background:#f59e0b;color:#1c1917}.mk .w.hi{background:#dc2626}.mk .w.off{background:#64748b}
 body.flt .mk:not(.on){opacity:.22;pointer-events:none}body.flt .mk:not(.on) .l,body.flt .mk:not(.on) .w{display:none!important}
-.me{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%);pointer-events:none;display:none}
-.me i{position:absolute;inset:0;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-.me b{position:absolute;inset:-14px;border-radius:50%;background:rgba(37,99,235,.25);animation:pul 2s ease-out infinite}
-@keyframes pul{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
-.me span{position:absolute;left:50%;top:-26px;transform:translateX(-50%);white-space:nowrap;font:900 11px Nunito;background:#2563eb;color:#fff;padding:2px 8px;border-radius:8px}
+.me{position:absolute;left:0;top:0;width:44px;height:53px;pointer-events:none;display:none;z-index:6}
+.me .pu{position:absolute;left:50%;bottom:-6px;width:46px;height:18px;margin-left:-23px;border-radius:50%;background:rgba(37,99,235,.28);animation:pul 2s ease-out infinite}
+@keyframes pul{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+.me .ch{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .15s}
+.me.flip .ch{transform:scaleX(-1)}
+.me .ch svg{width:44px;height:53px;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.me.walk .bd{animation:bob .32s ease-in-out infinite alternate}
+.me.walk .f1{animation:st .32s infinite alternate}.me.walk .f2{animation:st .32s infinite alternate-reverse}
+@keyframes bob{to{transform:translateY(-2.5px) rotate(3deg)}}
+@keyframes st{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+body.arr .me .ch{animation:jump .45s ease-out 2}
+@keyframes jump{40%{transform:translateY(-14px)}}
+.me .lb{position:absolute;left:50%;bottom:100%;margin-bottom:6px;transform:translateX(-50%);white-space:nowrap;font:900 11px Nunito;background:#2563eb;color:#fff;padding:3px 9px;border-radius:9px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.me.walk .lb{display:none}
+.me.live .lb{background:#16a34a}
 /* top */
 .top{position:fixed;left:0;right:0;top:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:linear-gradient(180deg,rgba(255,255,255,.97) 70%,rgba(255,255,255,.0));pointer-events:none}
 .top>*{pointer-events:auto}
@@ -313,6 +323,10 @@ const T={
  sponsor:{pt:'Oferta no parque',es:'Oferta en el parque',en:'In-park offer'},
  walkmin:{pt:'{m} min a pé',es:'{m} min a pie',en:'{m} min walk'},
  to:{pt:'até ',es:'hasta ',en:'to '},
+ almost:{pt:'Quase lá!',es:'¡Ya casi!',en:'Almost there!'},
+ arrived:{pt:'Você chegou!',es:'¡Llegaste!',en:"You're here!"},
+ demo:{pt:'Simulação: assim o mapa acompanha você caminhando pelo parque',es:'Simulación: así el mapa te acompaña caminando por el parque',en:'Simulation: this is how the map follows you around the park'},
+ tracking:{pt:'GPS ativado: o mapa acompanha você',es:'GPS activado: el mapa te sigue',en:'GPS on: the map follows you'},
  end:{pt:'Encerrar',es:'Terminar',en:'End'},
  mehere:{pt:'Você está aqui',es:'Estás acá',en:'You are here'},
  notin:{pt:'Você não está no parque agora. Mostrando a partir da Entrada Principal.',es:'No estás en el parque ahora. Te mostramos desde la entrada principal.',en:"You're not at the park right now. Showing from the Main Entrance."},
@@ -357,7 +371,7 @@ const BOTH=()=>78;
 function fitS(){vw=stage.clientWidth;vh=stage.clientHeight;const top=TOPH(),bot=BOTH();const fx=vw<vh?[470,40,1130,680]:[150,40,1180,690];let s=Math.min(vw/(fx[2]-fx[0]),(vh-top-bot)/(fx[3]-fx[1]));if(vw<vh)s=Math.max(s,(vh-top-bot)/(fx[3]-fx[1])*.72);const cx=(fx[0]+fx[2])/2,cy=(fx[1]+fx[3])/2;return{s,x:vw/2-cx*s,y:top+(vh-top-bot)/2-cy*s}}
 function clamp(){const m=.45;tx=Math.min(vw*m,Math.max(vw*(1-m)-1400*sc,tx));ty=Math.min(vh*m,Math.max(vh*(1-m)-720*sc,ty))}
 let raf=0;
-function apply(){world.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;document.body.classList.toggle('zl',sc>1.35);for(const m of MK){m.el.style.transform=`translate(${m.p.x*sc+tx}px,${m.p.y*sc+ty}px) translate(-50%,-50%)`}if(me.on)$('me').style.transform=`translate(${me.x*sc+tx}px,${me.y*sc+ty}px) translate(-50%,-50%)`}
+function apply(){world.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;document.body.classList.toggle('zl',sc>1.35);for(const m of MK){m.el.style.transform=`translate(${m.p.x*sc+tx}px,${m.p.y*sc+ty}px) translate(-50%,-50%)`}if(me.on)$('me').style.transform=`translate(${me.x*sc+tx}px,${me.y*sc+ty}px) translate(-50%,-92%)`}
 const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;apply()})};
 function go(s,x,y,ms=420){cancelAnimationFrame(anim);const s0=sc,x0=tx,y0=ty,t0=performance.now();if(!ms){sc=s;tx=x;ty=y;clamp();apply();return}
  (function f(now){const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);sc=s0+(s-s0)*e;tx=x0+(x-x0)*e;ty=y0+(y-y0)*e;clamp();apply();if(k<1)anim=requestAnimationFrame(f)})(t0)}
@@ -368,7 +382,7 @@ function flyTo(x,y,s){s=Math.min(maxS,Math.max(s||sc,1.6));const top=TOPH(),bot=
 function flyBox(pts){let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])});const pad=60,top=TOPH()+20,bot=vh-sheetTop()+20;const L0=innerWidth>=760&&$('sheet').classList.contains('on')?440:0;const s=Math.min(maxS,Math.min((vw-L0-pad*2)/Math.max(80,c-a),(vh-top-bot-pad)/Math.max(60,d-b)));go(s,L0+(vw-L0)/2-(a+c)/2*s,top+(vh-top-bot)/2-(b+d)/2*s,600)}
 // gestures
 const pts=new Map();let pinch=null,moved=0,lastTap=0;
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.mk'))return;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;cancelAnimationFrame(anim);if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:sc,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,tx,ty}}else stage.classList.add('drag')});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.mk'))return;follow=false;stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;cancelAnimationFrame(anim);if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:sc,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,tx,ty}}else stage.classList.add('drag')});
 stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
  if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const s=Math.min(maxS,Math.max(minS,pinch.s*d/pinch.d));const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;const k=s/pinch.s;sc=s;tx=cx-(pinch.cx-pinch.tx)*k;ty=cy-(pinch.cy-pinch.ty)*k;clamp();sched();moved+=10}
  else if(pts.size===1){tx+=dx;ty+=dy;moved+=Math.abs(dx)+Math.abs(dy);clamp();sched()}});
@@ -386,7 +400,7 @@ function buildMarkers(){ov.innerHTML='';MK.length=0;
   const st=S.st[p.id];if(st&&p.wait&&!(st.s==='open'&&!st.w)){const w=wcls(st);const b=document.createElement('div');b.className='w '+w[0];b.innerHTML=w[1].length>10?'<span style="display:inline-block;width:10px;height:10px;vertical-align:-1px">'+w[1]+'</span>':w[1];el.appendChild(b)}
   el.onclick=e=>{e.stopPropagation();openPoi(p.id)};ov.appendChild(el);MK.push({p,el})});
  // me
- const m=document.createElement('div');m.className='me';m.id='me';m.innerHTML=`<b></b><i></i><span>${t('mehere')}</span>`;ov.appendChild(m);
+ const m=document.createElement('div');m.className='me';m.id='me';m.innerHTML=`<div class="pu"></div><div class="ch"><svg viewBox="0 0 40 48"><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs><ellipse class="f1" cx="14" cy="44.5" rx="4.2" ry="2.6" fill="#f97316"/><ellipse class="f2" cx="26" cy="44.5" rx="4.2" ry="2.6" fill="#f97316"/><g class="bd"><path d="M20 2C13 12 6 19 6 28a14 14 0 0 0 28 0C34 19 27 12 20 2z" fill="url(#gd)" stroke="#fff" stroke-width="2"/><ellipse cx="13" cy="17" rx="2" ry="4" fill="#fff" opacity=".6" transform="rotate(20 13 17)"/><path d="M7 22h26" stroke="#f97316" stroke-width="2"/><circle cx="15" cy="22" r="4.4" fill="#e0f2fe" stroke="#f97316" stroke-width="2"/><circle cx="25" cy="22" r="4.4" fill="#e0f2fe" stroke="#f97316" stroke-width="2"/><circle cx="16" cy="22.6" r="1.7" fill="#0f2a3a"/><circle cx="26" cy="22.6" r="1.7" fill="#0f2a3a"/><path d="M16 29q4 3.4 8 0" stroke="#0f2a3a" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="35" rx="15.5" ry="5" fill="none" stroke="#ef4444" stroke-width="4.2"/><ellipse cx="20" cy="35" rx="15.5" ry="5" fill="none" stroke="#fff" stroke-width="4.2" stroke-dasharray="6 7"/></g></svg></div><span class="lb">${t('mehere')}</span>`;if(me.on){m.style.display='block';m.classList.toggle('flip',me.dir<0);if(me.real)m.classList.add('live');if(route&&!route.done&&walkAnim)m.classList.add('walk')}ov.appendChild(m);
  filt();apply()}
 function filt(){document.body.classList.toggle('flt',cat!=='all');MK.forEach(m=>{m.el.classList.toggle('on',cat==='all'||m.p.k===cat);m.el.classList.toggle('sel',sel===m.p.id)})}
 function buildChips(){const c=$('chips');c.innerHTML='';const list=[['all',t('all'),'#0f2a3a',IC.all]].concat(Object.keys(C.CAT).filter(k=>k!=='entr').map(k=>[k,C.CAT[k][L],C.CAT[k].c,IC[C.CAT[k].ic]]));
@@ -428,23 +442,61 @@ function nearest(x,y){let best=null,bd=1e9;for(const k in N){const d=Math.hypot(
 function dijkstra(a,b){const dist={},prev={},Q=new Set(Object.keys(N));for(const k in N)dist[k]=1e12;dist[a]=0;
  while(Q.size){let u=null,ud=1e13;for(const k of Q)if(dist[k]<ud){ud=dist[k];u=k}if(!u||u===b)break;Q.delete(u);for(const [v,d] of ADJ[u])if(Q.has(v)&&dist[u]+d<dist[v]){dist[v]=dist[u]+d;prev[v]=u}}
  const path=[];let u=b;while(u){path.unshift(u);if(u===a)break;u=prev[u]}return path}
-const me={on:false,x:0,y:0};
-let route=null;
-function showMe(x,y){me.on=true;me.x=x;me.y=y;$('me').style.display='block';apply()}
-function routeTo(id){const p=P[id];if(!me.on)showMe(P.p3.x+14,P.p3.y+22);
- const a=nearest(me.x,me.y),b=nearest(p.x,p.y);const path=dijkstra(a,b).map(k=>N[k]);const pts=[[me.x,me.y],...path,[p.x,p.y]];
- let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);const m=Math.round(len*C.M_PER_UNIT),min=Math.max(1,Math.round(m/70));
- const d='M'+pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' L');
+const me={on:false,x:0,y:0,real:false,dir:1};
+let route=null,walkAnim=0,follow=false,watchId=null;
+// --- georeference: 3 control points (satellite) -> illustrated map units (affine) ---
+const G0=[-26.8380,-49.0160],MLAT=111320,MLNG=111320*Math.cos(G0[0]*Math.PI/180);
+const CPS=[[-26.83802,-49.01694,1046,270],[-26.83843,-49.01430,598,538],[-26.83928,-49.01685,486,236]];
+const en=(la,lo)=>[(lo-G0[1])*MLNG,(la-G0[0])*MLAT];
+const AFF=(function(){const A=CPS.map(c=>{const [e,n]=en(c[0],c[1]);return[e,n,1]});
+ const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+ const solve=v=>{const D=det(A);return [0,1,2].map(i=>det(A.map((r,k)=>r.map((x,j)=>j===i?v[k]:x)))/D)};
+ return{x:solve(CPS.map(c=>c[2])),y:solve(CPS.map(c=>c[3]))}})();
+function ll2xy(la,lo){const [e,n]=en(la,lo);return[AFF.x[0]*e+AFF.x[1]*n+AFF.x[2],AFF.y[0]*e+AFF.y[1]*n+AFF.y[2]]}
+const inPark=(la,lo)=>la>-26.8405&&la<-26.8333&&lo>-49.0195&&lo<-49.0115;
+// snap a point to the nearest walkway segment
+function snap(x,y){let best=[x,y],bd=1e9;for(const [a,b] of C.EDGES){const A=N[a],B=N[b];const dx=B[0]-A[0],dy=B[1]-A[1];const k=Math.max(0,Math.min(1,((x-A[0])*dx+(y-A[1])*dy)/(dx*dx+dy*dy)));const px=A[0]+dx*k,py=A[1]+dy*k;const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=[px,py]}}return best}
+function setMe(x,y){if(x<me.x-.3)me.dir=-1;else if(x>me.x+.3)me.dir=1;me.on=true;me.x=x;me.y=y;const el=$('me');el.style.display='block';el.classList.toggle('flip',me.dir<0);apply();
+ if(follow){const top=TOPH(),bot=vh-BOTH()-40;const cx=vw/2,cy=(top+bot)/2;tx+=(cx-(x*sc+tx))*.12;ty+=(cy-(y*sc+ty))*.12;clamp();apply()}}
+function showMe(x,y){setMe(x,y)}
+const plen=pts=>{let l=0;for(let i=1;i<pts.length;i++)l+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return l};
+function pathTo(id){const p=P[id];const a=nearest(me.x,me.y),b=nearest(p.x,p.y);let path=dijkstra(a,b).map(k=>N[k]);
+ // skip the first node if it is behind us
+ if(path.length>1&&Math.hypot(path[1][0]-me.x,path[1][1]-me.y)<Math.hypot(path[1][0]-path[0][0],path[1][1]-path[0][1]))path=path.slice(1);
+ return[[me.x,me.y],...path,[p.x,p.y]]}
+function drawRoute(pts,id){const p=P[id];const d='M'+pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' L');
  $('rg').innerHTML=`<path class="rt0" d="${d}"/><path class="rt1" d="${d}"/><circle cx="${p.x}" cy="${p.y}" r="9" fill="none" stroke="#2563eb" stroke-width="3"/>`;
- route={id,min,m};$('rbt').textContent=t('walkmin',{m:min})+' · '+m+' m';$('rbs').textContent=t('to')+nm(p);
+ const m=Math.round(plen(pts)*C.M_PER_UNIT),min=Math.max(1,Math.round(m/70));route.min=min;route.m=m;
+ $('rbt').textContent=m<12?t('almost'):t('walkmin',{m:min})+' · '+m+' m';$('rbs').textContent=t('to')+nm(p)}
+function routeTo(id){const p=P[id];cancelAnimationFrame(walkAnim);document.body.classList.remove('arr');
+ const demo=!me.real;if(demo)setMe(P.p3.x+14,P.p3.y+22);
+ route={id,min:0,m:0,demo};const pts=pathTo(id);drawRoute(pts,id);
  closeSheet();sel=id;filt();$('rbar').classList.add('on');$('dock').style.visibility='hidden';C.ev('route',{id});
- flyBox(pts)}
-function endRoute(){route=null;$('rg').innerHTML='';$('rbar').classList.remove('on');$('dock').style.visibility='';sel=null;filt()}
+ flyBox(pts);
+ if(demo){setTimeout(()=>{if(route&&route.id===id){toast(t('demo'),3400);setTimeout(()=>{if(route&&route.id===id)demoWalk(pts,id)},900)}},700)}}
+function demoWalk(pts,id){const L0=plen(pts),dur=Math.min(16000,Math.max(6000,L0*22)),t0=performance.now();follow=true;$('me').classList.add('walk');
+ if(sc<1.8){const s=1.9,k=s/sc;go(s,vw/2-pts[0][0]*s,(TOPH()+vh-BOTH())/2-pts[0][1]*s,500)}
+ (function f(now){if(!route||route.id!==id)return;const k=Math.min(1,(now-t0)/dur);let d=k*L0,i=1;
+  while(i<pts.length-1&&d>Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])){d-=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);i++}
+  const A=pts[i-1],B=pts[i],sl=Math.hypot(B[0]-A[0],B[1]-A[1])||1,r=Math.min(1,d/sl);const x=A[0]+(B[0]-A[0])*r,y=A[1]+(B[1]-A[1])*r;
+  setMe(x,y);drawRoute([[x,y],...pts.slice(i)],id);
+  if(k<1)walkAnim=requestAnimationFrame(f);else arrive(id)})(t0)}
+function arrive(id){const p=P[id];$('me').classList.remove('walk');document.body.classList.add('arr');follow=false;$('rg').innerHTML='';
+ const st=S.st[id];let extra='';if(p.wait&&st)extra=st.s!=='open'?' · '+(st.s==='maint'?t('maint'):t('closed')):' · '+(st.w?t('wait',{m:st.w}):t('nowait'));
+ $('rbt').textContent=t('arrived');$('rbs').textContent=nm(p)+extra;try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+ if(route)route.done=true;setTimeout(()=>document.body.classList.remove('arr'),1400)}
+function endRoute(){cancelAnimationFrame(walkAnim);follow=false;$('me').classList.remove('walk');route=null;$('rg').innerHTML='';$('rbar').classList.remove('on');$('dock').style.visibility='';sel=null;filt()}
 $('rbx').onclick=endRoute;
-$('bme').onclick=()=>{const fallback=()=>{showMe(P.p3.x+14,P.p3.y+22);flyTo(me.x,me.y,2.2);toast(t('notin'),3200)};
- if(!navigator.geolocation)return fallback();navigator.geolocation.getCurrentPosition(pos=>{const la=pos.coords.latitude,lo=pos.coords.longitude;
-  // park bounding box (approx.)
-  if(la<-26.94&&la>-26.95&&lo>-49.0&&lo<-48.98){fallback()}else fallback()},fallback,{timeout:6000,maximumAge:60000})};
+$('rbar').onclick=e=>{if(e.target.id!=='rbx'&&route&&route.done)openPoi(route.id)};
+function onPos(pos){const la=pos.coords.latitude,lo=pos.coords.longitude;
+ if(!inPark(la,lo)){if(!me.real&&!me.on){setMe(P.p3.x+14,P.p3.y+22);flyTo(me.x,me.y,2.2);toast(t('notin'),3600)}return}
+ const first=!me.real;me.real=true;const [x,y]=snap(...ll2xy(la,lo));setMe(x,y);$('me').classList.add('live');
+ if(first){follow=true;flyTo(x,y,2.4);toast(t('tracking'),2600)}
+ if(route&&!route.done){if(Math.hypot(P[route.id].x-x,P[route.id].y-y)<16)arrive(route.id);else drawRoute(pathTo(route.id),route.id)}}
+$('bme').onclick=()=>{if(me.on){follow=true;flyTo(me.x,me.y,Math.max(sc,2.2));if(!me.real&&!watchId)toast(t('notin'),3200);if(watchId!==null)return}
+ const fallback=()=>{if(!me.on){setMe(P.p3.x+14,P.p3.y+22);flyTo(me.x,me.y,2.2)}toast(t('notin'),3600)};
+ if(!navigator.geolocation)return fallback();
+ try{watchId=navigator.geolocation.watchPosition(onPos,()=>{watchId=null;fallback()},{enableHighAccuracy:true,maximumAge:3000,timeout:15000})}catch(e){fallback()}};
 
 // ---------- search ----------
 const q=$('q');
