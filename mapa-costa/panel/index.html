@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d2b22">
+<title>Costa Esmeralda · Panel del mapa</title>
+<link rel="icon" href="/mapa-costa/ce-logo-192.png">
+<style>
+:root{--g:#2f9a72;--g2:#3fb489;--ink:#12241d;--mut:#66786f;--line:#e2ebe6;--bg:#f3f7f5;--side:#0d2b22;--red:#e11d48;--amb:#d97706}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font:500 14.5px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+#login{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(120% 90% at 20% 0%,#1f7a5a 0%,#0d2b22 62%)}
+#login.off{display:none}
+.lg{width:100%;max-width:400px;background:#fff;border-radius:26px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.lg img{width:60px;height:60px;border-radius:16px}
+.lg h1{font-size:26px;line-height:1.15;margin-top:14px}.lg h1 small{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--g);margin-bottom:4px;font-weight:800}
+.lg p{color:var(--mut);margin:8px 0 18px}
+.lg .f{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:#f3f7f5;margin-bottom:10px;color:var(--mut)}
+.bigb{width:100%;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;font-weight:800;font-size:16px;box-shadow:0 10px 22px rgba(47,154,114,.35);margin-top:6px}
+.lg .disc{font-size:11.5px;color:#8fa198;text-align:center;margin-top:14px}
+.app{display:grid;grid-template-columns:1fr;min-height:100vh}
+@media (min-width:1280px){.app{grid-template-columns:1fr 410px}}
+main{padding:0 22px 110px;max-width:980px;width:100%;margin:0 auto}
+.ph{position:sticky;top:0;z-index:25;margin:0 -22px 18px;padding:calc(10px + env(safe-area-inset-top)) 22px 10px;background:linear-gradient(135deg,#1e6f52,var(--g2));color:#fff;box-shadow:0 8px 24px rgba(20,70,50,.22);display:flex;align-items:center;gap:12px}
+.ph img{width:42px;height:42px;border-radius:12px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.ph .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.85;font-weight:800}.ph .t{font-size:20px;font-weight:800;line-height:1.1}
+.ph .pn{font-size:9.5px;letter-spacing:.14em;background:rgba(255,255,255,.22);padding:3px 7px;border-radius:6px;font-weight:800;margin-left:6px;vertical-align:middle}
+.ph .sp{flex:1}
+.ph a{color:#fff;font-weight:700;font-size:13px;background:rgba(255,255,255,.16);padding:8px 12px;border-radius:11px;text-decoration:none;white-space:nowrap}
+@media (min-width:1280px){.ph a.mp{display:none}}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 24px rgba(16,60,40,.1);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+@media (min-width:1280px){.bnav{right:410px}}
+.bnav .navi{max-width:760px;margin:0 auto;display:flex;gap:2px}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:13px;color:var(--mut);font-weight:800;font-size:11.5px;position:relative;min-width:0}
+.bnav svg{width:23px;height:23px}
+.bnav .on{color:var(--g);background:#e3f4ec}
+h2{font-size:21px;margin:4px 0 4px}
+.lead{color:var(--mut);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.kpi span{display:block;font-size:12px;color:var(--mut);font-weight:700}
+.kpi b{display:block;font-size:28px;font-weight:800;margin-top:2px;letter-spacing:-.5px}
+.kpi small{color:var(--g);font-weight:800;font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px}
+.card h3{font-size:15.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;font-size:12px;color:var(--mut);font-weight:700}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:860px){.two{grid-template-columns:1fr 1fr}}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0}.bar .n{width:110px;font-weight:700;font-size:13px;flex:none}.bar .tr{flex:1;height:10px;border-radius:6px;background:#eef3f0;overflow:hidden}.bar .tr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--g2),var(--g))}.bar .v{width:40px;text-align:right;font-weight:800;font-size:13px}
+.feed{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
+.fe{display:flex;gap:10px;align-items:center;font-size:13px}.fe i{width:8px;height:8px;border-radius:50%;background:var(--g2);flex:none}.fe em{margin-left:auto;font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
+.wx{display:flex;gap:14px;align-items:center}.wx .t{font-size:38px;font-weight:800}.wx .d{color:var(--mut);font-size:13px}
+.alert{margin-top:12px;border-radius:14px;padding:11px 13px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-weight:600;font-size:13.5px}
+.alert.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 16px;border-radius:13px;background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(47,154,114,.28)}
+.btn.sec{background:#eef3f0;color:var(--ink);box-shadow:none}
+.btn.red{background:#fee2e2;color:#b91c1c;box-shadow:none}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ad{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.ad:first-of-type{border-top:0}
+.ad .lo{width:48px;height:48px;border-radius:13px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;overflow:hidden}.ad .lo img{width:100%;height:100%;object-fit:cover}
+.ad .tx{flex:1;min-width:0}.ad b{display:block}.ad .pl{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:11px;font-weight:800;background:#eef3f0;color:#3c5a4d;border-radius:7px;padding:2px 7px}
+.tag.d{background:#f1f5f9;color:#64748b}
+.ad .st{text-align:right;font-size:12px;color:var(--mut);min-width:96px}.ad .st b{font-size:15px;color:var(--ink)}
+.sw{position:relative;width:46px;height:28px;border-radius:15px;background:#cbd5d0;flex:none;transition:.2s}.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.sw.on{background:var(--g2)}.sw.on::after{left:21px}
+label.f{display:block;font-size:12.5px;font-weight:800;color:#3c5a4d;margin:12px 0 5px}
+input[type=text],input[type=url],input[type=time],textarea,select{width:100%;border:1px solid var(--line);background:#fafcfb;border-radius:12px;padding:10px 12px;outline:none}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(63,180,137,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px}
+.chip.on{background:#e3f4ec;border-color:var(--g2);color:#1e6f52}
+.colors{display:flex;gap:8px}.colors button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}.colors button.on{box-shadow:0 0 0 2px var(--ink)}
+.prev{margin-top:14px;border-radius:18px;background:#121217;color:#e8e8ec;padding:12px;display:flex;gap:10px;align-items:center;border-left:4px solid var(--ac)}
+.prev .lo{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#0b0b0e;overflow:hidden;flex:none}.prev .lo img{width:100%;height:100%;object-fit:cover}
+.prev small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a8a99;font-weight:700}.prev b{display:block;font-size:14px}.prev span{font-size:12px;color:#8a8a99}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,25,20,.5);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+@media (min-width:700px){.modal{align-items:center}}
+.mc{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.mc{border-radius:24px}}
+.mc h3{font-size:18px;margin-bottom:4px}
+.ni{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}.ni:first-of-type{border-top:0}
+.ni .k{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.ni .tx{flex:1}.ni p{color:var(--mut);font-size:13px}
+.tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.flags{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.flags button{border:2px solid var(--line);border-radius:14px;padding:10px 6px;background:#fff;font-weight:800;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.flags button i{width:22px;height:22px;border-radius:50%}
+.flags button.on{border-color:var(--ink);background:#f8faf9}
+.svr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.svr:first-of-type{border-top:0}.svr .tx{flex:1}.svr input{max-width:150px}
+.phone{display:none}
+@media (min-width:1280px){.phone{display:flex;position:sticky;top:0;height:100vh;align-items:center;justify-content:center;background:#0d2b22;flex-direction:column;gap:10px}
+ .phone .fr{width:360px;height:740px;border-radius:44px;border:10px solid #04120d;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.5);background:#000}
+ .phone iframe{width:100%;height:100%;border:0}.phone p{color:#9fc5b5;font-size:12.5px;font-weight:700}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:#12241d;color:#fff;padding:11px 16px;border-radius:13px;font-weight:700;z-index:70;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.empty{color:var(--mut);font-size:13.5px;padding:8px 0}
+.foot{margin-top:22px;color:var(--mut);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div id="login"><div class="lg">
+ <img src="/mapa-costa/ce-logo-192.png" alt="">
+ <h1><small>Panel del mapa</small>Costa Esmeralda</h1>
+ <p>Patrocinios, avisos al instante, estado de la playa y de los servicios, agenda y estadísticas del mapa de lotes.</p>
+ <div class="f">Usuario: administración</div>
+ <button class="bigb" id="enter">Entrar a la demostración</button>
+ <div class="disc">Versión de demostración · los cambios se ven al instante en el mapa abierto en este mismo navegador</div>
+</div></div>
+<div class="app">
+<main>
+ <div class="ph"><img src="/mapa-costa/ce-logo-192.png" alt=""><div><div class="k">Panel del mapa <span class="pn">DEMO</span></div><div class="t">Costa Esmeralda</div></div><div class="sp"></div><a class="mp" href="/mapa-costa/" target="_blank">Ver mapa</a></div>
+ <section id="v"></section>
+ <div class="foot">Panel hecho con Nexos · <button id="rst" style="color:var(--g);font-weight:700;font-size:12px">Restablecer demostración</button></div>
+</main>
+<div class="phone"><div class="fr"><iframe id="ph" src="/mapa-costa/?embed=1" title="Mapa en vivo"></iframe></div><p>Mapa en vivo: lo que cargás aparece al instante</p></div>
+</div>
+<nav class="bnav"><div class="navi" id="nav"></div></nav>
+<div class="modal" id="md"><div class="mc" id="mc"></div></div>
+<div class="toast" id="toast"></div>
+<script src="/mapa-costa/ce-live.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BAR={1:'Ecuestre',2:'Deportivo I',3:'Deportivo II',4:'Senderos I',5:'Bosque',6:'Senderos III',7:'Golf II',8:'Golf I',9:'Residencial I',10:'Senderos II',11:'Senderos IV',12:'Residencial II',13:'Marítimo I'};
+const POIS=['Acceso Puesto 1 · Ruta 11','Acceso Puesto 2 · Ruta 11','Club House Golf','Club House Deportivo y gimnasio','Canchas de tenis, paddle y fútbol','Proveeduría','Administración comercial','Capilla','Ecuestre · Polo','Parador Punta Norte','Parador Cabo Suelto','Palenque de playa'];
+const PLACES={inicio:'Inicio del mapa',franja:'Franja sobre el mapa',ficha:'Ficha del lote',recorrido:'Recorrido interno',punto:'Pin en el mapa'};
+const COLORS=['#10b981','#06b6d4','#6366f1','#f59e0b','#ef4444','#ec4899','#84cc16','#f5c842'];
+let S=CE.load(),view='resumen';
+const I={
+ resumen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ patro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>',
+ avisos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg>',
+ playa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+ agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>'};
+const NAV=[['resumen','Resumen'],['patro','Patrocinios'],['avisos','Avisos'],['playa','Playa y servicios'],['agenda','Agenda']];
+function nav(){$('#nav').innerHTML=NAV.map(([k,t])=>'<button data-v="'+k+'" class="'+(k===view?'on':'')+'">'+I[k]+'<span>'+t+'</span></button>').join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)})}
+function save(msg){CE.save(S);if(msg)toast(msg);render()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function ago(ts){const m=Math.round((Date.now()-ts)/60000);if(m<1)return'recién';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';return'hace '+Math.round(h/24)+' d'}
+function evCount(type,f){return CE.evs().filter(e=>e.type===type&&(!f||f(e))).length}
+function render(){nav();({resumen:vResumen,patro:vPatro,avisos:vAvisos,playa:vPlaya,agenda:vAgenda})[view]()}
+// ---------- Resumen
+let WX=null;
+function vResumen(){const ev=CE.evs();const taps=(S.ads||[]).reduce((a,x)=>a+(x.taps||0),0)+evCount('ad_tap');
+ const k=[['Visitas hoy',412+evCount('visita'),'+18% vs. ayer'],['Lotes buscados',286+evCount('busqueda')+evCount('lote'),'hoy'],['Recorridos internos',74+evCount('recorrido'),'hoy'],['Toques a patrocinios',taps,'acumulado']];
+ const base={'Senderos II':48,'Golf I':41,'Residencial I':37,'Senderos IV':33,'Deportivo II':26,'Ecuestre':22};ev.forEach(e=>{if((e.type==='busqueda'||e.type==='lote')&&BAR[e.b])base[BAR[e.b]]=(base[BAR[e.b]]||0)+1});
+ const top=Object.entries(base).sort((a,b)=>b[1]-a[1]).slice(0,6);const mx=top[0][1];
+ const lbl={visita:()=>'Alguien abrió el mapa',busqueda:e=>'Buscaron el lote '+e.n+(BAR[e.b]?' en '+BAR[e.b]:''),lote:e=>'Abrieron la ficha del lote '+e.n+' · '+(BAR[e.b]||''),recorrido:e=>'Recorrido interno al lote '+e.n+' · '+(BAR[e.b]||''),ad_tap:e=>'Tocaron el patrocinio de '+(e.brand||(S.ads.find(a=>a.id===e.id)||{}).brand||''),ad_view:e=>'Se vio un patrocinio ('+(PLACES[e.place]||e.place)+')',aviso_visto:()=>'Un vecino vio un aviso emergente',aviso_leido:()=>'Leyeron las novedades',novedades:()=>'Abrieron las novedades',poi:e=>'Abrieron '+e.t};
+ const feed=ev.filter(e=>lbl[e.type]&&e.type!=='ad_view').slice(0,14);
+ $('#v').innerHTML='<h2>Resumen</h2><p class="lead">Cómo usan el mapa hoy los vecinos y las visitas.</p><div class="grid">'+k.map(x=>'<div class="kpi"><span>'+x[0]+'</span><b>'+x[1].toLocaleString('es-AR')+'</b><small>'+x[2]+'</small></div>').join('')+'</div>'+
+ '<div class="two"><div class="card"><h3>Clima y mar <span class="r">Costa Esmeralda</span></h3><div id="wxb"><p class="empty">Cargando clima…</p></div></div>'+
+ '<div class="card"><h3>Barrios más buscados <span class="r">hoy</span></h3>'+top.map(([n,v])=>'<div class="bar"><span class="n">'+n+'</span><span class="tr"><i style="width:'+Math.round(v/mx*100)+'%"></i></span><span class="v">'+v+'</span></div>').join('')+'</div></div>'+
+ '<div class="card"><h3>Actividad en vivo <span class="r">de esta demostración</span></h3><div class="feed">'+(feed.length?feed.map(e=>'<div class="fe"><i></i>'+esc(lbl[e.type](e))+'<em>'+ago(e.ts)+'</em></div>').join(''):'<p class="empty">Abrí el mapa, buscá un lote o tocá un patrocinio y lo vas a ver acá.</p>')+'</div></div>';
+ wxBox()}
+async function loadWx(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-37.016&longitude=-56.795&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&hourly=precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=12&timezone=America%2FArgentina%2FBuenos_Aires');WX=await r.json();if(view==='resumen')wxBox()}catch(e){}}
+function wxBox(){const el=$('#wxb');if(!el)return;if(!WX){el.innerHTML='<p class="empty">Cargando clima…</p>';return}const c=WX.current,h=WX.hourly;
+ const pr=Math.max(...h.precipitation_probability),gu=Math.max(...h.wind_gusts_10m),st=h.weather_code.some(x=>x>=95);
+ let al='',tpl=null;if(st){al='Posible tormenta en las próximas 12 h.';tpl='tormenta'}else if(gu>=50){al='Ráfagas de hasta '+Math.round(gu)+' km/h en las próximas 12 h.';tpl='viento'}else if(pr>=60){al='Probabilidad de lluvia de '+pr+'% en las próximas 12 h.';tpl='lluvia'}
+ el.innerHTML='<div class="wx"><div class="t">'+Math.round(c.temperature_2m)+'°</div><div class="d">Viento '+Math.round(c.wind_speed_10m)+' km/h · ráfagas '+Math.round(c.wind_gusts_10m)+' km/h<br>Lluvia próximas 12 h: hasta '+pr+'%</div></div>'+
+ (al?'<div class="alert">'+al+'<div class="row" style="margin-top:8px"><button class="btn sm" id="prep">Preparar aviso para los vecinos</button></div></div>':'<div class="alert ok">Sin alertas en las próximas 12 horas.<div class="row" style="margin-top:8px"><button class="btn sm sec" id="prep">Preparar aviso de clima igual</button></div></div>');
+ $('#prep').onclick=()=>newsForm(TPL[tpl||'lluvia'])}
+// ---------- Patrocinios
+function adStats(a){const v=(a.views||0)+evCount('ad_view',e=>e.id===a.id),t=(a.taps||0)+evCount('ad_tap',e=>e.id===a.id);return[v,t,v?(t/v*100).toFixed(1).replace('.',','):'0']}
+function lo(a){return a.img?'<img src="'+a.img+'" alt="">':esc((a.brand||'?').trim()[0])}
+function vPatro(){const ads=S.ads||[];
+ $('#v').innerHTML='<h2>Patrocinios</h2><p class="lead">Espacios que se pueden vender: al abrir el mapa, en la franja, en la ficha de cada lote, en el recorrido y como pin en el mapa.</p>'+
+ '<div class="row"><button class="btn" id="nad">+ Nuevo patrocinio</button></div>'+
+ '<div class="card">'+(ads.length?ads.map(a=>{const [v,t,r]=adStats(a);return '<div class="ad"><span class="lo" style="background:'+a.color+'">'+lo(a)+'</span><div class="tx"><b>'+esc(a.brand)+(a.demo?' <span class="tag d">ejemplo</span>':'')+'</b><span style="color:var(--mut);font-size:13px">'+esc(a.title)+'</span><div class="pl">'+a.places.map(p=>'<span class="tag">'+PLACES[p]+'</span>').join('')+'<span class="tag d">'+(a.barrios&&a.barrios.length?a.barrios.map(b=>BAR[b]).join(', '):'Todos los barrios')+'</span></div></div>'+
+ '<div class="st"><b>'+v.toLocaleString('es-AR')+'</b> vistas<br><b>'+t.toLocaleString('es-AR')+'</b> toques · '+r+'%</div><div class="row" style="flex-direction:column;gap:6px"><button class="sw '+(a.active?'on':'')+'" data-tg="'+a.id+'" aria-label="Activo"></button><button class="btn sm sec" data-ed="'+a.id+'">Editar</button></div></div>'}).join(''):'<p class="empty">Todavía no hay patrocinios.</p>')+'</div>';
+ $('#nad').onclick=()=>adForm(null);
+ document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const a=S.ads.find(x=>x.id===b.dataset.tg);a.active=!a.active;save(a.active?'Patrocinio activado':'Patrocinio pausado')});
+ document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>adForm(S.ads.find(x=>x.id===b.dataset.ed)))}
+function adForm(a){const isNew=!a;a=a?JSON.parse(JSON.stringify(a)):{id:'a'+Date.now(),brand:'',color:COLORS[1],img:'',title:'',text:'',cta:'Ver más',url:'',places:['franja'],barrios:[],pin:'Proveeduría',active:true,views:0,taps:0};
+ const m=$('#mc');
+ function draw(){m.innerHTML='<h3>'+(isNew?'Nuevo patrocinio':'Editar patrocinio')+'</h3><p class="lead" style="margin:0">Se publica al instante en el mapa.</p>'+
+ '<label class="f">Marca</label><input type="text" id="fb" value="'+esc(a.brand)+'" placeholder="Ej.: inmobiliaria, constructora, parador">'+
+ '<label class="f">Color</label><div class="colors">'+COLORS.map(c=>'<button data-c="'+c+'" class="'+(c===a.color?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>'+
+ '<label class="f">Imagen o logo (opcional)</label><div class="row"><input type="file" id="fi" accept="image/*" style="flex:1">'+(a.img?'<button class="btn sm red" id="fix">Quitar</button>':'')+'</div>'+
+ '<label class="f">Título</label><input type="text" id="ft" value="'+esc(a.title)+'" maxlength="60">'+
+ '<label class="f">Texto</label><textarea id="fx" maxlength="140">'+esc(a.text)+'</textarea>'+
+ '<label class="f">Botón</label><input type="text" id="fc" value="'+esc(a.cta)+'" maxlength="28">'+
+ '<label class="f">A dónde lleva (link o número de WhatsApp)</label><input type="text" id="fu" value="'+esc(a.url)+'" placeholder="https://… o 11 1234 5678">'+
+ '<label class="f">Dónde aparece</label><div class="chips">'+Object.entries(PLACES).map(([k,t])=>'<button class="chip '+(a.places.includes(k)?'on':'')+'" data-p="'+k+'">'+t+'</button>').join('')+'</div>'+
+ (a.places.includes('punto')?'<label class="f">El pin va al lado de</label><select id="fp">'+POIS.map(p=>'<option '+(p===a.pin?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select>':'')+
+ '<label class="f">En qué barrios (ficha del lote)</label><div class="chips"><button class="chip '+(!a.barrios.length?'on':'')+'" data-b="0">Todos</button>'+Object.entries(BAR).map(([k,t])=>'<button class="chip '+(a.barrios.includes(+k)?'on':'')+'" data-b="'+k+'">'+t+'</button>').join('')+'</div>'+
+ '<label class="f">Vista previa</label><div class="prev" style="--ac:'+a.color+'"><span class="lo" style="background:'+a.color+'">'+lo(a)+'</span><div><small>Patrocinado</small><b>'+esc(a.title||'Título del anuncio')+'</b><span>'+esc(a.brand||'Marca')+' · '+esc(a.text||'Texto')+'</span></div></div>'+
+ '<div class="row" style="margin-top:16px"><button class="btn" id="fs">'+(isNew?'Publicar':'Guardar')+'</button><button class="btn sec" id="fcan">Cancelar</button>'+(isNew?'':'<button class="btn red" id="fdel" style="margin-left:auto">Eliminar</button>')+'</div>';
+ const keep=()=>{a.brand=$('#fb').value;a.title=$('#ft').value;a.text=$('#fx').value;a.cta=$('#fc').value;a.url=$('#fu').value;const fp=$('#fp');if(fp)a.pin=fp.value};
+ m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{keep();a.color=b.dataset.c;draw()});
+ m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{keep();const p=b.dataset.p;a.places=a.places.includes(p)?a.places.filter(x=>x!==p):[...a.places,p];draw()});
+ m.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{keep();const v=+b.dataset.b;if(!v)a.barrios=[];else a.barrios=a.barrios.includes(v)?a.barrios.filter(x=>x!==v):[...a.barrios,v];draw()});
+ ['#fb','#ft','#fx'].forEach(id=>$(id).oninput=()=>{keep();const p=m.querySelector('.prev');p.innerHTML='<span class="lo" style="background:'+a.color+'">'+lo(a)+'</span><div><small>Patrocinado</small><b>'+esc(a.title||'Título del anuncio')+'</b><span>'+esc(a.brand||'Marca')+' · '+esc(a.text||'Texto')+'</span></div>'});
+ $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;keep();const im=new Image();im.onload=()=>{const W=Math.min(640,im.width),H=Math.round(im.height*W/im.width);const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,0,0,W,H);a.img=cv.toDataURL('image/jpeg',.82);draw()};im.src=URL.createObjectURL(f)};
+ if($('#fix'))$('#fix').onclick=()=>{keep();a.img='';draw()};
+ $('#fcan').onclick=()=>$('#md').classList.remove('on');
+ if($('#fdel'))$('#fdel').onclick=()=>{if(!confirm('¿Eliminar este patrocinio?'))return;S.ads=S.ads.filter(x=>x.id!==a.id);$('#md').classList.remove('on');save('Patrocinio eliminado')};
+ $('#fs').onclick=()=>{keep();if(!a.brand.trim()||!a.title.trim()){toast('Completá marca y título');return}if(!a.places.length){toast('Elegí al menos un lugar');return}
+  let u=a.url.trim();const dig=u.replace(/\D/g,'');if(u&&!/^https?:\/\//i.test(u)&&dig.length>=8){a.url='https://wa.me/'+(dig.startsWith('54')?dig:'549'+dig.replace(/^0/,''))}else if(u&&!/^https?:\/\//i.test(u))a.url='https://'+u;
+  a.demo=false;if(isNew)S.ads.unshift(a);else S.ads=S.ads.map(x=>x.id===a.id?a:x);$('#md').classList.remove('on');save(isNew?'Patrocinio publicado en el mapa':'Cambios guardados')}}
+ draw();$('#md').classList.add('on')}
+// ---------- Avisos
+const NT={noticia:['#0891b2','Noticia'],aviso:['#d97706','Aviso'],urgente:['#e11d48','Urgente']};
+const TPL={
+ lluvia:{type:'aviso',title:'Alerta por lluvias',body:'Se esperan lluvias en las próximas horas. Circulen con precaución por las calles internas.',pop:true},
+ tormenta:{type:'urgente',title:'Alerta por tormenta',body:'Se esperan tormentas fuertes. Por seguridad, salgan del agua y de la playa y eviten la cancha de golf.',pop:true},
+ viento:{type:'aviso',title:'Viento fuerte',body:'Ráfagas fuertes en las próximas horas. Aseguren sombrillas y objetos sueltos en la playa y en los jardines.',pop:true},
+ roja:{type:'urgente',title:'Bandera roja: prohibido bañarse',body:'Mar peligroso. Prohibido ingresar al agua hasta nuevo aviso.',pop:true},
+ luz:{type:'aviso',title:'Corte programado de energía',body:'Mañana de 9 a 12 h habrá un corte de luz por mantenimiento en Senderos I y II.',pop:true},
+ bus:{type:'noticia',title:'Costa Bus: cambio de recorrido',body:'Desde hoy el Costa Bus también para frente al Club House Golf.',pop:false},
+ evento:{type:'noticia',title:'Este sábado: música en vivo',body:'Desde las 19:30 en el Parador Punta Norte. Entrada libre para propietarios e inquilinos.',pop:false}};
+function vAvisos(){const arr=(S.news||[]).slice().sort((a,b)=>b.ts-a.ts);
+ $('#v').innerHTML='<h2>Avisos y noticias</h2><p class="lead">Llegan a todos los que tengan el mapa abierto. Los emergentes aparecen arriba de la pantalla; los urgentes, en el centro hasta que el vecino toca "Entendido". La campanita muestra cuántos no leyó.</p>'+
+ '<div class="row"><button class="btn" id="nnw">+ Nuevo aviso</button></div><div class="card"><h3>Modelos listos</h3><div class="tpl">'+[['roja','Bandera roja'],['tormenta','Tormenta'],['viento','Viento fuerte'],['luz','Corte de luz'],['bus','Costa Bus'],['evento','Evento']].map(([k,t])=>'<button class="chip" data-tp="'+k+'">'+t+'</button>').join('')+'</div></div>'+
+ '<div class="card"><h3>Publicados <span class="r">'+arr.length+'</span></h3>'+(arr.length?arr.map(n=>{const t=NT[n.type]||NT.noticia;const seen=evCount('aviso_visto',e=>e.id===n.id)+evCount('aviso_leido',e=>e.id===n.id);return '<div class="ni"><div class="tx"><div class="k" style="color:'+t[0]+'">'+t[1]+(n.pop||n.type==='urgente'?' · emergente':'')+'</div><b>'+esc(n.title)+'</b><p>'+esc(n.body)+'</p><p style="font-size:12px;margin-top:3px">'+ago(n.ts)+(seen?' · visto '+seen+' veces en esta demo':'')+'</p></div><button class="btn sm red" data-dn="'+n.id+'">Borrar</button></div>'}).join(''):'<p class="empty">No hay avisos publicados.</p>')+'</div>';
+ $('#nnw').onclick=()=>newsForm(null);document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>newsForm(TPL[b.dataset.tp]));
+ document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{S.news=S.news.filter(x=>x.id!==b.dataset.dn);save('Aviso borrado')})}
+function newsForm(t){const n=Object.assign({type:'noticia',title:'',body:'',pop:true},t||{});const m=$('#mc');
+ m.innerHTML='<h3>Nuevo aviso</h3><p class="lead" style="margin:0">Se envía al instante a quienes tengan el mapa abierto.</p>'+
+ '<label class="f">Tipo</label><div class="chips">'+Object.entries(NT).map(([k,v])=>'<button class="chip '+(k===n.type?'on':'')+'" data-ty="'+k+'">'+v[1]+'</button>').join('')+'</div>'+
+ '<label class="f">Título</label><input type="text" id="nt" value="'+esc(n.title)+'" maxlength="70">'+
+ '<label class="f">Mensaje</label><textarea id="nb" maxlength="280">'+esc(n.body)+'</textarea>'+
+ '<label class="f" style="display:flex;align-items:center;gap:10px">Mostrar como emergente <button class="sw '+(n.pop?'on':'')+'" id="np"></button></label>'+
+ '<div class="row" style="margin-top:16px"><button class="btn" id="ns">Enviar ahora</button><button class="btn sec" id="nc">Cancelar</button></div>';
+ m.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{n.type=b.dataset.ty;m.querySelectorAll('[data-ty]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#np').onclick=()=>{n.pop=!n.pop;$('#np').classList.toggle('on',n.pop)};$('#nc').onclick=()=>$('#md').classList.remove('on');
+ $('#ns').onclick=()=>{n.title=$('#nt').value.trim();n.body=$('#nb').value.trim();if(!n.title){toast('Escribí un título');return}S.news=S.news||[];S.news.unshift({id:'n'+Date.now(),ts:Date.now(),type:n.type,title:n.title,body:n.body,pop:n.pop});$('#md').classList.remove('on');if(view!=='avisos'){view='avisos'}save('Aviso enviado al mapa')};
+ $('#md').classList.add('on')}
+// ---------- Playa y servicios
+function vPlaya(){const b=S.beach||(S.beach={flag:'verde',guard:true,hours:'9 a 19 h',note:''});
+ $('#v').innerHTML='<h2>Playa y servicios</h2><p class="lead">Lo que cambies se ve en el mapa (cartel de la bandera arriba a la izquierda y pestaña "Playa y servicios" de la campanita).</p>'+
+ '<div class="card"><h3>Estado de la playa <span class="r">actualizado '+ago(b.updated||Date.now())+'</span></h3><div class="flags">'+Object.entries(CE.FLAG).map(([k,f])=>'<button data-fl="'+k+'" class="'+(k===b.flag?'on':'')+'"><i style="background:'+f[0]+'"></i>'+f[1]+'</button>').join('')+'</div>'+
+ '<label class="f" style="display:flex;align-items:center;gap:10px">Guardavidas en servicio <button class="sw '+(b.guard?'on':'')+'" id="bg"></button></label>'+
+ '<label class="f">Horario de guardavidas</label><input type="text" id="bh" value="'+esc(b.hours||'')+'">'+
+ '<label class="f">Nota para los vecinos</label><input type="text" id="bn" value="'+esc(b.note||'')+'" placeholder="Ej.: corriente hacia el sur, aguavivas, marea alta a las 16 h">'+
+ '<div class="row" style="margin-top:12px"><button class="btn" id="bs">Actualizar playa</button>'+(b.flag==='roja'?'':'<button class="btn sec" id="br">Publicar bandera roja como urgente</button>')+'</div></div>'+
+ '<div class="card"><h3>Servicios abiertos ahora</h3>'+(S.services||[]).map(x=>'<div class="svr"><button class="sw '+(x.open?'on':'')+'" data-so="'+x.id+'"></button><div class="tx"><b>'+esc(x.name)+'</b><div style="font-size:12px;color:var(--mut)">'+(x.open?'Abierto':'Cerrado')+'</div></div><input type="text" value="'+esc(x.hours||'')+'" data-sh="'+x.id+'"><button class="btn sm red" data-sd="'+x.id+'">Quitar</button></div>').join('')+
+ '<div class="row" style="margin-top:10px"><input type="text" id="sn" placeholder="Agregar servicio (ej.: Farmacia, Costa Bus)" style="flex:1"><button class="btn sm" id="sa">Agregar</button></div></div>';
+ document.querySelectorAll('[data-fl]').forEach(x=>x.onclick=()=>{b.flag=x.dataset.fl;document.querySelectorAll('[data-fl]').forEach(y=>y.classList.toggle('on',y===x))});
+ $('#bg').onclick=()=>{b.guard=!b.guard;$('#bg').classList.toggle('on',b.guard)};
+ $('#bs').onclick=()=>{b.hours=$('#bh').value;b.note=$('#bn').value;b.updated=Date.now();save('Playa actualizada en el mapa')};
+ if($('#br'))$('#br').onclick=()=>{b.flag='roja';b.updated=Date.now();S.news.unshift({id:'n'+Date.now(),ts:Date.now(),type:'urgente',title:TPL.roja.title,body:TPL.roja.body,pop:true});save('Bandera roja publicada como aviso urgente')};
+ document.querySelectorAll('[data-so]').forEach(x=>x.onclick=()=>{const s=S.services.find(y=>y.id===x.dataset.so);s.open=!s.open;save(s.name+(s.open?' abierto':' cerrado'))});
+ document.querySelectorAll('[data-sh]').forEach(x=>x.onchange=()=>{S.services.find(y=>y.id===x.dataset.sh).hours=x.value;save('Horario guardado')});
+ document.querySelectorAll('[data-sd]').forEach(x=>x.onclick=()=>{S.services=S.services.filter(y=>y.id!==x.dataset.sd);save('Servicio quitado')});
+ $('#sa').onclick=()=>{const n=$('#sn').value.trim();if(!n)return;S.services.push({id:'s'+Date.now(),name:n,open:true,hours:''});save('Servicio agregado')}}
+// ---------- Agenda
+function vAgenda(){const dn=['Hoy','Mañana','Pasado mañana'];const arr=(S.agenda||[]).slice().sort((a,b)=>a.d-b.d||a.h.localeCompare(b.h));
+ $('#v').innerHTML='<h2>Agenda del barrio</h2><p class="lead">Actividades que los vecinos ven en la campanita, pestaña "Agenda".</p>'+
+ '<div class="card"><h3>Agregar actividad</h3><div class="two"><div><label class="f">Día</label><select id="ad">'+dn.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join('')+'</select></div><div><label class="f">Hora</label><input type="time" id="ah" value="18:00"></div></div>'+
+ '<label class="f">Actividad</label><input type="text" id="at" placeholder="Ej.: Clase de surf para chicos"><label class="f">Lugar</label><select id="ap">'+POIS.map(p=>'<option>'+esc(p)+'</option>').join('')+'</select><div class="row" style="margin-top:12px"><button class="btn" id="aa">Agregar a la agenda</button></div></div>'+
+ '<div class="card"><h3>Próximas actividades</h3>'+(arr.length?arr.map(g=>'<div class="ni"><div style="min-width:64px"><div class="k" style="color:var(--g)">'+(dn[g.d]||'')+'</div><b>'+esc(g.h)+'</b></div><div class="tx"><b>'+esc(g.t)+'</b><p>'+esc(g.p||'')+'</p></div><button class="btn sm red" data-ga="'+g.id+'">Quitar</button></div>').join(''):'<p class="empty">Sin actividades.</p>')+'</div>';
+ $('#aa').onclick=()=>{const t=$('#at').value.trim();if(!t){toast('Escribí la actividad');return}S.agenda=S.agenda||[];S.agenda.push({id:'g'+Date.now(),d:+$('#ad').value,h:$('#ah').value,t,p:$('#ap').value});save('Actividad agregada')};
+ document.querySelectorAll('[data-ga]').forEach(x=>x.onclick=()=>{S.agenda=S.agenda.filter(y=>y.id!==x.dataset.ga);save('Actividad quitada')})}
+// ---------- init
+$('#md').addEventListener('click',e=>{if(e.target.id==='md')$('#md').classList.remove('on')});
+$('#enter').onclick=()=>{$('#login').classList.add('off');try{sessionStorage.setItem('ce_pin','1')}catch(e){}};
+try{if(sessionStorage.getItem('ce_pin'))$('#login').classList.add('off')}catch(e){}
+$('#rst').onclick=()=>{if(!confirm('¿Volver la demostración a su estado inicial?'))return;CE.reset();S=CE.load();render();toast('Demostración restablecida')};
+CE.on(k=>{if(k==='live')S=CE.load();if(view==='resumen'||k==='live')render()});
+render();loadWx();setInterval(loadWx,15*60e3);
+</script>
+</body>
+</html>
