@@ -100,6 +100,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 
  .phone iframe{width:100%;height:100%;border:0}.phone p{color:#9fc5b5;font-size:12.5px;font-weight:700}}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:#12241d;color:#fff;padding:11px 16px;border-radius:13px;font-weight:700;z-index:70;transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.heat{position:relative;border-radius:16px;overflow:hidden;background:#0d0d12}
+.heat canvas{display:block;width:100%;height:auto}
+.hleg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:8px}.hleg i{flex:1;height:8px;border-radius:5px;background:linear-gradient(90deg,#1e3a8a,#06b6d4,#22c55e,#facc15,#ef4444)}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.lrow{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.lrow:first-of-type{border-top:0}
+.lrow .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:12px;text-align:center;line-height:1.1}
+.lrow .tx{flex:1;min-width:0}.lrow .pr{font-weight:800;text-align:right;white-space:nowrap}
 .empty{color:var(--mut);font-size:13.5px;padding:8px 0}
 .foot{margin-top:22px;color:var(--mut);font-size:12px;text-align:center}
 </style>
@@ -124,7 +131,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 
 <nav class="bnav"><div class="navi" id="nav"></div></nav>
 <div class="modal" id="md"><div class="mc" id="mc"></div></div>
 <div class="toast" id="toast"></div>
-<script src="/mapa-costa/ce-live.js?v=1"></script>
+<script src="/mapa-costa/ce-live.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -138,14 +145,15 @@ const I={
  patro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>',
  avisos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 003.4 0"/></svg>',
  playa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+ ventas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
  agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>'};
-const NAV=[['resumen','Resumen'],['patro','Patrocinios'],['avisos','Avisos'],['playa','Playa y servicios'],['agenda','Agenda']];
+const NAV=[['resumen','Resumen'],['patro','Patrocinios'],['ventas','Venta y alquiler'],['avisos','Avisos'],['playa','Playa'],['agenda','Agenda']];
 function nav(){$('#nav').innerHTML=NAV.map(([k,t])=>'<button data-v="'+k+'" class="'+(k===view?'on':'')+'">'+I[k]+'<span>'+t+'</span></button>').join('');document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)})}
 function save(msg){CE.save(S);if(msg)toast(msg);render()}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
 function ago(ts){const m=Math.round((Date.now()-ts)/60000);if(m<1)return'recién';if(m<60)return'hace '+m+' min';const h=Math.round(m/60);if(h<24)return'hace '+h+' h';return'hace '+Math.round(h/24)+' d'}
 function evCount(type,f){return CE.evs().filter(e=>e.type===type&&(!f||f(e))).length}
-function render(){nav();({resumen:vResumen,patro:vPatro,avisos:vAvisos,playa:vPlaya,agenda:vAgenda})[view]()}
+function render(){nav();({resumen:vResumen,patro:vPatro,ventas:vVentas,avisos:vAvisos,playa:vPlaya,agenda:vAgenda})[view]()}
 // ---------- Resumen
 let WX=null;
 function vResumen(){const ev=CE.evs();const taps=(S.ads||[]).reduce((a,x)=>a+(x.taps||0),0)+evCount('ad_tap');
@@ -157,8 +165,9 @@ function vResumen(){const ev=CE.evs();const taps=(S.ads||[]).reduce((a,x)=>a+(x.
  $('#v').innerHTML='<h2>Resumen</h2><p class="lead">Cómo usan el mapa hoy los vecinos y las visitas.</p><div class="grid">'+k.map(x=>'<div class="kpi"><span>'+x[0]+'</span><b>'+x[1].toLocaleString('es-AR')+'</b><small>'+x[2]+'</small></div>').join('')+'</div>'+
  '<div class="two"><div class="card"><h3>Clima y mar <span class="r">Costa Esmeralda</span></h3><div id="wxb"><p class="empty">Cargando clima…</p></div></div>'+
  '<div class="card"><h3>Barrios más buscados <span class="r">hoy</span></h3>'+top.map(([n,v])=>'<div class="bar"><span class="n">'+n+'</span><span class="tr"><i style="width:'+Math.round(v/mx*100)+'%"></i></span><span class="v">'+v+'</span></div>').join('')+'</div></div>'+
+ '<div class="card"><h3>Mapa de calor <span class="r">dónde buscan y abren lotes · últimos 7 días</span></h3><div class="seg" id="hseg"><button class="chip on" data-h="todo">Todo</button><button class="chip" data-h="busq">Búsquedas</button><button class="chip" data-h="rec">Recorridos</button><button class="chip" data-h="cons">Consultas de venta</button></div><div class="heat"><canvas id="hc"></canvas></div><div class="hleg">menos<i></i>más</div><div id="htop" style="margin-top:10px"></div></div>'+
  '<div class="card"><h3>Actividad en vivo <span class="r">de esta demostración</span></h3><div class="feed">'+(feed.length?feed.map(e=>'<div class="fe"><i></i>'+esc(lbl[e.type](e))+'<em>'+ago(e.ts)+'</em></div>').join(''):'<p class="empty">Abrí el mapa, buscá un lote o tocá un patrocinio y lo vas a ver acá.</p>')+'</div></div>';
- wxBox()}
+ wxBox();document.querySelectorAll('#hseg [data-h]').forEach(x=>x.classList.toggle('on',x.dataset.h===curH));heat(curH);document.querySelectorAll('#hseg [data-h]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#hseg [data-h]').forEach(x=>x.classList.toggle('on',x===b));heat(b.dataset.h)})}
 async function loadWx(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=-37.016&longitude=-56.795&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&hourly=precipitation_probability,wind_gusts_10m,weather_code&forecast_hours=12&timezone=America%2FArgentina%2FBuenos_Aires');WX=await r.json();if(view==='resumen')wxBox()}catch(e){}}
 function wxBox(){const el=$('#wxb');if(!el)return;if(!WX){el.innerHTML='<p class="empty">Cargando clima…</p>';return}const c=WX.current,h=WX.hourly;
  const pr=Math.max(...h.precipitation_probability),gu=Math.max(...h.wind_gusts_10m),st=h.weather_code.some(x=>x>=95);
@@ -205,6 +214,60 @@ function adForm(a){const isNew=!a;a=a?JSON.parse(JSON.stringify(a)):{id:'a'+Date
   let u=a.url.trim();const dig=u.replace(/\D/g,'');if(u&&!/^https?:\/\//i.test(u)&&dig.length>=8){a.url='https://wa.me/'+(dig.startsWith('54')?dig:'549'+dig.replace(/^0/,''))}else if(u&&!/^https?:\/\//i.test(u))a.url='https://'+u;
   a.demo=false;if(isNew)S.ads.unshift(a);else S.ads=S.ads.map(x=>x.id===a.id?a:x);$('#md').classList.remove('on');save(isNew?'Patrocinio publicado en el mapa':'Cambios guardados')}}
  draw();$('#md').classList.add('on')}
+
+// ---------- Mapa de calor
+let MINI=null;fetch('/mapa-costa/panel/mini.json').then(r=>r.json()).then(j=>{MINI=j;if(view==='resumen')heat(curH)});
+let curH='todo';
+function seeded(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return(x-1)/2147483646}}
+function heatData(kind){if(!MINI)return[];const R=seeded(kind==='busq'?11:kind==='rec'?23:kind==='cons'?37:5);const W={10:1.6,8:1.4,9:1.3,11:1.25,3:1,1:.9,4:.9,6:.8,7:.7,12:.8,2:.6,5:.4,13:.5};
+ const pts=[];const L=MINI.lots;const n=kind==='cons'?60:kind==='rec'?220:kind==='busq'?520:900;
+ // demo: clusters around some lots
+ for(let i=0;i<n;i++){let l;do{l=L[Math.floor(R()*L.length)]}while(R()>(W[l[2]]||.5)/1.7);pts.push([l[0],l[1],l[2],l[3]])}
+ if(kind==='cons'||kind==='todo')(S.listings||[]).forEach(x=>{const l=L.find(z=>z[2]===x.b&&z[3]===x.n);if(l)for(let k=0;k<(x.consultas||3)*(kind==='cons'?2:1);k++)pts.push(l)});
+ CE.evs().forEach(e=>{if(!e.b||!e.n)return;const ok=kind==='todo'||(kind==='busq'&&(e.type==='busqueda'||e.type==='lote'))||(kind==='rec'&&e.type==='recorrido')||(kind==='cons'&&e.type==='consulta');if(!ok)return;const l=L.find(z=>z[2]===e.b&&z[3]===e.n);if(l)for(let k=0;k<6;k++)pts.push(l)});
+ return pts}
+function heat(kind){curH=kind;const cv=$('#hc');if(!cv||!MINI)return;const [x0,y0,w,h]=MINI.VB;const pad=0.17;const X0=x0+w*.1,Y0=y0+h*pad,WW=w*.8,HH=h*(1-2*pad)+h*.05;
+ const Wpx=Math.min(900,cv.parentElement.clientWidth*2||900),Hpx=Math.round(Wpx*HH/WW);cv.width=Wpx;cv.height=Hpx;const c=cv.getContext('2d');const k=Wpx/WW;
+ const T=(x,y)=>[(x-X0)*k,(y-Y0)*k];const path=(a)=>{c.beginPath();let px=a[0],py=a[1];let [X,Y]=T(px,py);c.moveTo(X,Y);for(let i=2;i<a.length;i+=2){px+=a[i];py+=a[i+1];[X,Y]=T(px,py);c.lineTo(X,Y)}};
+ c.fillStyle='#0d0d12';c.fillRect(0,0,Wpx,Hpx);
+ c.fillStyle='#0a2d52';MINI.sea.forEach(a=>{path(a);c.closePath();c.fill()});c.fillStyle='rgba(46,160,80,.25)';MINI.golf.forEach(a=>{path(a);c.closePath();c.fill()});
+ c.strokeStyle='#2c2c38';c.lineWidth=Math.max(1.5,6*k);c.lineCap='round';MINI.hw.forEach(a=>{path(a);c.stroke()});
+ c.fillStyle='rgba(6,182,212,.22)';MINI.lots.forEach(l=>{const [X,Y]=T(l[0],l[1]);c.fillRect(X-1,Y-1,2,2)});
+ // heat accumulate in offscreen alpha
+ const off=document.createElement('canvas');off.width=Wpx;off.height=Hpx;const o=off.getContext('2d');const r=Math.max(10,60*k);
+ const pts=heatData(kind);const g=o.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(0,0,0,.16)');g.addColorStop(1,'rgba(0,0,0,0)');
+ pts.forEach(p=>{const [X,Y]=T(p[0],p[1]);o.setTransform(1,0,0,1,X,Y);o.fillStyle=g;o.fillRect(-r,-r,2*r,2*r)});
+ const id=o.getImageData(0,0,Wpx,Hpx),d=id.data;const stops=[[30,58,138],[6,182,212],[34,197,94],[250,204,21],[239,68,68]];
+ for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;if(a<.03){d[i+3]=0;continue}const t=Math.min(1,a*1.25)*(stops.length-1);const j=Math.min(stops.length-2,Math.floor(t)),f=t-j;const A=stops[j],B=stops[j+1];d[i]=A[0]+(B[0]-A[0])*f;d[i+1]=A[1]+(B[1]-A[1])*f;d[i+2]=A[2]+(B[2]-A[2])*f;d[i+3]=Math.min(235,60+a*300)}
+ o.setTransform(1,0,0,1,0,0);o.putImageData(id,0,0);c.globalCompositeOperation='screen';c.drawImage(off,0,0);c.globalCompositeOperation='source-over';
+ c.font='700 '+Math.round(Wpx/55)+'px system-ui';c.textAlign='center';c.fillStyle='rgba(245,200,66,.9)';
+ const cen={};MINI.lots.forEach(l=>{(cen[l[2]]=cen[l[2]]||[]).push(l)});Object.entries(cen).forEach(([b,a])=>{a.sort((p,q)=>p[0]-q[0]);const m=a[a.length>>1];const ys=a.map(z=>z[1]).sort((p,q)=>p-q);const [X,Y]=T(m[0],ys[ys.length>>1]);c.fillText((MINI.names[b]||'').toUpperCase(),X,Y)});
+ const cnt={};pts.forEach(p=>{const key=p[2]+'-'+p[3];cnt[key]=(cnt[key]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ $('#htop').innerHTML='<div style="font-size:12.5px;font-weight:800;color:#3c5a4d;margin-bottom:4px">Lotes más mirados</div>'+top.map(([key,v],i)=>{const [b,n]=key.split('-');return '<div class="bar"><span class="n">'+(i+1)+'. Lote '+n+'</span><span style="flex:1;color:var(--mut);font-size:12.5px">'+esc(MINI.names[b]||'')+'</span><span class="v">'+v+'</span></div>'}).join('')}
+// ---------- Venta y alquiler
+function vVentas(){const ls=(S.listings||[]).slice().sort((a,b)=>a.op.localeCompare(b.op)||a.price-b.price);const cons=x=>(x.consultas||0)+evCount('consulta',e=>e.id===x.id);
+ const tot=ls.reduce((a,x)=>a+cons(x),0);
+ $('#v').innerHTML='<h2>Venta y alquiler</h2><p class="lead">Las inmobiliarias publican lotes en venta y casas en alquiler temporario. En el mapa se pintan en verde y violeta, con el precio arriba del lote y un botón para consultar por WhatsApp. Cada publicación se puede cobrar por mes.</p>'+
+ '<div class="grid"><div class="kpi"><span>Publicaciones</span><b>'+ls.length+'</b><small>'+ls.filter(x=>x.op==='venta').length+' en venta · '+ls.filter(x=>x.op==='alquiler').length+' alquiler</small></div><div class="kpi"><span>Consultas por WhatsApp</span><b>'+tot+'</b><small>desde el mapa</small></div><div class="kpi"><span>Inmobiliarias</span><b>'+new Set(ls.map(x=>x.agency)).size+'</b><small>publicando</small></div><div class="kpi"><span>Fichas vistas</span><b>'+(1240+evCount('ficha_venta'))+'</b><small>últimos 30 días</small></div></div>'+
+ '<div class="row" style="margin-top:12px"><button class="btn" id="nls">+ Nueva publicación</button></div>'+
+ '<div class="card">'+(ls.length?ls.map(x=>'<div class="lrow"><span class="ic" style="background:'+(x.op==='venta'?'#22a55a':'#8b5cf6')+'">'+(x.op==='venta'?'Venta':'Alq.')+'</span><div class="tx"><b>Lote '+x.n+' · '+esc(BAR[x.b]||'')+(x.demo?' <span class="tag d">ejemplo</span>':'')+'</b><div style="color:var(--mut);font-size:13px">'+esc(x.desc||'')+' · '+esc(x.agency||'')+'</div><div style="font-size:12px;color:var(--g);font-weight:800;margin-top:2px">'+cons(x)+' consultas</div></div><div class="pr">'+esc(x.cur||'USD')+' '+Number(x.price).toLocaleString('es-AR')+(x.per?'<div style="font-size:11px;color:var(--mut);font-weight:600">'+esc(x.per)+'</div>':'')+'</div><button class="btn sm red" data-dl="'+x.id+'">Quitar</button></div>').join(''):'<p class="empty">No hay publicaciones.</p>')+'</div>';
+ $('#nls').onclick=()=>lsForm();document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{S.listings=S.listings.filter(x=>x.id!==b.dataset.dl);save('Publicación quitada del mapa')})}
+function lsForm(){const m=$('#mc');const x={op:'venta',b:10,n:'',price:'',per:'la quincena',desc:'',agency:'',wa:''};
+ m.innerHTML='<h3>Nueva publicación</h3><p class="lead" style="margin:0">Aparece al instante en el mapa sobre el lote.</p>'+
+ '<label class="f">Operación</label><div class="chips"><button class="chip on" data-op="venta">Venta</button><button class="chip" data-op="alquiler">Alquiler temporario</button></div>'+
+ '<div class="two"><div><label class="f">Barrio</label><select id="lb">'+Object.entries(BAR).map(([k,t])=>'<option value="'+k+'" '+(+k===10?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div><label class="f">N° de lote</label><input type="text" id="ln" inputmode="numeric" placeholder="Ej.: 55"></div></div>'+
+ '<div class="two"><div><label class="f">Precio en USD</label><input type="text" id="lp" inputmode="numeric" placeholder="Ej.: 85000"></div><div id="lperw" style="display:none"><label class="f">Por</label><select id="lper"><option>la quincena</option><option>la semana</option><option>el mes</option><option>la temporada</option></select></div></div>'+
+ '<label class="f">Descripción corta</label><input type="text" id="ld" maxlength="60" placeholder="Ej.: Lote de 1.030 m² con árboles / Casa 3 dorm. con pileta">'+
+ '<div class="two"><div><label class="f">Inmobiliaria</label><input type="text" id="la"></div><div><label class="f">WhatsApp</label><input type="text" id="lw" inputmode="tel" placeholder="11 2233 4455"></div></div>'+
+ '<div class="row" style="margin-top:16px"><button class="btn" id="lsv">Publicar en el mapa</button><button class="btn sec" id="lcn">Cancelar</button></div>';
+ m.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{x.op=b.dataset.op;m.querySelectorAll('[data-op]').forEach(y=>y.classList.toggle('on',y===b));$('#lperw').style.display=x.op==='alquiler'?'':'none'});
+ $('#lcn').onclick=()=>$('#md').classList.remove('on');
+ $('#lsv').onclick=()=>{const n=parseInt($('#ln').value,10),p=parseInt($('#lp').value.replace(/\D/g,''),10),b=+$('#lb').value;
+  if(!n||!p){toast('Completá lote y precio');return}if(MINI&&!MINI.lots.some(l=>l[2]===b&&l[3]===n)){toast('No encontramos el lote '+n+' en '+BAR[b]);return}
+  let wa=$('#lw').value.replace(/\D/g,'');if(wa&&!wa.startsWith('54'))wa='549'+wa.replace(/^0/,'');
+  S.listings=S.listings||[];S.listings=S.listings.filter(y=>!(y.b===b&&y.n===n));S.listings.unshift({id:'v'+Date.now(),b,n,op:x.op,price:p,cur:'USD',per:x.op==='alquiler'?$('#lper').value:'',desc:$('#ld').value.trim(),agency:$('#la').value.trim()||'Inmobiliaria',wa,consultas:0});
+  $('#md').classList.remove('on');save('Publicado en el mapa: lote '+n+' de '+BAR[b])};
+ $('#md').classList.add('on')}
 // ---------- Avisos
 const NT={noticia:['#0891b2','Noticia'],aviso:['#d97706','Aviso'],urgente:['#e11d48','Urgente']};
 const TPL={
@@ -263,7 +326,7 @@ $('#md').addEventListener('click',e=>{if(e.target.id==='md')$('#md').classList.r
 $('#enter').onclick=()=>{$('#login').classList.add('off');try{sessionStorage.setItem('ce_pin','1')}catch(e){}};
 try{if(sessionStorage.getItem('ce_pin'))$('#login').classList.add('off')}catch(e){}
 $('#rst').onclick=()=>{if(!confirm('¿Volver la demostración a su estado inicial?'))return;CE.reset();S=CE.load();render();toast('Demostración restablecida')};
-CE.on(k=>{if(k==='live')S=CE.load();if(view==='resumen'||k==='live')render()});
+CE.on(k=>{if(k==='live')S=CE.load();if(view==='resumen'&&k==='ev'){const f=document.querySelector('.feed');if(f){const y=scrollY;render();scrollTo(0,y)}return}if(k==='live'){const y=scrollY;render();scrollTo(0,y)}});
 render();loadWx();setInterval(loadWx,15*60e3);
 </script>
 </body>
