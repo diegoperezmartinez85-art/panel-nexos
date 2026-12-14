@@ -1,0 +1,65 @@
+window.parsePage=async function(pg){const ops=await pg.getOperatorList();const O=pdfjs.OPS;let ctm=[1,0,0,1,0,0];const stack=[];let stroke='#000',fill='#000',lw=1;const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+const T=(x,y)=>[ctm[0]*x+ctm[2]*y+ctm[4],ctm[1]*x+ctm[3]*y+ctm[5]];let cur=null;const strokes=[],fills=[];let imgs=0;
+for(let i=0;i<ops.fnArray.length;i++){const f=ops.fnArray[i],a=ops.argsArray[i];
+ if(f===O.save)stack.push([ctm.slice(),stroke,fill,lw]);else if(f===O.restore){const s=stack.pop();if(s){[ctm,stroke,fill,lw]=s}}
+ else if(f===O.transform)ctm=mul(ctm,a);else if(f===O.setStrokeRGBColor)stroke=typeof a[0]==='string'?a[0]:'rgb('+a.join(',')+')';else if(f===O.setFillRGBColor)fill=typeof a[0]==='string'?a[0]:'rgb('+a.join(',')+')';else if(f===O.setLineWidth)lw=a[0];
+ else if(f===O.paintImageXObject)imgs++;
+ else if(f===O.constructPath){const po=a[0],pa=a[1];const subs=[];let sp=null,k=0;const need=()=>{if(!sp){sp=[];subs.push(sp)}};
+  for(const op of po){if(op===O.moveTo){sp=[T(pa[k],pa[k+1])];subs.push(sp);k+=2}else if(op===O.lineTo){need();sp.push(T(pa[k],pa[k+1]));k+=2}else if(op===O.curveTo){need();sp.push(T(pa[k+4],pa[k+5]));k+=6}else if(op===O.curveTo2||op===O.curveTo3){need();sp.push(T(pa[k+2],pa[k+3]));k+=4}else if(op===O.closePath){if(sp&&sp.length)sp.push(sp[0])}else if(op===O.rectangle){const x=pa[k],y=pa[k+1],w=pa[k+2],h=pa[k+3];sp=[T(x,y),T(x+w,y),T(x+w,y+h),T(x,y+h),T(x,y)];subs.push(sp);k+=4}}
+  cur={subs}}
+ else if(f===O.stroke||f===O.closeStroke){if(cur)strokes.push({c:stroke,w:lw,subs:cur.subs});cur=null}
+ else if(f===O.eoFill||f===O.fill||f===O.fillStroke||f===O.eoFillStroke){if(cur){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of cur.subs)for(const p of s){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])}fills.push({c:fill,bb:[x0,y0,x1,y1],subs:cur.subs})}cur=null}
+ else if(f===O.endPath){cur=null}}
+return{strokes,fills,imgs}};
+
+window.processBarrio=async function(key,path){const t0=Date.now();const r=await fetch(path);const doc=await pdfjs.getDocument({data:await r.arrayBuffer()}).promise;const pg=await doc.getPage(1);const vp=pg.getViewport({scale:1});const PW=vp.width,PH=vp.height;const P=await parsePage(pg);
+ // glyph pieces
+ const F=P.fills.filter(f=>{const h=f.bb[3]-f.bb[1],w=f.bb[2]-f.bb[0];return h<8&&w<8});const hs=F.map(f=>f.bb[3]-f.bb[1]).filter(h=>h>1.5&&h<6).sort((a,b)=>a-b);const hp=hs[Math.floor(hs.length*0.75)]||3;const G=0.6*hp;
+
+ const n=F.length;const par=[...Array(n).keys()];const fd=i=>par[i]===i?i:(par[i]=fd(par[i]));const un=(x,y)=>{x=fd(x);y=fd(y);if(x!==y)par[x]=y};
+ const ix=[...Array(n).keys()].sort((p,q)=>F[p].bb[0]-F[q].bb[0]);const e=0.18;
+ for(let ii=0;ii<n;ii++){const A=F[ix[ii]];for(let jj=ii+1;jj<n;jj++){const B=F[ix[jj]];if(B.bb[0]>A.bb[2]+e)break;if(B.bb[1]<=A.bb[3]+e&&B.bb[3]>=A.bb[1]-e)un(ix[ii],ix[jj])}}
+ const cg={};F.forEach((f,i)=>{const k=fd(i);(cg[k]=cg[k]||[]).push(f)});
+ let chars=Object.values(cg).map(g=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;g.forEach(f=>{x0=Math.min(x0,f.bb[0]);y0=Math.min(y0,f.bb[1]);x1=Math.max(x1,f.bb[2]);y1=Math.max(y1,f.bb[3])});const w=x1-x0,h=y1-y0;return{bb:[x0,y0,x1,y1],g,r:w>h*1.15,ch:Math.max(w,h)}});
+ const chs=chars.map(c=>c.ch).filter(v=>v>1).sort((p,q)=>p-q);
+ // character height mode: use median of chars whose long side 1.5..8
+ const cm=chs.filter(v=>v>1.5&&v<8);const CH=cm[Math.floor(cm.length/2)]||3;
+ chars=chars.filter(c=>c.ch>0.55*CH&&c.ch<1.6*CH);
+ const m=chars.length;const p2=[...Array(m).keys()];const f2=i=>p2[i]===i?i:(p2[i]=f2(p2[i]));const u2=(x,y)=>{x=f2(x);y=f2(y);if(x!==y)p2[x]=y};
+ const jx=[...Array(m).keys()].sort((p,q)=>chars[p].bb[0]-chars[q].bb[0]);
+ for(let ii=0;ii<m;ii++){const A=chars[jx[ii]];if(A.r)continue;for(let jj=ii+1;jj<m;jj++){const B=chars[jx[jj]];if(B.bb[0]>A.bb[2]+0.45*CH)break;if(B.r)continue;const vo=Math.min(A.bb[3],B.bb[3])-Math.max(A.bb[1],B.bb[1]);if(vo>0.5*Math.min(A.bb[3]-A.bb[1],B.bb[3]-B.bb[1]))u2(jx[ii],jx[jj])}}
+ const jy=[...Array(m).keys()].sort((p,q)=>chars[p].bb[1]-chars[q].bb[1]);
+ for(let ii=0;ii<m;ii++){const A=chars[jy[ii]];if(!A.r)continue;for(let jj=ii+1;jj<m;jj++){const B=chars[jy[jj]];if(B.bb[1]>A.bb[3]+0.45*CH)break;if(!B.r)continue;const ho=Math.min(A.bb[2],B.bb[2])-Math.max(A.bb[0],B.bb[0]);if(ho>0.5*Math.min(A.bb[2]-A.bb[0],B.bb[2]-B.bb[0]))u2(jy[ii],jy[jj])}}
+ const tg={};chars.forEach((c,i)=>{const k=f2(i);(tg[k]=tg[k]||[]).push(c)});
+ let toks=Object.values(tg).map(cs=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const g=[];cs.forEach(c=>{x0=Math.min(x0,c.bb[0]);y0=Math.min(y0,c.bb[1]);x1=Math.max(x1,c.bb[2]);y1=Math.max(y1,c.bb[3]);g.push(...c.g)});return{bb:[x0,y0,x1,y1],g,r:cs[0].r,nc:cs.length}}).filter(t=>t.nc<=5&&(t.bb[2]-t.bb[0])>0.4&&(t.bb[3]-t.bb[1])>0.4);
+ // render digits
+ const S=Math.min(10,7000/Math.max(PW,PH));const NC=document.createElement('canvas');NC.width=Math.ceil(PW*S);NC.height=Math.ceil(PH*S);let g=NC.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,NC.width,NC.height);g.fillStyle='#000';
+ for(const t of toks)for(const f of t.g){g.beginPath();for(const sp of f.subs){sp.forEach((p,i)=>i?g.lineTo(p[0]*S,(PH-p[1])*S):g.moveTo(p[0]*S,(PH-p[1])*S));g.closePath()}g.fill('evenodd')}
+ const tc=document.createElement('canvas');for(const t of toks){const h=t.bb[3]-t.bb[1];const pad=0.4*h;const x=(t.bb[0]-pad)*S,y=(PH-t.bb[3]-pad)*S,w=(t.bb[2]-t.bb[0]+2*pad)*S,hh=(h+2*pad)*S;tc.width=Math.ceil(w);tc.height=Math.ceil(hh);const gg=tc.getContext('2d');gg.fillStyle='#fff';gg.fillRect(0,0,tc.width,tc.height);gg.drawImage(NC,x,y,w,hh,0,0,w,hh);if(!t.r){const rr=await TW.recognize(tc);t.t=rr.data.text.trim().replace(/\D/g,'');t.c=Math.round(rr.data.confidence)}else{let best=null;for(const ang of [1,-1]){const rc=document.createElement('canvas');rc.width=tc.height;rc.height=tc.width;const rg=rc.getContext('2d');rg.translate(rc.width/2,rc.height/2);rg.rotate(ang*Math.PI/2);rg.drawImage(tc,-tc.width/2,-tc.height/2);const rr=await TW.recognize(rc);const tt=rr.data.text.trim().replace(/\D/g,'');if(!best||rr.data.confidence>best.c)best={t:tt,c:Math.round(rr.data.confidence)}}t.t=best.t;t.c=best.c}}
+ toks=toks.filter(t=>t.t);
+ // walls
+ const SS=Math.min(4,4200/Math.max(PW,PH));const W=Math.ceil(PW*SS),H=Math.ceil(PH*SS);const c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.strokeStyle='#000';g.lineCap='round';g.lineJoin='round';
+ for(const s of P.strokes){if(s.c==='rgb(255,255,0)')continue;g.lineWidth=Math.max(1.6,s.w*SS);g.beginPath();for(const sp of s.subs)sp.forEach((p,i)=>i?g.lineTo(p[0]*SS,(PH-p[1])*SS):g.moveTo(p[0]*SS,(PH-p[1])*SS));g.stroke()}
+ const d=g.getImageData(0,0,W,H).data;const wall=new Uint8Array(W*H);for(let i=0;i<W*H;i++)wall[i]=d[i*4]<200?1:0;
+ const lab=new Int32Array(W*H);const regs=[];const st=new Int32Array(W*H);
+ for(const t of toks){const cx=Math.round((t.bb[0]+t.bb[2])/2*SS),cy=Math.round((PH-(t.bb[1]+t.bb[3])/2)*SS);if(cx<1||cy<1||cx>=W-1||cy>=H-1)continue;let p=cy*W+cx;
+  if(wall[p]){let ok=false;for(let rr=1;rr<6&&!ok;rr++)for(let dy=-rr;dy<=rr&&!ok;dy++)for(let dx=-rr;dx<=rr&&!ok;dx++){const q=(cy+dy)*W+cx+dx;if(q>0&&q<W*H&&!wall[q]){p=q;ok=true}}}
+  if(lab[p]){regs[lab[p]-1].toks.push(t);continue}
+  const id=regs.length+1;let sp=0,cnt=0,open=false,x0=1e9,y0=1e9,x1=-1,y1=-1;st[sp++]=p;lab[p]=id;
+  while(sp){const q=st[--sp];cnt++;const qx=q%W,qy=(q/W)|0;if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qy<y0)y0=qy;if(qy>y1)y1=qy;if(cnt>W*H/60)open=true;if(qx<=0||qy<=0||qx>=W-1||qy>=H-1){open=true;continue}
+   for(const nb of [q-1,q+1,q-W,q+W])if(!wall[nb]&&!lab[nb]){lab[nb]=id;st[sp++]=nb}}
+  regs.push({id,cnt,open,bb:[x0,y0,x1,y1],toks:[t]})}
+ const rdp=(p,e)=>{if(p.length<3)return p;let dm=0,ix=0;const a=p[0],b=p[p.length-1];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;for(let i=1;i<p.length-1;i++){const dd=Math.abs(dy*p[i][0]-dx*p[i][1]+b[0]*a[1]-b[1]*a[0])/L;if(dd>dm){dm=dd;ix=i}}if(dm>e){const l=rdp(p.slice(0,ix+1),e),rr=rdp(p.slice(ix),e);return l.slice(0,-1).concat(rr)}return[a,b]};
+ const enc=pts=>{let px=0,py=0;return pts.map(p=>{const x=Math.round(p[0]*5),y=Math.round(p[1]*5);const s=(x-px).toString(36)+' '+(y-py).toString(36);px=x;py=y;return s}).join(' ')};
+ const lines=[];
+ for(const rg of regs){if(rg.open)continue;const bp=[];let sx=0,sy=0,nn=0;const [bx0,by0,bx1,by1]=rg.bb;for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){if(lab[y*W+x]!==rg.id)continue;sx+=x;sy+=y;nn++;if(lab[y*W+x-1]!==rg.id||lab[y*W+x+1]!==rg.id||lab[(y-1)*W+x]!==rg.id||lab[(y+1)*W+x]!==rg.id)bp.push([x,y])}
+  const ccx=sx/nn,ccy=sy/nn;bp.sort((a,b)=>Math.atan2(a[1]-ccy,a[0]-ccx)-Math.atan2(b[1]-ccy,b[0]-ccx));let far=0,fdd=0;for(let i=0;i<bp.length;i++){const dd=Math.hypot(bp[i][0]-bp[0][0],bp[i][1]-bp[0][1]);if(dd>fdd){fdd=dd;far=i}}const A=rdp(bp.slice(0,far+1),1.6),B=rdp(bp.slice(far).concat([bp[0]]),1.6);const poly=A.slice(0,-1).concat(B.slice(0,-1)).map(q=>[q[0]/SS,PH-q[1]/SS]);
+  lines.push('R|'+rg.toks.map(t=>[t.t,((t.bb[0]+t.bb[2])/2).toFixed(1),((t.bb[1]+t.bb[3])/2).toFixed(1),(t.bb[3]-t.bb[1]).toFixed(1),t.c,t.r?1:0].join(',')).join(';')+'|'+enc(poly))}
+ // loose tokens (in open regions) too
+ for(const rg of regs){if(!rg.open)continue;for(const t of rg.toks)lines.push('T|'+[t.t,((t.bb[0]+t.bb[2])/2).toFixed(1),((t.bb[1]+t.bb[3])/2).toFixed(1),(t.bb[3]-t.bb[1]).toFixed(1),t.c].join(','))}
+ for(const s of P.strokes){if(s.c==='rgb(255,255,0)')continue;for(const sp of s.subs){if(sp.length<2)continue;lines.push('S|'+s.c.replace(/rgb\(|\)| /g,'')+'|'+enc(rdp(sp,0.25)))}}
+ RES[key]={size:[PW,PH],data:lines.join('\n')};
+ return key+': toks '+toks.length+' regions '+regs.length+' closed '+regs.filter(r=>!r.open).length+' bytes '+RES[key].data.length+' secs '+((Date.now()-t0)/1000).toFixed(0)};
+
+window.probe=async function(path){const r=await fetch(path);const doc=await pdfjs.getDocument({data:await r.arrayBuffer()}).promise;const pg=await doc.getPage(1);const vp=pg.getViewport({scale:1});const P=await parsePage(pg);const sc={};P.strokes.forEach(s=>sc[s.c]=(sc[s.c]||0)+1);const fc={};P.fills.forEach(s=>fc[s.c]=(fc[s.c]||0)+1);return {pages:doc.numPages,size:[Math.round(vp.width),Math.round(vp.height)],strokes:P.strokes.length,fills:P.fills.length,imgs:P.imgs,sc,fc}};
+window.FILES={"bosque":"K03CgIkqnTVctN3ypKm1QlaAhajmW9tj8rmgmHDz77k/bosque.pdf","dep1":"x_MIz-5dqIGGDeCVDAkc1-yXisAaWwrY-V79wkYgMPY/deportivo%20I.pdf","dep2":"GeWgn55g6VsvEWXsj43mQX757jP93mFLAA4CNQELoag/deportivo%20II.pdf","ecuestre":"ioYnromZfhh0-oNMSgqXNfeZXeyQm5Z9b2U2mu2Kh2c/ecuestre.pdf","golf1":"OZo8Z_tjiWjz2pjmivWL_7pEinLP5hWLauJ7_ZaYZb0/golf%20I.pdf","golf2":"i-V26BSylDGkyvokbnAuqoET_ICKC3V6mJqeXiOO174/golf%20II.pdf","mar1":"-1VHZ-g15djV3S-rA4me6t9TWh5tYhA-g5izWitTkfk/maritimo%20I.pdf","res1":"E-nSp7TeFmYI3hwZMC7vQNlMO5Fkoy8d1B1XYRRNPIc/residencial%20I.pdf","res2":"bUnGAIY3eW51VQe9RR0n-Xpi9hSvJ8fJ1D2QqkhKOZs/residencial%20II.pdf","sen1":"bNHIp2D-DTaXBmghQ8WZMburI3PURKrFWl4dp493b00/senderos%20I.pdf","sen2":"eCnWSuYwY-ElMT3jvSFUB2k7rHd0ZrTl4THr6RuwhOk/senderos%20II.pdf","sen4":"kuxWPbymH2a2TI77lUQoeQphDQ-eM6Z4fY0dYJWR0LY/senderos%20IV.pdf"};
