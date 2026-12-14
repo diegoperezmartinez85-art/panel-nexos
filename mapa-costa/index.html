@@ -504,7 +504,7 @@ function maybeInstall(){if(standalone()||new URLSearchParams(location.search).ha
 document.getElementById('instb').onclick=async()=>{const el=document.getElementById('inst');if(bip){bip.prompt();const r=await bip.userChoice.catch(()=>({}));CE.ev(r&&r.outcome==='accepted'?'instalada':'instalar_no',{});bip=null}el.classList.remove('on');try{localStorage.setItem('ce_inst_x',Date.now())}catch(e){}};
 document.getElementById('instx').onclick=()=>{document.getElementById('inst').classList.remove('on');try{localStorage.setItem('ce_inst_x',Date.now())}catch(e){}};
 addEventListener('appinstalled',()=>{document.getElementById('inst').classList.remove('on');CE.ev('instalada',{})});
-function liveAll(){idxListings();if(document.getElementById('lsh').classList.contains('on'))renderLsh();if(sel&&!sel.poi)cardListing(sel);beach();badge();strip();if(document.getElementById('nov').classList.contains('on'))renderNov();if(sel&&!sel.poi&&!routeOn)cardAd(sel);draw()}
+function liveAll(){if(routeOn&&route)showRoute(!!(me&&insideArea(me)));idxListings();if(document.getElementById('lsh').classList.contains('on'))renderLsh();if(sel&&!sel.poi)cardListing(sel);beach();badge();strip();if(document.getElementById('nov').classList.contains('on'))renderNov();if(sel&&!sel.poi&&!routeOn)cardAd(sel);draw()}
 CE.on(k=>{if(k==='live'){LIVE=CE.load();liveAll();setTimeout(popNews,300)}});
 function hh(){document.documentElement.style.setProperty('--hh',document.querySelector('header').getBoundingClientRect().bottom+'px')}
 addEventListener('resize',()=>{resize();hh()});resize();home();
