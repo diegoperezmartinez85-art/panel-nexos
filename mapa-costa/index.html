@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Costa Esmeralda · Mapa de lotes</title>
-<meta name="theme-color" content="#0f0f11">
+<meta name="theme-color" content="#0f0f11"><meta property="og:image" content="https://alerta.nexosmaps.com/mapa-costa/ce-logo-512.png">
 <meta name="description" content="Encontrá cualquier lote de Costa Esmeralda y llegá con Google Maps o Waze. Mapa interactivo hecho con Nexos.">
 <meta property="og:title" content="Costa Esmeralda · Mapa de lotes">
 <meta property="og:description" content="Elegí el barrio, escribí el número de lote y llegá con Google Maps o Waze.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="/mapa-costa/mapa.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Costa Esmeralda">
-<link rel="icon" href="/nexos-icon-192.png">
+<link rel="icon" href="/mapa-costa/ce-logo-192.png"><link rel="apple-touch-icon" href="/mapa-costa/ce-logo-192.png">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0f0f11;--bg2:#1a1a1e;--bg3:#24242a;--card:rgba(22,22,28,.88);--line:#2e2e38;--text:#e8e8ec;--muted:#8a8a99;--gold:#f5c842;--neon:#06b6d4;--glow:rgba(6,182,212,.55);--vio:#8b5cf6}
@@ -20,6 +20,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 #map.drag{cursor:grabbing}
 header{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:5;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:12px 12px 12px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-width:560px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.celogo{width:42px;height:42px;border-radius:12px;flex:none;box-shadow:0 0 18px rgba(52,170,120,.45)}
+.wm{font-weight:500;letter-spacing:2.2px;font-size:17px;text-transform:lowercase;color:#f2f5f3}
 .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--vio),var(--neon));display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;box-shadow:0 0 18px var(--glow);flex:none}
 h1{font-size:16px;font-weight:700;letter-spacing:.2px;line-height:1.15}
 h1 small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;letter-spacing:.3px}
@@ -89,7 +91,7 @@ body.card #foot{opacity:0}
 <body>
 <canvas id="map"></canvas>
 <header>
- <div class="top"><div class="logo">N</div><h1>Costa Esmeralda<small>Mapa de lotes · 3.378 lotes en 13 barrios</small></h1><button id="wx" aria-label="Clima" style="visibility:hidden"></button></div>
+ <div class="top"><img class="celogo" src="/mapa-costa/ce-logo-96.png" alt="Costa Esmeralda"><h1><span class="wm">costa esmeralda</span><small>Mapa de lotes · 3.378 lotes en 13 barrios</small></h1><button id="wx" aria-label="Clima" style="visibility:hidden"></button></div>
  <div class="row">
   <select id="bar" aria-label="Barrio"><option value="0">Todos</option></select>
   <input id="q" inputmode="numeric" pattern="[0-9]*" placeholder="N° de lote" autocomplete="off" aria-label="Número de lote">
