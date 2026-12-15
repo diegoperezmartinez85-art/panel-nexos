@@ -201,6 +201,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .pri{background:#E3740F!important;box-shadow:0 8px 18px rgba(227,116,15,.32),inset 0 -3px 0 #b85a07!important}
 .big{background:#E3740F!important}
 .live{color:#13894C;background:#dcf5e7}
+.qrb{display:flex;gap:12px;align-items:center;margin:14px auto 0;max-width:330px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.08);text-align:left}.qrc{width:96px;height:96px;flex:none}.qrc svg{width:96px;height:96px;display:block}.qrb b{display:block;font:800 14px Nunito,sans-serif;margin-bottom:3px}.qrb span{display:block;font:700 12px/1.35 Nunito,sans-serif;color:#64748b}.qrb small{display:block;margin-top:4px;font:800 10.5px Nunito,sans-serif;color:#94a3b8;letter-spacing:.4px}
 </style>
 </head>
 <body>
@@ -227,11 +228,12 @@ textarea.inp{min-height:84px;resize:vertical}
   <div class="ph"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="13.5" r="4.6"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3.2v2.4M4.6 6.4l1.7 1.7M19.4 6.4l-1.7 1.7M2.4 13.5h2.4M19.2 13.5h2.4"/></g><path d="M3 19.5c3-1.6 6-1.6 9 0s6 1.6 9 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div><div class="k">Tigre · Buenos Aires</div><div class="t">Parque de la Costa<span class="pn" data-t="pnl"></span></div></div><div class="lang" id="hlang"></div><button class="rs" id="reset2" title=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
   <div id="view"></div>
  </main>
- <div class="pv"><div class="lab"><span class="live" style="margin:0"><i></i><span data-t="pvl"></span></span></div><div class="phone"><iframe id="pf" src="../?embed=1&v=1" title="Mapa"></iframe></div><a href="../" target="_blank" rel="noopener" data-t="openmap"></a></div>
+ <div class="pv"><div class="lab"><span class="live" style="margin:0"><i></i><span data-t="pvl"></span></span></div><div class="phone"><iframe id="pf" src="../?embed=1&v=1" title="Mapa"></iframe></div><a href="../" target="_blank" rel="noopener" data-t="openmap"></a><div id="qrbox" class="qrb"><div class="qrc" id="qrc"></div><div><b data-t="qrT"></b><span data-t="qrS"></span><small id="qrsala"></small></div></div></div>
 </div>
 <nav class="bnav"><div class="navi" id="bnav"></div></nav>
 <div class="toast" id="toast"></div>
 
+<script src="qrcode.js"></script>
 <script src="../data.js?v=3"></script>
 <script>
 (function(){
@@ -270,6 +272,7 @@ const T={
  pnl:{es:'Panel',en:'Dashboard',pt:'Painel'},b_home:{es:'Resumen',en:'Overview',pt:'Resumo'},b_av:{es:'Avisos',en:'Notices',pt:'Avisos'},b_q:{es:'Filas',en:'Queues',pt:'Filas'},b_ad:{es:'Patrocinios',en:'Sponsors',pt:'Patrocínios'},b_ag:{es:'Shows',en:'Shows',pt:'Shows'},b_map:{es:'Ver mapa',en:'View map',pt:'Ver mapa'},
  reset:{es:'Restaurar demostración',en:'Reset demo',pt:'Restaurar demonstração'},
  pvl:{es:'Así lo ve el visitante, en vivo',en:'What visitors see, live',pt:'Assim o visitante vê, ao vivo'},
+ qrT:{es:'Probalo en tu celular',en:'Try it on your phone',pt:'Teste no seu celular'},qrS:{es:'Escaneá el QR, cambiá algo en el panel y mirá cómo te llega al instante.',en:'Scan the QR, change something in the dashboard and watch it arrive instantly.',pt:'Escaneie o QR, mude algo no painel e veja chegar na hora.'},
  openmap:{es:'Abrir el mapa en otra pestaña ↗',en:'Open the map in a new tab ↗',pt:'Abrir o mapa em outra aba ↗'},
  live:{es:'En vivo',en:'Live',pt:'Ao vivo'},
  h_home:{es:'Buen día, equipo del Parque',en:'Good morning, park team',pt:'Bom dia, equipe do parque'},
@@ -476,6 +479,7 @@ function render(){document.documentElement.lang=L==='pt'?'pt-BR':L;document.quer
  const v=$('view');if(view==='home'){v.innerHTML=home();feed();bindWx()}else if(view==='q'){v.innerHTML=queues();bindQueues()}else if(view==='av'){v.innerHTML=avs();bindAv()}else if(view==='ad'){v.innerHTML=ads();bindAds()}else{v.innerHTML=ag();bindAg()}}
 C.on(k=>{if(k==='ev'){if(view==='home')feed();else if(view==='ad'&&!E){$('view').innerHTML=ads();bindAds()}}if(k==='live'){S=C.load();if(view!=='av'&&view!=='ag'&&!(view==='ad'&&E))render()}});
 setInterval(()=>{if(view==='home')feed()},15000);
+C.salaInit().then(sl=>{try{const u=new URL('../?sala='+sl,location.href).href;const q=qrcode(0,'M');q.addData(u);q.make();$('qrc').innerHTML=q.createSvgTag({cellSize:3,margin:0,scalable:true});$('qrsala').textContent='SALA '+sl.toUpperCase();const a=document.querySelector('[data-t=openmap]');if(a)a.href=u}catch(e){}});
 $('reset2').onclick=()=>$('reset').click();$('reset').onclick=()=>{C.reset();S=C.load();render();toast(t('resetok'));try{$('pf').contentWindow.location.reload()}catch(e){}};
 $('enter').onclick=()=>{$('login').classList.add('off');try{sessionStorage.setItem('pdlc_in','1')}catch(e){}};
 try{if(sessionStorage.getItem('pdlc_in')||/[?&]in/.test(location.search))$('login').classList.add('off')}catch(e){}
