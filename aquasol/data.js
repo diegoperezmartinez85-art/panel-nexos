@@ -287,7 +287,8 @@ window.PDLC = (function () {
    "on": true,
    "by": "Aqua Pizza",
    "poi": [
-    "piscina-de-olas"
+    "piscina-de-olas",
+    "piscina-de-olas-kids"
    ],
    "c": "#ea580c",
    "t": {
