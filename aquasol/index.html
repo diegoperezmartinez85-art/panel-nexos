@@ -17,13 +17,13 @@
 <meta name="apple-mobile-web-app-title" content="Aquasol">
 <link rel="preload" as="image" href="mapa.webp">
 <style>
-:root{--b:#0a5ea8;--b2:#f59e0b;--g:#2ba55d;--gd:#1d9d31;--aq:#22d3ee;--sun:#fbbf24;--ink:#1d1a16;--mut:#6b6359;--line:rgba(40,30,20,.1);--card:#fff}
+:root{--b:#0a5ea8;--b2:#f59e0b;--g:#2ba55d;--gd:#b0d280;--aq:#22d3ee;--sun:#fbbf24;--ink:#1d1a16;--mut:#6b6359;--line:rgba(40,30,20,.1);--card:#fff}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#1d9d31;color:var(--ink);font:700 15px/1.35 Nunito,system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#b0d280;color:var(--ink);font:700 15px/1.35 Nunito,system-ui,sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 svg{display:block}
 /* map */
-#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#1d9d31}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#b0d280}
 #stage.drag{cursor:grabbing}
 #world{position:absolute;left:0;top:0;width:1500px;height:907px;transform-origin:0 0;will-change:transform}
 #world img{position:absolute;inset:0;width:1500px;height:907px;pointer-events:none}
@@ -260,7 +260,7 @@ body.embed .top{padding-top:34px}
 .rbar{background:#0f6b3a}.rbar i{background:#0b72c0}
 .pw{background:rgba(6,60,30,.75)}
 #world img#surr{inset:auto;left:-1500px;top:-1200px;width:4500px;height:3300px;filter:saturate(.95)}
-#map{background:#1d9d31!important}
+#map{background:#b0d280!important}
 #blogo,#hlogo{display:none}
 body.hasLogo .top .logo,body.hasLogo .ttl .k,body.hasLogo .ttl .t{display:none}
 body.hasLogo #blogo{display:block;height:44px;max-width:210px;object-fit:contain;object-position:left center}
@@ -270,7 +270,7 @@ body.hasLogo .hero h2{display:none}body.hasLogo #hlogo{display:block;height:78px
 </style>
 </head>
 <body>
-<div id="stage"><div id="world"><img src="mapa.webp" alt="" draggable="false"><svg id="rsvg" viewBox="0 0 1500 907"><g id="rg"></g></svg></div><div id="ov"></div></div>
+<div id="stage"><div id="world"><img id="surr" src="surr.webp" alt="" draggable="false"><img src="mapa.webp" alt="" draggable="false"><svg id="rsvg" viewBox="0 0 1500 907"><g id="rg"></g></svg></div><div id="ov"></div></div>
 
 <div class="top">
  <div class="brand">
@@ -474,14 +474,14 @@ let vw=0,vh=0,sc=1,tx=0,ty=0,minS=.3,maxS=4,anim=0;
 const TOPH=()=>document.querySelector('.top').getBoundingClientRect().bottom;
 const BOTH=()=>78;
 function fitS(){vw=stage.clientWidth;vh=stage.clientHeight;const top=TOPH(),bot=BOTH();const fx=vw<vh?[430,110,1130,730]:[150,70,1480,870];let s=Math.min(vw/(fx[2]-fx[0]),(vh-top-bot)/(fx[3]-fx[1]));if(vw<vh)s=Math.max(s,(vh-top-bot)/(fx[3]-fx[1])*.72);const cx=(fx[0]+fx[2])/2,cy=(fx[1]+fx[3])/2;return{s,x:vw/2-cx*s,y:top+(vh-top-bot)/2-cy*s}}
-function clamp(){const m=.45,EX=90,EY=70;tx=Math.min(vw*m+EX*sc,Math.max(vw*(1-m)-(C.W+EX)*sc,tx));ty=Math.min(vh*m+EY*sc,Math.max(vh*(1-m)-(C.H+EY)*sc,ty))}
+function clamp(){const m=.45,EX=650,EY=520;tx=Math.min(vw*m+EX*sc,Math.max(vw*(1-m)-(C.W+EX)*sc,tx));ty=Math.min(vh*m+EY*sc,Math.max(vh*(1-m)-(C.H+EY)*sc,ty))}
 let raf=0;
 function apply(){world.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;document.body.classList.toggle('zl',sc>1.35);for(const m of MK){m.el.style.transform=`translate(${m.p.x*sc+tx}px,${m.p.y*sc+ty}px) translate(-50%,-50%)`}if(me.on)$('me').style.transform=`translate(${me.x*sc+tx}px,${me.y*sc+ty}px) translate(-50%,-92%)`}
 const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;apply()})};
 function go(s,x,y,ms=420){cancelAnimationFrame(anim);const s0=sc,x0=tx,y0=ty,t0=performance.now();if(!ms){sc=s;tx=x;ty=y;clamp();apply();return}
  (function f(now){const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);sc=s0+(s-s0)*e;tx=x0+(x-x0)*e;ty=y0+(y-y0)*e;clamp();apply();if(k<1)anim=requestAnimationFrame(f)})(t0)}
 function zoomAt(f,cx,cy,ms=220){const s=Math.min(maxS,Math.max(minS,sc*f));const k=s/sc;go(s,cx-(cx-tx)*k,cy-(cy-ty)*k,ms)}
-function reset(ms){const f=fitS();minS=Math.min(f.s*.8,vw/(C.W+150));go(f.s,f.x,f.y,ms??420)}
+function reset(ms){const f=fitS();minS=Math.min(f.s*.62,vw/(C.W+900));go(f.s,f.x,f.y,ms??420)}
 function sheetTop(){const sh=$('sheet');return sh.classList.contains('on')&&innerWidth<760?vh-sh.offsetHeight:vh-BOTH()}
 function flyTo(x,y,s){s=Math.min(maxS,Math.max(s||sc,1.6));const top=TOPH(),bot=sheetTop();const cy=(top+bot)/2;const cx=innerWidth>=760&&$('sheet').classList.contains('on')?(vw+440)/2:vw/2;go(s,cx-x*s,cy-y*s,520)}
 function flyBox(pts){let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])});const pad=60,top=TOPH()+20,bot=vh-sheetTop()+20;const L0=innerWidth>=760&&$('sheet').classList.contains('on')?440:0;const s=Math.min(maxS,Math.min((vw-L0-pad*2)/Math.max(80,c-a),(vh-top-bot-pad)/Math.max(60,d-b)));go(s,L0+(vw-L0)/2-(a+c)/2*s,top+(vh-top-bot)/2-(b+d)/2*s,600)}
@@ -559,15 +559,15 @@ function dijkstra(a,b){const dist={},prev={},Q=new Set(Object.keys(N));for(const
 const me={on:false,x:0,y:0,real:false,dir:1};
 let route=null,walkAnim=0,follow=false,watchId=null;
 // --- georeference: 3 control points (satellite) -> illustrated map units (affine) ---
-const G0=[-37.9473,-57.6203],MLAT=111320,MLNG=111320*Math.cos(G0[0]*Math.PI/180);
-const CPS=[[-37.94880,-57.62090,1058,660],[-37.94610,-57.62200,1200,60],[-37.94700,-57.62620,250,420]];
+const G0=[-37.8224,-57.6202],MLAT=111320,MLNG=111320*Math.cos(G0[0]*Math.PI/180);
+const CPS=[[-37.82344,-57.61687,15,90],[-37.82483,-57.62238,1480,70],[-37.82164,-57.62344,1480,740]];
 const en=(la,lo)=>[(lo-G0[1])*MLNG,(la-G0[0])*MLAT];
 const AFF=(function(){const A=CPS.map(c=>{const [e,n]=en(c[0],c[1]);return[e,n,1]});
  const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
  const solve=v=>{const D=det(A);return [0,1,2].map(i=>det(A.map((r,k)=>r.map((x,j)=>j===i?v[k]:x)))/D)};
  return{x:solve(CPS.map(c=>c[2])),y:solve(CPS.map(c=>c[3]))}})();
 function ll2xy(la,lo){const [e,n]=en(la,lo);return[AFF.x[0]*e+AFF.x[1]*n+AFF.x[2],AFF.y[0]*e+AFF.y[1]*n+AFF.y[2]]}
-const inPark=(la,lo)=>la>-37.9500&&la<-37.9440&&lo>-57.6290&&lo<-57.6160;
+const inPark=(la,lo)=>la>-37.8255&&la<-37.8202&&lo>-57.6242&&lo<-57.6162;
 // snap a point to the nearest walkway segment
 function snap(x,y){let best=[x,y],bd=1e9;for(const [a,b] of C.EDGES){const A=N[a],B=N[b];const dx=B[0]-A[0],dy=B[1]-A[1];const k=Math.max(0,Math.min(1,((x-A[0])*dx+(y-A[1])*dy)/(dx*dx+dy*dy)));const px=A[0]+dx*k,py=A[1]+dy*k;const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=[px,py]}}return best}
 function setMe(x,y){if(x<me.x-.3)me.dir=-1;else if(x>me.x+.3)me.dir=1;me.on=true;me.x=x;me.y=y;const el=$('me');el.style.display='block';el.classList.toggle('flip',me.dir<0);apply();
