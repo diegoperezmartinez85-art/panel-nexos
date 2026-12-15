@@ -11,6 +11,10 @@
 <meta property="og:description" content="Atracciones, filas en vivo, shows y rutas a pie. Se abre con el QR, sin instalar nada.">
 <meta property="og:image" content="mapa.webp">
 <link rel="stylesheet" href="fonts/f.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parque de la Costa">
 <link rel="preload" as="image" href="mapa.webp">
 <style>
 :root{--b:#d9530f;--b2:#f59e0b;--g:#2ba55d;--gd:#0b2b1d;--aq:#22d3ee;--sun:#fbbf24;--ink:#1d1a16;--mut:#6b6359;--line:rgba(40,30,20,.1);--card:#fff}
@@ -230,6 +234,11 @@ body.embed .top{padding-top:34px}
 .strip .lg{font:700 12.5px/1 Fredoka;color:#fff;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;text-align:center;flex:none;padding:3px}
 .mk .w{z-index:2}
 .pas{background:#fff3e8;color:#9a3412}.row.spn .lg,.wxsp .lg{font:700 12px/1 Fredoka;color:#fff;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;text-align:center;flex:none;padding:3px}.row.spn{gap:11px}.pr{background:#ede9fe;color:#5b21b6}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:40;background:#fff;border-radius:22px;padding:14px;box-shadow:0 16px 44px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.25,1.1)}
+.inst.on{transform:none}@media (min-width:760px){.inst{left:50%;right:auto;width:420px;margin-left:-210px}}
+.inst .r{display:flex;gap:12px;align-items:center}.inst img{width:54px;height:54px;border-radius:15px;box-shadow:0 6px 14px rgba(217,83,15,.35)}
+.inst b{display:block;font:800 16px Nunito}.inst span{display:block;font:600 13px/1.35 Nunito;color:var(--mut)}
+.inst .bt{display:flex;gap:8px}.inst .bt .btn{flex:1}
 </style>
 </head>
 <body>
@@ -276,6 +285,7 @@ body.embed .top{padding-top:34px}
 <div class="ban" id="ban"><i id="bani"></i><div><small id="bank"></small><b id="bant"></b><p id="banx"></p></div></div>
 <div class="lmenu" id="lmenu"></div>
 <div class="toast" id="toast"></div>
+<div class="inst" id="inst"><div class="r"><img src="icon-192.png" alt=""><div><b data-t="instT"></b><span id="instS"></span></div></div><div class="bt"><button class="btn" id="instNo" data-t="instNo"></button><button class="btn pri" id="instGo" data-t="instGo"></button></div></div>
 
 <div class="modal" id="mw"><div class="card">
  <div class="hero"><svg class="sun" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="5"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg><div><div class="k" data-t="kicker"></div><h2>Parque de la Costa</h2></div><svg class="wv" viewBox="0 0 400 46" preserveAspectRatio="none"><path d="M0 22q50-18 100 0t100 0 100 0 100 0v24H0z" fill="#fff"/><path d="M0 30q50-14 100 0t100 0 100 0 100 0" stroke="#fde68a" stroke-width="3" fill="none"/></svg></div>
@@ -411,7 +421,8 @@ const T={
  presented:{es:'Presentado por',en:'Presented by',pt:'Apresentado por'},
  pas_full:{es:'Pasaporte FULL',en:'FULL pass',pt:'Passaporte FULL'},pas_fp:{es:'FULL y PROMO',en:'FULL & PROMO pass',pt:'FULL e PROMO'},pas_none:{es:'Se paga aparte',en:'Paid separately',pt:'Pago à parte'},
  prq:{es:'Pase rápido: {x}',en:'Fast pass: {x}',pt:'Passe rápido: {x}'},
- ofp:{es:'Oferta del parque',en:'Park offer',pt:'Oferta do parque'}
+ ofp:{es:'Oferta del parque',en:'Park offer',pt:'Oferta do parque'},
+ instT:{es:'Instalá el mapa como app',en:'Install the map as an app',pt:'Instale o mapa como app'},instS:{es:'Queda en tu pantalla de inicio y abre al instante. Sin tiendas ni descargas pesadas.',en:'It stays on your home screen and opens instantly. No app store, no heavy download.',pt:'Fica na sua tela inicial e abre na hora. Sem loja nem download pesado.'},instI:{es:'En iPhone: tocá Compartir y después "Agregar a inicio".',en:'On iPhone: tap Share, then "Add to Home Screen".',pt:'No iPhone: toque em Compartilhar e depois "Adicionar à Tela de Início".'},instGo:{es:'Instalar',en:'Install',pt:'Instalar'},instNo:{es:'Ahora no',en:'Not now',pt:'Agora não'},instOk:{es:'Listo: el mapa ya está en tu pantalla de inicio',en:'Done: the map is now on your home screen',pt:'Pronto: o mapa já está na sua tela inicial'}
 };
 const t=(k,v)=>{let s=(T[k]&&T[k][L])||k;if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s};
 const nm=p=>p.name;
@@ -696,6 +707,16 @@ requestAnimationFrame(()=>{reset(0);const h=location.hash.slice(1);if(P[h])setTi
 let first=true;try{first=!localStorage.getItem('pdlc_w')}catch(e){}
 if(first&&!EMBED){$('mw').classList.add('on')}
 $('wgo').onclick=()=>{$('mw').classList.remove('on');try{localStorage.setItem('pdlc_w','1')}catch(e){}};
+// ---------- install as app ----------
+let bip=null;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent),STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
+function showInstall(force){if(STANDALONE&&!force)return;try{if(!force&&localStorage.getItem('pdlc_inst_x'))return}catch(e){}if(!force&&!bip&&!IOS)return;if($('sheet').classList.contains('on')||route)return;
+ $('instS').textContent=IOS&&!bip?t('instI'):t('instS');$('instGo').style.display=IOS&&!bip?'none':'';$('inst').classList.add('on');hideBot(1)}
+window.__showInstall=()=>showInstall(1);
+$('instNo').onclick=()=>{$('inst').classList.remove('on');hideBot(0);try{localStorage.setItem('pdlc_inst_x','1')}catch(e){}};
+$('instGo').onclick=async()=>{$('inst').classList.remove('on');hideBot(0);try{localStorage.setItem('pdlc_inst_x','1')}catch(e){}if(bip){bip.prompt();const r=await bip.userChoice;bip=null;if(r&&r.outcome==='accepted')toast(t('instOk'),3000)}else toast(t('instOk'),3000);C.ev('install',{})};
+if(!EMBED)setTimeout(()=>showInstall(),25000);
+if('serviceWorker' in navigator&&!EMBED)navigator.serviceWorker.register('sw.js').catch(()=>{});
 loadWx();setInterval(loadWx,15*60000);$('wxp').onclick=wxSheet;C.ev('visit',{l:L});
 setInterval(dockInfo,60000);
 })();
