@@ -415,11 +415,11 @@ window.PDLC = (function () {
   const LNAME = { es: 'Español', en: 'English', pt: 'Português' };
   const LANGS = ['pt', 'es', 'en'];
   function lang() {
-    try { const l = localStorage.getItem('alk_lang'); if (l && FLAGS[l]) return l; } catch (e) {}
+    try { const l = localStorage.getItem('alk_lang2'); if (l && FLAGS[l]) return l; } catch (e) {}
     const n = (navigator.language || 'pt').slice(0, 2).toLowerCase();
-    return n === 'es' ? 'es' : n === 'en' ? 'en' : 'pt';
+    return 'pt';
   }
-  function setLang(l) { try { localStorage.setItem('alk_lang', l); } catch (e) {} }
+  function setLang(l) { try { localStorage.setItem('alk_lang2', l); } catch (e) {} }
   // weather fallback (used only if the live forecast can't be reached)
   const WX_SAMPLE = { cur: { t: 28, f: 30, code: 1, uv: 9, wind: 14 }, hours: [[11, 27, 5, 1], [12, 28, 5, 1], [13, 29, 10, 2], [14, 30, 10, 2], [15, 30, 20, 3], [16, 29, 55, 80], [17, 26, 40, 3]], sunset: '20:03', days: [['2026-12-16', 1, 30, 19, 10], ['2026-12-17', 3, 28, 18, 30], ['2026-12-18', 61, 24, 18, 80], ['2026-12-19', 2, 27, 17, 10], ['2026-12-20', 0, 31, 19, 5]], sample: true };
   async function weather() {

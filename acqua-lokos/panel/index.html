@@ -238,7 +238,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <script>
 (function(){
 const C=window.PDLC,$=id=>document.getElementById(id);
-let L='es';try{L=localStorage.getItem('alk_plang')||((navigator.language||'pt').slice(0,2)==='es'?'es':(navigator.language||'').slice(0,2)==='en'?'en':'pt')}catch(e){}
+let L='es';try{L=localStorage.getItem('alk_plang2')||'pt'}catch(e){}
 let S=C.load();
 const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const IC={
@@ -338,7 +338,7 @@ const NAV=[['home','b_home',IC.home],['av','b_av',IC.bell],['q','b_q',IC.clock],
 function nav(){const h=NAV.map(([k,l,ic])=>`<button class="nv${view===k?' on':''}" data-v="${k}">${ic}<span>${t(l)}</span>${k==='q'?`<span class="ct" style="background:#0ea5e9">${Object.values(S.st).filter(s=>s.s==='open').length}</span>`:''}</button>`).join('');
  $('nav').innerHTML=h;$('bnav').innerHTML=NAV.map(([k,l,ic])=>`<button class="${view===k?'on':''}" data-v="${k}">${ic}<span>${t(l)}</span>${k==='q'?`<span class="ct">${Object.values(S.st).filter(s=>s.s==='open').length}</span>`:''}</button>`).join('')+`<a class="mp" href="../" target="_blank" rel="noopener">${IC.eye}<span>${t('b_map')}</span></a>`;document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)});
  const lg=C.LANGS.map(l=>`<button data-l="${l}" class="${l===L?'on':''}" title="${C.LNAME[l]}"><span class="fl">${C.FLAGS[l]}</span></button>`).join('');
- $('slang').innerHTML=lg;$('llang').innerHTML=lg;$('hlang').innerHTML=lg;document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('alk_plang',L)}catch(e){}render()})}
+ $('slang').innerHTML=lg;$('llang').innerHTML=lg;$('hlang').innerHTML=lg;document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('alk_plang2',L)}catch(e){}render()})}
 function hdr(h,s,live){return `<div class="hdr"><div><h2>${h}</h2><p>${s}</p></div>${live?`<span class="live"><i></i>${t('live')}</span>`:''}</div>`}
 
 // ---------- overview ----------

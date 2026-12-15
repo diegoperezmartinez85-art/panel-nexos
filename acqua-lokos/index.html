@@ -268,6 +268,7 @@ body.hasLogo .hero h2{display:none}body.hasLogo #hlogo{display:block;height:78px
 .pw{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px!important}.pw img{width:18px;height:18px;border-radius:5px;display:block}
 .pill.ac{background:#eff6ff;color:#1e3a8a;white-space:normal;line-height:1.3}
 .top .logo{cursor:pointer}
+#blang{width:auto;padding:0 9px 0 8px;gap:5px;display:flex;align-items:center}#lcode{font:900 13px Nunito,sans-serif;color:#fff;letter-spacing:.3px}#blang .chev{width:13px;height:13px;color:#fff;opacity:.9}
 </style>
 </head>
 <body>
@@ -278,7 +279,7 @@ body.hasLogo .hero h2{display:none}body.hasLogo #hlogo{display:block;height:78px
   <div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="13.5" r="4.6"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3.2v2.4M4.6 6.4l1.7 1.7M19.4 6.4l-1.7 1.7M2.4 13.5h2.4M19.2 13.5h2.4"/></g><path d="M3 19.5c3-1.6 6-1.6 9 0s6 1.6 9 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
   <div class="ttl" id="home"><div class="k" data-t="kicker"></div><div class="t">Acqua <em>Lokos</em></div><img id="blogo" alt="Acqua Lokos"></div>
   <div class="tb">
-   <button class="ib" id="blang" aria-label="Idioma"><span class="fl" id="lflag"></span></button>
+   <button class="ib" id="blang" aria-label="Idioma / Language"><span class="fl" id="lflag"></span><b id="lcode">PT</b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
    <button class="ib" id="bbell" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bd" id="bbd"></span></button>
   </div>
  </div>
@@ -719,7 +720,7 @@ function save(b){const a=document.createElement('a');a.href=URL.createObjectURL(
 
 
 // ---------- language ----------
-function applyLang(){document.documentElement.lang=L==='pt'?'pt-BR':L;welcomeSp();brand();document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));q.placeholder=t('search');$('lflag').innerHTML=C.FLAGS[L];
+function applyLang(){document.documentElement.lang=L==='pt'?'pt-BR':L;welcomeSp();brand();document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));q.placeholder=t('search');$('lflag').innerHTML=C.FLAGS[L];$('lcode').textContent=L.toUpperCase();
  $('wlang').innerHTML=C.LANGS.map(l=>`<button data-l="${l}" class="${l===L?'on':''}"><span class="fl">${C.FLAGS[l]}</span>${C.LNAME[l]}</button>`).join('');$('wlang').querySelectorAll('button').forEach(b=>b.onclick=()=>setL(b.dataset.l));
  $('lmenu').innerHTML=C.LANGS.map(l=>`<button data-l="${l}" class="${l===L?'on':''}"><span class="fl">${C.FLAGS[l]}</span>${C.LNAME[l]}</button>`).join('');$('lmenu').querySelectorAll('button').forEach(b=>b.onclick=()=>{setL(b.dataset.l);$('lmenu').classList.remove('on')});
  $('wf1').innerHTML=IC.clock;$('wf2').innerHTML=IC.walk;$('wf3').innerHTML=IC.bell;
