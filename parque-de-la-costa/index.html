@@ -259,10 +259,12 @@ body.embed .top{padding-top:34px}
 .wxbig b{font-family:'Lilita One',Fredoka,sans-serif;font-weight:400}
 .rbar{background:#0f6b3a}.rbar i{background:#E3740F}
 .pw{background:rgba(11,43,29,.75)}
+#world img#surr{inset:auto;left:-1500px;top:-1200px;width:4500px;height:3300px;filter:saturate(.95)}
+#map{background:#d5e4ae!important}
 </style>
 </head>
 <body>
-<div id="stage"><div id="world"><img src="mapa.webp" alt="" draggable="false"><svg id="rsvg" viewBox="0 0 1500 907"><g id="rg"></g></svg></div><div id="ov"></div></div>
+<div id="stage"><div id="world"><img id="surr" src="surr.webp" alt="" draggable="false"><img src="mapa.webp" alt="" draggable="false"><svg id="rsvg" viewBox="0 0 1500 907"><g id="rg"></g></svg></div><div id="ov"></div></div>
 
 <div class="top">
  <div class="brand">
@@ -461,14 +463,14 @@ let vw=0,vh=0,sc=1,tx=0,ty=0,minS=.3,maxS=4,anim=0;
 const TOPH=()=>document.querySelector('.top').getBoundingClientRect().bottom;
 const BOTH=()=>78;
 function fitS(){vw=stage.clientWidth;vh=stage.clientHeight;const top=TOPH(),bot=BOTH();const fx=vw<vh?[430,110,1130,730]:[150,70,1480,870];let s=Math.min(vw/(fx[2]-fx[0]),(vh-top-bot)/(fx[3]-fx[1]));if(vw<vh)s=Math.max(s,(vh-top-bot)/(fx[3]-fx[1])*.72);const cx=(fx[0]+fx[2])/2,cy=(fx[1]+fx[3])/2;return{s,x:vw/2-cx*s,y:top+(vh-top-bot)/2-cy*s}}
-function clamp(){const m=.45;tx=Math.min(vw*m,Math.max(vw*(1-m)-C.W*sc,tx));ty=Math.min(vh*m,Math.max(vh*(1-m)-C.H*sc,ty))}
+function clamp(){const m=.45,EX=650,EY=520;tx=Math.min(vw*m+EX*sc,Math.max(vw*(1-m)-(C.W+EX)*sc,tx));ty=Math.min(vh*m+EY*sc,Math.max(vh*(1-m)-(C.H+EY)*sc,ty))}
 let raf=0;
 function apply(){world.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;document.body.classList.toggle('zl',sc>1.35);for(const m of MK){m.el.style.transform=`translate(${m.p.x*sc+tx}px,${m.p.y*sc+ty}px) translate(-50%,-50%)`}if(me.on)$('me').style.transform=`translate(${me.x*sc+tx}px,${me.y*sc+ty}px) translate(-50%,-92%)`}
 const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;apply()})};
 function go(s,x,y,ms=420){cancelAnimationFrame(anim);const s0=sc,x0=tx,y0=ty,t0=performance.now();if(!ms){sc=s;tx=x;ty=y;clamp();apply();return}
  (function f(now){const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);sc=s0+(s-s0)*e;tx=x0+(x-x0)*e;ty=y0+(y-y0)*e;clamp();apply();if(k<1)anim=requestAnimationFrame(f)})(t0)}
 function zoomAt(f,cx,cy,ms=220){const s=Math.min(maxS,Math.max(minS,sc*f));const k=s/sc;go(s,cx-(cx-tx)*k,cy-(cy-ty)*k,ms)}
-function reset(ms){const f=fitS();minS=Math.min(f.s*.8,vw/C.W);go(f.s,f.x,f.y,ms??420)}
+function reset(ms){const f=fitS();minS=Math.min(f.s*.62,vw/(C.W+900));go(f.s,f.x,f.y,ms??420)}
 function sheetTop(){const sh=$('sheet');return sh.classList.contains('on')&&innerWidth<760?vh-sh.offsetHeight:vh-BOTH()}
 function flyTo(x,y,s){s=Math.min(maxS,Math.max(s||sc,1.6));const top=TOPH(),bot=sheetTop();const cy=(top+bot)/2;const cx=innerWidth>=760&&$('sheet').classList.contains('on')?(vw+440)/2:vw/2;go(s,cx-x*s,cy-y*s,520)}
 function flyBox(pts){let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])});const pad=60,top=TOPH()+20,bot=vh-sheetTop()+20;const L0=innerWidth>=760&&$('sheet').classList.contains('on')?440:0;const s=Math.min(maxS,Math.min((vw-L0-pad*2)/Math.max(80,c-a),(vh-top-bot-pad)/Math.max(60,d-b)));go(s,L0+(vw-L0)/2-(a+c)/2*s,top+(vh-top-bot)/2-(b+d)/2*s,600)}
