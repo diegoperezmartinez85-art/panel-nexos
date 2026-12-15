@@ -413,11 +413,11 @@ window.PDLC = (function () {
     en: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0 0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0 0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="3.4"/></svg>'
   };
   const LNAME = { es: 'Español', en: 'English', pt: 'Português' };
-  const LANGS = ['es', 'en', 'pt'];
+  const LANGS = ['pt', 'es', 'en'];
   function lang() {
     try { const l = localStorage.getItem('alk_lang'); if (l && FLAGS[l]) return l; } catch (e) {}
-    const n = (navigator.language || 'es').slice(0, 2).toLowerCase();
-    return n === 'pt' ? 'pt' : n === 'en' ? 'en' : 'es';
+    const n = (navigator.language || 'pt').slice(0, 2).toLowerCase();
+    return n === 'es' ? 'es' : n === 'en' ? 'en' : 'pt';
   }
   function setLang(l) { try { localStorage.setItem('alk_lang', l); } catch (e) {} }
   // weather fallback (used only if the live forecast can't be reached)

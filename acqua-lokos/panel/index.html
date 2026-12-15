@@ -238,7 +238,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <script>
 (function(){
 const C=window.PDLC,$=id=>document.getElementById(id);
-let L='es';try{L=localStorage.getItem('alk_plang')||((navigator.language||'es').slice(0,2)==='pt'?'pt':(navigator.language||'').slice(0,2)==='en'?'en':'es')}catch(e){}
+let L='es';try{L=localStorage.getItem('alk_plang')||((navigator.language||'pt').slice(0,2)==='es'?'es':(navigator.language||'').slice(0,2)==='en'?'en':'pt')}catch(e){}
 let S=C.load();
 const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const IC={
@@ -282,7 +282,7 @@ const T={
  byh:{es:'Visitas por hora',en:'Visits by hour',pt:'Visitas por hora'},today:{es:'hoy',en:'today',pt:'hoje'},
  top:{es:'Lo más buscado en el mapa',en:'Most viewed on the map',pt:'Mais procurados no mapa'},
  langs:{es:'Idioma de los visitantes',en:'Visitor language',pt:'Idioma dos visitantes'},
- langn:{es:'Turistas brasileños y extranjeros usan el mapa en su idioma, sin pedir ayuda.',en:'Brazilian and foreign tourists use the map in their own language, without asking for help.',pt:'Turistas brasileiros e estrangeiros usam o mapa no seu idioma, sem pedir ajuda.'},
+ langn:{es:'Los turistas argentinos, uruguayos y de otros países usan el mapa en su idioma, sin pedir ayuda.',en:'Argentine, Uruguayan and other foreign tourists use the map in their own language, without asking for help.',pt:'Turistas argentinos, uruguaios e de outros países usam o mapa no seu idioma, sem pedir ajuda.'},
  feed:{es:'Ahora en el mapa',en:'Happening on the map',pt:'Agora no mapa'},feedsub:{es:'esta demostración',en:'this demo',pt:'esta demonstração'},
  feedempty:{es:'Abrí el mapa (en el celular de al lado o en otra pestaña) y tocá algo: aparece acá al instante.',en:'Open the map (on the phone beside or in another tab) and tap something: it shows up here instantly.',pt:'Abra o mapa (no celular ao lado ou em outra aba) e toque em algo: aparece aqui na hora.'},
  e_photo:{es:'Sacó una foto con el marco en {x}',en:'Took a framed photo at {x}',pt:'Tirou foto com a moldura em {x}'},e_wx:{es:'Consultó el clima',en:'Checked the weather',pt:'Consultou o clima'},
@@ -298,9 +298,9 @@ const T={
  quick:{es:'Modelos rápidos (ya traducidos):',en:'Quick templates (already translated):',pt:'Modelos rápidos (já traduzidos):'},
  ftitle:{es:'Título',en:'Title',pt:'Título'},ftext:{es:'Mensaje',en:'Message',pt:'Mensagem'},
  sendall:{es:'Enviar a todos los celulares',en:'Send to all phones',pt:'Enviar para todos os celulares'},
- fallback:{es:'Si un idioma queda vacío, mostramos el texto en español.',en:'If a language is left empty, the Spanish text is shown.',pt:'Se um idioma ficar vazio, mostramos o texto em espanhol.'},
+ fallback:{es:'Si un idioma queda vacío, mostramos el texto en portugués.',en:'If a language is left empty, the Portuguese text is shown.',pt:'Se um idioma ficar vazio, mostramos o texto em português.'},
  sent:{es:'Avisos enviados',en:'Sent notices',pt:'Avisos enviados'},
- needt:{es:'Escribí al menos el título en español',en:'Write at least the Spanish title',pt:'Escreva pelo menos o título em espanhol'},
+ needt:{es:'Escribí al menos el título en portugués',en:'Write at least the Portuguese title',pt:'Escreva pelo menos o título em português'},
  avsent:{es:'Aviso enviado a todos los celulares',en:'Notice sent to all phones',pt:'Aviso enviado a todos os celulares'},
  h_ad:{es:'Patrocinios',en:'Sponsors',pt:'Patrocínios'},s_ad:{es:'El mapa se paga con patrocinios: principales en todo el mapa y secundarios por atracción.',en:'Sponsors pay for the map: main sponsors across the whole map and secondary sponsors per ride.',pt:'O mapa se paga com patrocínios: principais no mapa todo e secundários por atração.'},
  views:{es:'Vistas hoy',en:'Views today',pt:'Vistas hoje'},taps:{es:'Toques',en:'Taps',pt:'Toques'},ctr:{es:'Tasa',en:'Rate',pt:'Taxa'},
@@ -349,7 +349,7 @@ function home(){const hrs=[11,12,13,14,15,16,17,18,19],vals=[412,688,820,744,903
  const k=[['visit','k1',IC.users,'#0ea5e9','+18%'],['route','k2',IC.walk,'#2563eb','+11%'],['photo','k5',IC.cam,'#f59e0b','+31%'],['ad','k4',IC.tag,'#ea580c','+23%']];
  return hdr(t('h_home'),t('s_home'),1)+`${wxCard()}<div class="grid k4" style="margin-top:14px">${k.map(([ty,l,ic,c,d])=>`<div class="c kpi"><div class="l"><i style="background:${c}">${ic}</i>${t(l)}</div><div class="v" data-k="${ty}">${fmt(BASE[ty]+evCount(ty))}</div><div class="d">${d} ${t('vs')}</div></div>`).join('')}</div>
  <div class="grid two" style="margin-top:14px"><div class="c"><h3>${t('byh')}<small><span class="tag">${t('sample')}</span></small></h3><div class="bars">${hrs.map((h,i)=>`<div><i class="${h===nowH?'now':''}" style="height:${vals[i]/mx*100}%"></i><span>${h}h</span></div>`).join('')}</div></div>
- <div class="c"><h3>${IC.globe.replace('<svg','<svg width="18" height="18"')}${t('langs')}</h3><div class="langbar"><i style="width:79%;background:#38bdf8"></i><i style="width:14%;background:#16a34a"></i><i style="width:7%;background:#1e3a8a"></i></div>${[['es','79%'],['pt','14%'],['en','7%']].map(([l,v])=>`<div class="lrow"><span class="fl">${C.FLAGS[l]}</span>${C.LNAME[l]}<b>${v}</b></div>`).join('')}<p class="note" style="margin-top:10px">${t('langn')}</p></div></div>
+ <div class="c"><h3>${IC.globe.replace('<svg','<svg width="18" height="18"')}${t('langs')}</h3><div class="langbar"><i style="width:78%;background:#16a34a"></i><i style="width:17%;background:#38bdf8"></i><i style="width:5%;background:#1e3a8a"></i></div>${[['pt','78%'],['es','17%'],['en','5%']].map(([l,v])=>`<div class="lrow"><span class="fl">${C.FLAGS[l]}</span>${C.LNAME[l]}<b>${v}</b></div>`).join('')}<p class="note" style="margin-top:10px">${t('langn')}</p></div></div>
  <div class="grid two" style="margin-top:14px"><div class="c"><h3>${t('top')}<small>${t('today')}</small></h3>${top.map(([id,v])=>`<div class="hb"><span class="n">${nm(id)}</span><span class="t"><i style="width:${v/tm*100}%;background:${col(P[id])}"></i></span><span class="v">${v}</span></div>`).join('')}</div>
  <div class="c"><h3>${IC.eye.replace('<svg','<svg width="18" height="18"')}${t('feed')}<small>${t('feedsub')}</small></h3><div class="feed" id="feed"></div></div></div>`}
 const EVC0={photo:['#f59e0b',IC.cam],wx:['#0ea5e9',IC.globe],open:['#0284c7',IC.eye],route:['#2563eb',IC.walk],ad:['#ea580c',IC.tag],search:['#9333ea',IC.search],lang:['#16a34a',IC.globe],visit:['#0ea5e9',IC.users],queues:['#e11d48',IC.clock],avisos:['#f59e0b',IC.bell],cat:['#475569',IC.list]};
@@ -394,8 +394,8 @@ function bindAv(){const ft=$('ft'),fx=$('fx');ft.oninput=()=>{D.t[D.lang]=ft.val
  document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{D.lang=b.dataset.tl;render()});
  document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const x=TPL[+b.dataset.tpl];D.type=x.type;D.t={...x.t};D.x={...x.x};render()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.avisos=S.avisos.filter(v=>v.id!==b.dataset.del);save();render()});
- $('fsend').onclick=()=>{if(!D.t.es.trim()&&!D.t[D.lang].trim()){toast(t('needt'));return}
-  const base=D.t.es.trim()?'es':D.lang;const tt={},xx={};C.LANGS.forEach(l=>{tt[l]=D.t[l].trim()||D.t[base].trim();xx[l]=D.x[l].trim()||D.x[base].trim()});
+ $('fsend').onclick=()=>{if(!D.t.pt.trim()&&!D.t[D.lang].trim()){toast(t('needt'));return}
+  const base=D.t.pt.trim()?'pt':D.lang;const tt={},xx={};C.LANGS.forEach(l=>{tt[l]=D.t[l].trim()||D.t[base].trim();xx[l]=D.x[l].trim()||D.x[base].trim()});
   S.avisos.push({id:'a'+Date.now(),ts:Date.now(),type:D.type,t:tt,x:xx});D={type:'info',lang:L,t:{es:'',en:'',pt:''},x:{es:'',en:'',pt:''}};save(t('avsent'));render()}}
 
 // ---------- sponsors (main / secondary) ----------
@@ -413,10 +413,10 @@ const lgo=(a,big)=>a.img?`<img class="aim${big?' big':''}" src="${a.img}" alt=""
 function stats(a){const taps=(TAPS[a.id]||0)+C.evs().filter(e=>e.type==='ad'&&e.id===a.id).length;const v=a.on?(VIEWS[a.id]||Math.max(40,taps*9)):0;
  return `<div class="st"><div>${t('views')}<b>${fmt(v)}</b></div><div>${t('taps')}<b>${fmt(a.on?taps:0)}</b></div><div>${t('ctr')}<b>${v?(taps/v*100).toFixed(1)+'%':'—'}</b></div><button class="edt" data-ed="${a.id}">${t('edit')}</button></div>`}
 function mainCard(a){const pl=a.pl||{};return `<div class="adc main${a.on?'':' off'}"><div class="top">${lgo(a,1)}<button class="sw${a.on?' on':''}" data-sw="${a.id}"></button></div>
- <small class="by">${t('tierMain')} · ${esc(a.by)}</small><b>${esc(a.t[L]||a.t.es)}</b><p>${esc(a.x[L]||a.x.es)}</p>
+ <small class="by">${t('tierMain')} · ${esc(a.by)}</small><b>${esc(a.t[L]||a.t.pt||a.t.es)}</b><p>${esc(a.x[L]||a.x.pt||a.x.es)}</p>
  <div class="note">${t('where')}:</div><div class="plc">${PLM.map(k=>`<button class="${pl[k]?'on':''}" data-pl="${a.id}|${k}">${t('pl_'+k)}</button>`).join('')}</div>${stats(a)}</div>`}
 function secCard(a){return `<div class="adc${a.on?'':' off'}"><div class="top">${lgo(a)}<div style="min-width:0;flex:1"><small class="by">${t('tierSec')} · ${esc(a.by)}</small></div><button class="sw${a.on?' on':''}" data-sw="${a.id}"></button></div>
- <b>${esc(a.t[L]||a.t.es)}</b><p>${esc(a.x[L]||a.x.es)}</p><div class="note">${t('pl_place')}:</div><div class="where">${(a.poi||[]).map(id=>`<span>${esc(nm(id))}</span>`).join('')}</div>${stats(a)}</div>`}
+ <b>${esc(a.t[L]||a.t.pt||a.t.es)}</b><p>${esc(a.x[L]||a.x.pt||a.x.es)}</p><div class="note">${t('pl_place')}:</div><div class="where">${(a.poi||[]).map(id=>`<span>${esc(nm(id))}</span>`).join('')}</div>${stats(a)}</div>`}
 function adForm(){const a=E,main=a.tier==='main';return `<div class="c adf"><h3>${IC.tag.replace('<svg','<svg width="18" height="18"')}${a._new?(main?t('newmain'):t('newsec')):t('editsp')}<small><button class="del" id="adx">✕</button></small></h3>
  <div class="row3" style="grid-template-columns:1.3fr 1.2fr 1fr"><label class="fld">${t('brand')}<input class="inp" id="aby" value="${esc(a.by)}" maxlength="24"></label>
  <label class="fld">${t('color')}<div class="cols">${COLS.map(c=>`<button data-col="${c}" class="${a.c===c?'on':''}" style="background:${c}"></button>`).join('')}</div></label>
@@ -446,7 +446,7 @@ function bindAds(){document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=(
  $('aimg').onclick=e=>{e.preventDefault();$('afile').click()};if($('aimx'))$('aimx').onclick=e=>{e.preventDefault();E.img='';render()};
  $('afile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,320/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);E.img=cv.toDataURL('image/jpeg',.85);render()};im.src=URL.createObjectURL(f)};
  if($('adel'))$('adel').onclick=()=>{S.ads=S.ads.filter(a=>a.id!==E.id);E=null;save();render()};
- $('asave').onclick=()=>{const base=E.t.es.trim()?'es':E.lang;if(!E.t[base].trim()){toast(t('needt'));return}
+ $('asave').onclick=()=>{const base=E.t.pt.trim()?'pt':E.lang;if(!E.t[base].trim()){toast(t('needt'));return}
   if(E.tier!=='main'&&!E.poi.length){toast(t('needpoi'));return}
   const tt={},xx={};C.LANGS.forEach(l=>{tt[l]=E.t[l].trim()||E.t[base].trim();xx[l]=(E.x[l]||'').trim()||(E.x[base]||'').trim()});
   const a={id:E.id,tier:E.tier,on:E.on!==false,by:E.by.trim(),pl:E.tier==='main'?E.pl:{},poi:E.tier==='main'?[]:E.poi,c:E.c,t:tt,x:xx,go:E.go,img:E.img||''};

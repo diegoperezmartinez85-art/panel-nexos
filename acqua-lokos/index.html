@@ -533,7 +533,7 @@ function stPills(p){const st=S.st[p.id];let h='';
  if(p.depth)h+=`<span class="pill">${IC.depth}${t('depth',{d:L==='en'?p.depth.replace(',','.'):p.depth})}</span>`;
  if(p.h)h+=`<span class="pill">${IC.clock}${t('hours',{h:p.h})}</span>`;
  if(p.ft)p.ft.forEach(k=>{const f=FT[k];if(f)h+=`<span class="pill ${k==='gf'||k==='vegan'||k==='veg'?'g':''}">${f[L]}</span>`});
- if(p.k==='show'){const ag=(S.agenda||[]).filter(a=>a.poi===p.id).sort((a,b)=>a.h.localeCompare(b.h));ag.forEach(a=>h+=`<span class="pill y">${IC.clock}${a.h} · ${esc(a.t[L]||a.t.es)}</span>`)}
+ if(p.k==='show'){const ag=(S.agenda||[]).filter(a=>a.poi===p.id).sort((a,b)=>a.h.localeCompare(b.h));ag.forEach(a=>h+=`<span class="pill y">${IC.clock}${a.h} · ${esc(a.t[L]||a.t.pt||a.t.es)}</span>`)}
  if(p.acomp)h+=`<span class="pill ac">${IC.info}${p.acomp[L]}</span>`;
  return h}
 function adFor(p){let a=secAd(p.id);const sec=!!a;if(!a){const m=S.ads.filter(a=>a.tier==='main'&&adOn(a,'sheet'));if(!m.length)return'';a=m[(Date.now()/60000|0)%m.length]}return `<button class="ad${sec?' sec':''}" data-ad="${a.id}">${a.img?`<img class="adimg" src="${a.img}" alt="">`:`<span class="lg" style="background:${a.c}">${esc(ini(a.by))}</span>`}<div><small>${sec?t('spn'):t('ofp')}${a.by?' · '+esc(a.by):''}</small><b>${esc(a.t[L])}</b><span>${esc(a.x[L])}</span></div></button>`}
