@@ -423,16 +423,26 @@ window.PDLC = (function () {
  ]
 };
   const KEY = 'pdlc_live_v1', EVK = 'pdlc_ev_v1';
+  // Sala de prueba: el panel publica en el servidor y los celulares que escanean su QR lo reciben al instante.
+  const API = 'https://nexos-mapas.diegoperezmartinez85.workers.dev', DEMO = 'pdlc', SK = 'pdlc_sala';
+  let SALA = null;
+  try { const q = new URLSearchParams(location.search).get('sala'); if (q && /^[a-z0-9]{6,12}$/.test(q)) { SALA = q; localStorage.setItem(SK, q); } else SALA = localStorage.getItem(SK); } catch (e) {}
+  const SURL = () => API + '/sala?d=' + DEMO + '&s=' + SALA;
+  let pt = 0;
+  function push(s) { if (!SALA) return; clearTimeout(pt); pt = setTimeout(() => { fetch(SURL(), { method: 'POST', body: JSON.stringify(s) }).catch(() => {}); }, 250); }
+  function salaNew() { SALA = (Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5)).replace(/[^a-z0-9]/g, '').slice(0, 8).padEnd(6, '7'); try { localStorage.setItem(SK, SALA); } catch (e) {} return SALA; }
+  async function salaInit() { if (!SALA) salaNew(); try { const r = await fetch(SURL(), { cache: 'no-store' }).then(r => r.json()); const cur = load(); if (!r.j || (cur.v || 0) > (r.j.v || 0)) { if (!cur.v) cur.v = 1; push(cur); } else if ((r.j.v || 0) > (cur.v || 0)) { try { localStorage.setItem(KEY, JSON.stringify(r.j)); } catch (e) {} } } catch (e) {} return SALA; }
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.st) return s; } catch (e) {}
     return JSON.parse(JSON.stringify(DEF));
   }
   let bc = null; try { bc = new BroadcastChannel('pdlc'); } catch (e) {}
-  function save(s) { s.v = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} if (bc) bc.postMessage({ k: 'live' }); }
-  function reset() { try { localStorage.removeItem(KEY); localStorage.removeItem(EVK); } catch (e) {} if (bc) bc.postMessage({ k: 'live' }); }
+  function save(s) { s.v = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} if (bc) bc.postMessage({ k: 'live' }); push(s); }
+  function reset() { try { localStorage.removeItem(KEY); localStorage.removeItem(EVK); } catch (e) {} if (bc) bc.postMessage({ k: 'live' }); if (SALA) { const d = JSON.parse(JSON.stringify(DEF)); d.v = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} push(d); } }
   function ev(type, data) {
     let a = []; try { a = JSON.parse(localStorage.getItem(EVK) || '[]'); } catch (e) {}
-    a.unshift({ ts: Date.now(), type, ...data }); a = a.slice(0, 40);
+    const it = { ts: Date.now(), type, ...data, k: Math.random().toString(36).slice(2, 10) }; a.unshift(it); a = a.slice(0, 40);
+    if (SALA) fetch(API + '/sala/ev?d=' + DEMO + '&s=' + SALA, { method: 'POST', body: JSON.stringify(it) }).catch(() => {});
     try { localStorage.setItem(EVK, JSON.stringify(a)); } catch (e) {}
     if (bc) bc.postMessage({ k: 'ev' });
   }
@@ -440,6 +450,15 @@ window.PDLC = (function () {
   function on(fn) {
     if (bc) bc.onmessage = m => fn(m.data && m.data.k);
     window.addEventListener('storage', e => { if (e.key === KEY) fn('live'); if (e.key === EVK) fn('ev'); });
+    async function poll() {
+      if (!SALA || document.hidden) return;
+      try {
+        const r = await fetch(SURL(), { cache: 'no-store' }).then(r => r.json());
+        if (r.j && r.j.st && (r.j.v || 0) > (load().v || 0)) { try { localStorage.setItem(KEY, JSON.stringify(r.j)); } catch (e) {} fn('live'); }
+        if (r.e && r.e.length) { const a = evs(); const id = x => x.k || (x.ts + x.type); const ks = new Set(a.map(id)); const add = r.e.filter(x => x && x.ts && !ks.has(id(x))); if (add.length) { const m = add.concat(a).sort((x, y) => y.ts - x.ts).slice(0, 40); try { localStorage.setItem(EVK, JSON.stringify(m)); } catch (e) {} fn('ev'); } }
+      } catch (e) {}
+    }
+    setInterval(poll, 3000); poll(); document.addEventListener('visibilitychange', poll);
   }
   const FLAGS = {
     pt: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5 27 10 15 17.5 3 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.4" fill="#002776"/><path d="M10.8 9.2q4.2-1.4 8.4 1.4" stroke="#fff" stroke-width=".9" fill="none"/></svg>',
@@ -464,5 +483,5 @@ window.PDLC = (function () {
       return { cur: { t: Math.round(c.temperature_2m), f: Math.round(c.apparent_temperature), code: c.weather_code, uv: Math.round(c.uv_index || 0), wind: Math.round(c.wind_speed_10m) }, hours, sunset: (j.daily.sunset[0] || '').slice(11, 16), days: j.daily.time.slice(1, 6).map((d, i) => [d, j.daily.weather_code[i + 1], Math.round(j.daily.temperature_2m_max[i + 1]), Math.round(j.daily.temperature_2m_min[i + 1]), j.daily.precipitation_probability_max[i + 1] || 0]) };
     } catch (e) { return WX_SAMPLE; }
   }
-  return { weather, CAT, POIS, NODES, EDGES, M_PER_UNIT, DEF, load, save, reset, ev, evs, on, FLAGS, LNAME, LANGS, lang, setLang, W: 1500, H: 907, START: 'entrada' };
+  return { sala: () => SALA, salaNew, salaInit, weather, CAT, POIS, NODES, EDGES, M_PER_UNIT, DEF, load, save, reset, ev, evs, on, FLAGS, LNAME, LANGS, lang, setLang, W: 1500, H: 907, START: 'entrada' };
 })();

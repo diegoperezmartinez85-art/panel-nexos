@@ -267,6 +267,7 @@ body.hasLogo #blogo{display:block;height:44px;max-width:210px;object-fit:contain
 body.hasLogo .hero h2{display:none}body.hasLogo #hlogo{display:block;height:78px;max-width:260px;object-fit:contain;object-position:left bottom;margin-top:6px}
 .pw{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px!important}.pw img{width:18px;height:18px;border-radius:5px;display:block}
 .pill.ac{background:#eff6ff;color:#1e3a8a;white-space:normal;line-height:1.3}
+.top .logo{cursor:pointer}
 </style>
 </head>
 <body>
@@ -330,7 +331,7 @@ body.hasLogo .hero h2{display:none}body.hasLogo #hlogo{display:block;height:78px
  </div>
 </div></div>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 (function(){
 const C=window.PDLC,$=id=>document.getElementById(id);
@@ -495,7 +496,7 @@ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0022),e.clientX,e.clientY,0)},{passive:false});
 $('zin').onclick=()=>zoomAt(1.5,vw/2,vh/2);$('zout').onclick=()=>zoomAt(1/1.5,vw/2,vh/2);
-$('home').onclick=()=>{closeSheet();reset()};
+const goHome=()=>{closeSheet();reset()};$('home').onclick=goHome;document.querySelector('.top .logo').onclick=goHome;
 
 // ---------- markers ----------
 const MK=[];let cat='all',sel=null;
