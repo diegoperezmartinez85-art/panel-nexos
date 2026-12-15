@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f2e">
+<title>Solanas · Panel del parque</title>
+<link rel="stylesheet" href="../fonts/f.css">
+<style>
+:root{--b:#0a5ea8;--b2:#f59e0b;--ink:#1d1a16;--mut:#6b6359;--line:#efe6dc;--bg:#fbf7f2;--side:#b0d280}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);font:700 14.5px/1.4 Nunito,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+svg{display:block}
+/* login */
+#login{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(120% 90% at 20% 0%,#0a5ea8 0%,#3a1606 55%,#b0d280 100%)}
+#login.off{display:none}
+.lg{width:100%;max-width:400px;background:#fff;border-radius:26px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.lg .logo{width:56px;height:56px;border-radius:18px;background:linear-gradient(140deg,#fbbf24,#0a5ea8);display:grid;place-items:center;box-shadow:0 10px 24px rgba(10,94,168,.4)}
+.lg .logo svg{width:32px;height:32px}
+.lg h1{font:700 28px/1.1 Fredoka;margin-top:16px}.lg h1 small{display:block;font:800 11px Nunito;letter-spacing:2px;text-transform:uppercase;color:var(--b2);margin-bottom:4px}
+.lg p{color:var(--mut);margin:8px 0 18px;font-weight:600}
+.lg .f{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:#f3f7fa;margin-bottom:10px;color:var(--mut);font-weight:700}
+.lg .f svg{width:18px;height:18px}
+.big{width:100%;height:52px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#0a5ea8);color:#fff;font:800 16px Nunito;box-shadow:0 10px 22px rgba(10,94,168,.35);margin-top:6px}
+.lg .ll{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.lg .disc{font-size:11.5px;color:#91a4b2;text-align:center;margin-top:14px;font-weight:700}
+/* layout */
+.app{display:grid;grid-template-columns:1fr;min-height:100vh}
+@media (min-width:1280px){.app{grid-template-columns:1fr 400px}}
+aside{display:none!important}
+.ph{position:sticky;top:0;z-index:25;margin:0 -26px 18px;padding:calc(10px + env(safe-area-inset-top)) 26px 10px;background:linear-gradient(135deg,#0a5ea8,#1593e0 60%,#f59e0b);color:#fff;box-shadow:0 8px 24px rgba(150,60,10,.25);border-bottom:4px solid #2ba55d;display:flex;align-items:center;gap:12px}
+.ph .logo{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}.ph .logo svg{width:26px;height:26px}
+.ph .k{font:800 10.5px Nunito;letter-spacing:.16em;text-transform:uppercase;opacity:.85}.ph .t{font:700 22px/1.1 Fredoka}.ph .pn{font:900 9.5px Nunito;letter-spacing:.14em;background:rgba(255,255,255,.22);padding:3px 7px;border-radius:7px;margin-left:8px;vertical-align:4px}
+.ph .lang{margin-left:auto;padding:0}.ph .lang button{width:40px;flex:none;background:rgba(255,255,255,.16)}.ph .lang button.on{background:rgba(255,255,255,.34);box-shadow:inset 0 0 0 1.5px #fff}
+.ph .rs{width:38px;height:34px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff;flex:none}.ph .rs svg{width:18px;height:18px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 24px rgba(16,50,74,.1);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+@media (min-width:1280px){.bnav{right:400px}}
+.bnav .navi{max-width:760px;margin:0 auto;display:flex;gap:2px}
+.bnav button,.bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:13px;color:var(--mut);font:800 11.5px Nunito;position:relative;text-decoration:none;min-width:0;text-align:center}
+.bnav svg{width:23px;height:23px}
+.bnav .on{color:var(--b);background:#fff1e3}
+.bnav .ct{position:absolute;top:2px;left:50%;margin-left:6px;font:900 10px Nunito;background:#0ea5e9;color:#fff;border-radius:8px;padding:0 5px;line-height:16px}
+@media (min-width:1280px){.bnav .mp{display:none}}
+aside{background:var(--side);color:#cfe3ef;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.br{display:flex;gap:10px;align-items:center;padding:4px 6px 18px}
+.br .logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(140deg,#fbbf24,#0a5ea8);display:grid;place-items:center;flex:none}.br .logo svg{width:24px;height:24px}
+.br b{display:block;font:700 19px/1 Fredoka;color:#fff}.br small{font:800 10px Nunito;letter-spacing:1.6px;text-transform:uppercase;color:#7dd3fc}
+.nv{display:flex;align-items:center;gap:11px;height:44px;padding:0 12px;border-radius:13px;font:800 14.5px Nunito;color:#b6cedd;width:100%;text-align:left}
+.nv svg{width:20px;height:20px;flex:none}
+.nv:hover{background:rgba(255,255,255,.06)}
+.nv.on{background:rgba(14,165,233,.18);color:#fff}
+.nv .ct{margin-left:auto;font:900 11px Nunito;background:#e11d48;color:#fff;border-radius:9px;padding:1px 7px}
+.sp{flex:1}
+.lang{display:flex;gap:5px;padding:6px}
+.lang button{flex:1;height:34px;border-radius:10px;background:rgba(255,255,255,.07);display:grid;place-items:center}
+.lang button.on{background:rgba(14,165,233,.3);box-shadow:inset 0 0 0 1.5px #38bdf8}
+.lang .fl{width:24px;height:16px;border-radius:3px;overflow:hidden}.lang .fl svg{width:24px;height:16px}
+.lg .lang button{background:#f3f7fa;height:40px;flex:none;width:64px}.lg .lang button.on{background:#fff1e3}
+.mini{font:700 11.5px Nunito;color:#7e98a9;padding:6px 8px}
+.mini a{color:#7dd3fc}
+main{padding:0 26px calc(100px + env(safe-area-inset-bottom));min-width:0;width:100%;max-width:860px;margin:0 auto}
+.hdr{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.hdr h2{font:700 27px/1.1 Fredoka}.hdr p{color:var(--mut);font-weight:700;margin-top:3px}
+.live{margin-left:auto;display:flex;align-items:center;gap:7px;font:800 12.5px Nunito;color:#15803d;background:#dcfce7;padding:7px 12px;border-radius:11px}
+.live i{width:8px;height:8px;border-radius:50%;background:#16a34a;animation:bl 1.4s infinite}
+@keyframes bl{50%{opacity:.25}}
+.grid{display:grid;gap:14px}
+.k4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1100px){.k4{grid-template-columns:repeat(2,1fr)}}
+.c{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(15,42,58,.05)}
+.c h3{font:800 15px Nunito;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.c h3 small{margin-left:auto;font:800 11.5px Nunito;color:var(--mut)}
+.kpi .l{font:800 12.5px Nunito;color:var(--mut);display:flex;align-items:center;gap:7px}
+.kpi .l i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff}.kpi .l i svg{width:16px;height:16px}
+.kpi .v{font:700 32px/1.1 Fredoka;margin-top:8px}
+.kpi .d{font:800 12px Nunito;color:#15803d;margin-top:2px}
+.kpi .v.bump{animation:bump .6s}
+@keyframes bump{30%{color:#0ea5e9;transform:scale(1.06)}}
+.two{grid-template-columns:1.5fr 1fr}
+@media (max-width:1100px){.two{grid-template-columns:1fr}}
+.bars{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#fbbf24,#0a5ea8);min-height:4px}
+.bars i.now{background:linear-gradient(180deg,#4ade80,#16a34a)}
+.bars span{font:800 11px Nunito;color:var(--mut)}
+.hb{display:flex;align-items:center;gap:10px;margin:9px 0}
+.hb .n{width:150px;font:800 13px Nunito;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .t{flex:1;height:10px;border-radius:6px;background:#eef3f7;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:6px}
+.hb .v{width:44px;text-align:right;font:900 12.5px Nunito;color:var(--mut)}
+.langbar{display:flex;height:16px;border-radius:9px;overflow:hidden;margin:4px 0 12px}
+.lrow{display:flex;align-items:center;gap:9px;margin:7px 0;font:800 13.5px Nunito}
+.lrow .fl{width:24px;height:16px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.lrow .fl svg{width:24px;height:16px}
+.lrow b{margin-left:auto}
+.feed{max-height:300px;overflow:auto}
+.fe{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font:700 13.5px Nunito}
+.fe:first-child{border-top:0}
+.fe i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}.fe i svg{width:16px;height:16px}
+.fe span{flex:1}.fe small{color:var(--mut);font:800 11.5px Nunito;white-space:nowrap}
+.fe.new{animation:fin .7s}
+@keyframes fin{from{background:#fff1e3}}
+.empty{color:var(--mut);font-weight:700;padding:10px 0}
+.tag{display:inline-block;font:800 10.5px Nunito;letter-spacing:.5px;text-transform:uppercase;color:#92400e;background:#fef3c7;padding:3px 8px;border-radius:7px}
+/* attractions */
+.at{display:grid;grid-template-columns:38px 1fr auto auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.at:first-of-type{border-top:0}
+@media (max-width:760px){.at{grid-template-columns:38px 1fr;}.at .seg,.at .stp{grid-column:2}}
+.bd{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Fredoka}
+.at b{display:block;font:800 15px Nunito}.at small{font:700 12.5px Nunito;color:var(--mut)}
+.seg{display:flex;background:#eef3f7;border-radius:12px;padding:3px}
+.seg button{height:34px;padding:0 11px;border-radius:9px;font:800 12.5px Nunito;color:var(--mut)}
+.seg button.on.o{background:#16a34a;color:#fff}.seg button.on.c{background:#dc2626;color:#fff}.seg button.on.m{background:#475569;color:#fff}
+.stp{display:flex;align-items:center;gap:4px;background:#eef3f7;border-radius:12px;padding:3px}
+.stp button{width:34px;height:34px;border-radius:9px;background:#fff;font:900 17px Nunito;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stp span{min-width:70px;text-align:center;font:900 14px Nunito}
+.stp.dis{opacity:.35;pointer-events:none}
+/* forms */
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chp{height:38px;padding:0 13px;border-radius:12px;background:#eef3f7;font:800 13.5px Nunito;display:flex;align-items:center;gap:7px}
+.chp svg{width:16px;height:16px}
+.chp.on{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px;margin:14px 0 8px}
+.tabs button{height:36px;padding:0 12px;border-radius:11px;background:#eef3f7;display:flex;gap:7px;align-items:center;font:800 13px Nunito}
+.tabs button.on{background:#fff1e3;box-shadow:inset 0 0 0 1.5px var(--b2);color:var(--b)}
+.tabs .fl{width:20px;height:14px;border-radius:2px;overflow:hidden}.tabs .fl svg{width:20px;height:14px}
+.tabs .ok{width:8px;height:8px;border-radius:50%;background:#16a34a}
+label.fld{display:block;font:800 12px Nunito;color:var(--mut);margin-top:10px}
+.inp{width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:700 15px Nunito;background:#fff;outline:0}
+.inp:focus{border-color:var(--b2)}
+textarea.inp{min-height:84px;resize:vertical}
+.tpl{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.tpl button{font:800 12.5px Nunito;color:var(--b);background:#fff1e3;border-radius:10px;padding:7px 10px}
+.send{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.pri{height:48px;padding:0 20px;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#0a5ea8);color:#fff;font:800 15px Nunito;display:flex;align-items:center;gap:8px;box-shadow:0 8px 18px rgba(10,94,168,.3)}
+.pri svg{width:19px;height:19px}
+.note{font:700 12.5px Nunito;color:var(--mut)}
+.av{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line);align-items:flex-start}
+.av:first-of-type{border-top:0}
+.av i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}.av i svg{width:18px;height:18px}
+.av div{flex:1;min-width:0}.av b{display:block;font:800 14.5px Nunito}.av p{font:600 13.5px Nunito;color:#40576a}.av small{font:800 11.5px Nunito;color:var(--mut)}
+.del{width:34px;height:34px;border-radius:10px;background:#f3f7fa;color:#94a3b8;display:grid;place-items:center;flex:none}.del:hover{color:#dc2626;background:#fee2e2}.del svg{width:16px;height:16px}
+/* ads */
+.ads{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.adc{border-radius:18px;padding:16px;background:#fff;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(15,42,58,.05);display:flex;flex-direction:column;gap:9px}
+.adc .top{display:flex;align-items:center;gap:10px}
+.adc .top i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}.adc .top i svg{width:20px;height:20px}
+.sw{margin-left:auto;width:48px;height:28px;border-radius:15px;background:#cbd5e1;position:relative;transition:.2s;flex:none}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:#16a34a}.sw.on::after{left:23px}
+.adc b{font:800 15px/1.25 Nunito}.adc p{font:600 13px Nunito;color:var(--mut)}
+.adc .where{display:flex;flex-wrap:wrap;gap:5px}
+.adc .where span{font:800 11px Nunito;background:#eef3f7;border-radius:7px;padding:3px 7px}
+.adc .st{display:flex;gap:16px;border-top:1px solid var(--line);padding-top:9px;font:800 12px Nunito;color:var(--mut)}
+.adc .st b{display:block;font:700 20px Fredoka;color:var(--ink)}
+.adc.off{opacity:.55}
+.adc .top .aim{width:42px;height:42px;border-radius:12px;object-fit:cover}.adc .by{font:900 10.5px Nunito;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.plc{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.plc button{font:800 12px Nunito;padding:6px 9px;border-radius:9px;background:#eef3f7;color:var(--mut)}.plc button.on{background:#dcfce7;color:#166534;box-shadow:inset 0 0 0 1.5px #86efac}
+.plc.pois{max-height:150px;overflow:auto}
+.edt{margin-left:auto;align-self:center;font:800 12.5px Nunito;color:var(--b);background:#fff1e3;border-radius:10px;padding:7px 12px}
+.cols{display:flex;gap:6px;margin-top:8px}.cols button{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}.cols button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.imgp{display:flex;align-items:center;gap:8px;margin-top:5px}.imgp img{width:44px;height:44px;border-radius:11px;object-fit:cover}
+.adf{margin-bottom:14px;box-shadow:0 0 0 2px var(--b2),0 10px 30px rgba(10,94,168,.12)}
+.wxr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.wxr .wi{font-size:40px}.wxr b{display:block;font:700 34px/1 Fredoka}.wxr span{font:800 12.5px Nunito;color:var(--mut)}
+.hrs{display:flex;gap:6px;margin-left:auto}.hrs div{display:flex;flex-direction:column;align-items:center;padding:6px 8px;border-radius:11px;background:#f3f7fa;font-size:18px}.hrs small{font:800 11px Nunito;color:var(--mut)}.hrs span{font:900 11px Nunito;color:#0284c7}.hrs .rn{background:#fee2e2}.hrs .rn span{color:#dc2626}
+.rain{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:13px;background:#fef2f2;color:#991b1b;font:800 13.5px Nunito;flex-wrap:wrap}.rain svg{width:20px;height:20px;flex:none}.rain span{flex:1}.rain .chp{background:#dc2626;color:#fff}
+/* agenda */
+.ag{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.ag:first-of-type{border-top:0}
+.ag .h{font:700 20px Fredoka;color:var(--b);width:62px}
+.ag div{flex:1}.ag b{display:block;font:800 14.5px Nunito}.ag small{font:700 12.5px Nunito;color:var(--mut)}
+.row3{display:grid;grid-template-columns:110px 1fr 1fr;gap:10px}
+@media (max-width:760px){.row3{grid-template-columns:1fr}}
+/* phone preview */
+.pv{position:sticky;top:0;height:100vh;padding:18px 22px;display:none;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(180deg,#f6ece2,#fbf7f2)}
+@media (min-width:1280px){.pv{display:flex}}
+.pv .lab{font:800 12px Nunito;color:var(--mut);display:flex;gap:7px;align-items:center;letter-spacing:.3px}
+.phone{width:350px;flex:1;max-height:740px;border-radius:44px;background:#0b1f2e;padding:11px;box-shadow:0 30px 60px rgba(11,31,46,.35),inset 0 0 0 2px #26445a;position:relative}
+.phone iframe{width:100%;height:100%;border:0;border-radius:34px;background:#b0d280}
+.phone::before{content:'';position:absolute;top:19px;left:50%;width:90px;height:22px;margin-left:-45px;border-radius:12px;background:#0b1f2e;z-index:2}
+.pv a{font:800 12.5px Nunito;color:var(--b);text-decoration:none}
+/* mobile */
+.mtop{display:none}
+@media (max-width:860px){main{padding:0 14px calc(100px + env(safe-area-inset-bottom))}.ph{margin:0 -14px 14px;padding-left:14px;padding-right:14px}.ph .t{font-size:19px}.ph .lang button{width:34px}}
+@media (max-width:420px){.bnav button,.bnav a{font-size:10.5px}.ph .pn{display:none}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#0b1f2e;color:#fff;font:800 14px Nunito;padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;z-index:90;display:flex;gap:8px;align-items:center}
+.toast svg{width:18px;height:18px;color:#4ade80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sect{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px;flex-wrap:wrap}.sect h3{font:700 21px Fredoka}.sect .pri{margin-left:auto}.sect .free{color:#15803d}
+.wm{display:grid;place-items:center;color:#fff;font:700 13px/1 Fredoka;width:42px;height:42px;border-radius:12px;text-align:center;padding:3px;flex:none}
+.wm.big{width:auto;min-width:130px;height:58px;padding:0 18px;font-size:25px;border-radius:15px;letter-spacing:.3px}
+.adc .top .aim.big{height:58px;width:auto;max-width:170px;object-fit:contain;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.adc.main{box-shadow:0 0 0 2px #cfe6f8,0 10px 26px rgba(10,94,168,.10)}.adc.main .top{margin-bottom:2px}
+.plc button.busy{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+/* Solanas look */
+.ph{background:#0b72c0!important;border-bottom:5px solid #30AB68!important}
+.ph .t,.hdr h2,.sect h3,.lg h1,.br b{font-family:'Lilita One',Fredoka,sans-serif!important;font-weight:400!important;letter-spacing:.4px}
+.ph .t{text-transform:uppercase;font-size:23px}
+.bnav .on{color:#13894C;background:#dcf5e7}.bnav .ct{background:#30AB68}
+.pri{background:#0b72c0!important;box-shadow:0 8px 18px rgba(11,114,192,.32),inset 0 -3px 0 #075291!important}
+.big{background:#0b72c0!important}
+.live{color:#13894C;background:#dcf5e7}
+.qrb{display:flex;gap:12px;align-items:center;margin:14px auto 0;max-width:330px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.08);text-align:left}.qrc{width:96px;height:96px;flex:none}.qrc svg{width:96px;height:96px;display:block}.qrb b{display:block;font:800 14px Nunito,sans-serif;margin-bottom:3px}.qrb span{display:block;font:700 12px/1.35 Nunito,sans-serif;color:#64748b}.qrb small{display:block;margin-top:4px;font:800 10.5px Nunito,sans-serif;color:#94a3b8;letter-spacing:.4px}
+</style>
+</head>
+<body>
+<div id="login"><div class="lg">
+ <div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="13.5" r="4.6"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3.2v2.4M4.6 6.4l1.7 1.7M19.4 6.4l-1.7 1.7M2.4 13.5h2.4M19.2 13.5h2.4"/></g><path d="M3 19.5c3-1.6 6-1.6 9 0s6 1.6 9 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+ <h1><small>Solanas</small><span data-t="ptitle"></span></h1>
+ <p data-t="lsub"></p>
+ <div class="f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="luser"></span></div>
+ <button class="big" id="enter" data-t="enter"></button>
+ <div class="lang ll" id="llang"></div>
+ <p class="disc" data-t="ldisc"></p>
+</div></div>
+
+<div class="app">
+ <aside>
+  <div class="br"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="13.5" r="4.6"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3.2v2.4M4.6 6.4l1.7 1.7M19.4 6.4l-1.7 1.7M2.4 13.5h2.4M19.2 13.5h2.4"/></g><path d="M3 19.5c3-1.6 6-1.6 9 0s6 1.6 9 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div><b>Solanas</b><small data-t="ptitle"></small></div></div>
+  <div id="nav"></div>
+  <div class="sp"></div>
+  <div class="lang" id="slang"></div>
+  <button class="nv" id="reset" style="height:36px;font-size:12.5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span data-t="reset"></span></button>
+  <div class="mini">powered by <a href="https://www.instagram.com/nexosmaps/" target="_blank" rel="noopener">Nexos</a></div>
+ </aside>
+ <main>
+  <div class="ph"><div class="logo"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="13.5" r="4.6"/><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3.2v2.4M4.6 6.4l1.7 1.7M19.4 6.4l-1.7 1.7M2.4 13.5h2.4M19.2 13.5h2.4"/></g><path d="M3 19.5c3-1.6 6-1.6 9 0s6 1.6 9 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div><div class="k">Punta Ballena · Uruguay</div><div class="t">Solanas<span class="pn" data-t="pnl"></span></div></div><div class="lang" id="hlang"></div><button class="rs" id="reset2" title=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+  <div id="view"></div>
+ </main>
+ <div class="pv"><div class="lab"><span class="live" style="margin:0"><i></i><span data-t="pvl"></span></span></div><div class="phone"><iframe id="pf" src="../?embed=1&v=1" title="Mapa"></iframe></div><a href="../" target="_blank" rel="noopener" data-t="openmap"></a><div id="qrbox" class="qrb"><div class="qrc" id="qrc"></div><div><b data-t="qrT"></b><span data-t="qrS"></span><small id="qrsala"></small></div></div></div>
+</div>
+<nav class="bnav"><div class="navi" id="bnav"></div></nav>
+<div class="toast" id="toast"></div>
+
+<script src="qrcode.js"></script>
+<script src="../data.js?v=1"></script>
+<script>
+(function(){
+const C=window.PDLC,$=id=>document.getElementById(id);
+let L='es';try{L=localStorage.getItem('sol_plang')||((navigator.language||'es').slice(0,2)==='pt'?'pt':(navigator.language||'').slice(0,2)==='en'?'en':'es')}catch(e){}
+let S=C.load();
+const sv=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC={
+ cam:sv('<path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>'),
+ home:sv('<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+ clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+ bell:sv('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+ tag:sv('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'),
+ cal:sv('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+ users:sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'),
+ walk:sv('<circle cx="13" cy="4" r="2"/><path d="m9 20 2-6 3 3v4M7 12l3-4 4 1 3 3M10 8l-1 5"/>'),
+ search:sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+ eye:sv('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+ warn:sv('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.1"/>'),
+ send:sv('<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>'),
+ trash:sv('<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>'),
+ check:sv('<path d="M20 6 9 17l-5-5"/>'),
+ globe:sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+ plus:sv('<path d="M12 5v14M5 12h14"/>'),
+ temp:sv('<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>'),
+ heart:sv('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+ list:sv('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+ mic:sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')
+};
+const T={
+ ptitle:{es:'Panel del parque',en:'Park dashboard',pt:'Painel do parque'},
+ lsub:{es:'Filas, avisos, actividades, patrocinios y estadísticas del mapa, en tiempo real.',en:'Queues, notices, activities, sponsors and map stats, in real time.',pt:'Filas, avisos, atividades, patrocínios e estatísticas do mapa, em tempo real.'},
+ luser:{es:'Usuario de demostración',en:'Demo user',pt:'Usuário de demonstração'},
+ enter:{es:'Entrar a la demostración',en:'Open the demo',pt:'Entrar na demonstração'},
+ ldisc:{es:'Vista previa preparada por Nexos. Datos de ejemplo.',en:'Preview prepared by Nexos. Sample data.',pt:'Prévia preparada pela Nexos. Dados de exemplo.'},
+ pnl:{es:'Panel',en:'Dashboard',pt:'Painel'},b_home:{es:'Resumen',en:'Overview',pt:'Resumo'},b_av:{es:'Avisos',en:'Notices',pt:'Avisos'},b_q:{es:'Filas',en:'Queues',pt:'Filas'},b_ad:{es:'Patrocinios',en:'Sponsors',pt:'Patrocínios'},b_ag:{es:'Actividades',en:'Activities',pt:'Atividades'},b_map:{es:'Ver mapa',en:'View map',pt:'Ver mapa'},
+ reset:{es:'Restaurar demostración',en:'Reset demo',pt:'Restaurar demonstração'},
+ pvl:{es:'Así lo ve el visitante, en vivo',en:'What visitors see, live',pt:'Assim o visitante vê, ao vivo'},
+ qrT:{es:'Probalo en tu celular',en:'Try it on your phone',pt:'Teste no seu celular'},qrS:{es:'Escaneá el QR, cambiá algo en el panel y mirá cómo te llega al instante.',en:'Scan the QR, change something in the dashboard and watch it arrive instantly.',pt:'Escaneie o QR, mude algo no painel e veja chegar na hora.'},
+ openmap:{es:'Abrir el mapa en otra pestaña ↗',en:'Open the map in a new tab ↗',pt:'Abrir o mapa em outra aba ↗'},
+ live:{es:'En vivo',en:'Live',pt:'Ao vivo'},
+ h_home:{es:'Buen día, equipo del Parque',en:'Good morning, park team',pt:'Bom dia, equipe do parque'},
+ s_home:{es:'Cómo están usando el mapa los visitantes hoy',en:'How visitors are using the map today',pt:'Como os visitantes estão usando o mapa hoje'},
+ k1:{es:'Visitantes en el mapa',en:'Map visitors',pt:'Visitantes no mapa'},k2:{es:'Rutas a pie',en:'Walking routes',pt:'Rotas a pé'},k3:{es:'Búsquedas',en:'Searches',pt:'Buscas'},k4:{es:'Toques en patrocinios',en:'Sponsor taps',pt:'Toques em patrocínios'},
+ vs:{es:'vs. el sábado pasado',en:'vs. last Saturday',pt:'vs. sábado passado'},
+ byh:{es:'Visitas por hora',en:'Visits by hour',pt:'Visitas por hora'},today:{es:'hoy',en:'today',pt:'hoje'},
+ top:{es:'Lo más buscado en el mapa',en:'Most viewed on the map',pt:'Mais procurados no mapa'},
+ langs:{es:'Idioma de los visitantes',en:'Visitor language',pt:'Idioma dos visitantes'},
+ langn:{es:'Huéspedes argentinos, brasileños y de otros países usan el mapa en su idioma, sin pedir ayuda.',en:'Argentine, Brazilian and other foreign guests use the map in their own language, without asking for help.',pt:'Hóspedes argentinos, brasileiros e de outros países usam o mapa no seu idioma, sem pedir ajuda.'},
+ feed:{es:'Ahora en el mapa',en:'Happening on the map',pt:'Agora no mapa'},feedsub:{es:'esta demostración',en:'this demo',pt:'esta demonstração'},
+ feedempty:{es:'Abrí el mapa (en el celular de al lado o en otra pestaña) y tocá algo: aparece acá al instante.',en:'Open the map (on the phone beside or in another tab) and tap something: it shows up here instantly.',pt:'Abra o mapa (no celular ao lado ou em outra aba) e toque em algo: aparece aqui na hora.'},
+ e_photo:{es:'Sacó una foto con el marco en {x}',en:'Took a framed photo at {x}',pt:'Tirou foto com a moldura em {x}'},e_wx:{es:'Consultó el clima',en:'Checked the weather',pt:'Consultou o clima'},
+ e_open:{es:'Alguien abrió {x}',en:'Someone opened {x}',pt:'Alguém abriu {x}'},e_route:{es:'Ruta a pie hasta {x}',en:'Walking route to {x}',pt:'Rota a pé até {x}'},e_ad:{es:'Tocó el patrocinio "{x}"',en:'Tapped sponsor "{x}"',pt:'Tocou no patrocínio "{x}"'},e_search:{es:'Buscó "{x}"',en:'Searched "{x}"',pt:'Buscou "{x}"'},e_lang:{es:'Cambió el idioma a {x}',en:'Switched language to {x}',pt:'Trocou o idioma para {x}'},e_visit:{es:'Un visitante nuevo abrió el mapa',en:'A new visitor opened the map',pt:'Novo visitante abriu o mapa'},e_queues:{es:'Consultó las filas',en:'Checked the queues',pt:'Consultou as filas'},e_avisos:{es:'Leyó los avisos',en:'Read the notices',pt:'Leu os avisos'},e_cat:{es:'Filtró por {x}',en:'Filtered by {x}',pt:'Filtrou por {x}'},
+ ago:{es:'hace {m}',en:'{m} ago',pt:'há {m}'},
+ h_q:{es:'Filas y atracciones',en:'Queues & rides',pt:'Filas e atrações'},s_q:{es:'Cada cambio aparece en el mapa de todos los celulares al instante.',en:'Every change shows on every phone instantly.',pt:'Cada mudança aparece no mapa de todos os celulares na hora.'},
+ o:{es:'Abierto',en:'Open',pt:'Aberto'},c:{es:'Cerrado',en:'Closed',pt:'Fechado'},m:{es:'Mantenimiento',en:'Maintenance',pt:'Manutenção'},
+ nowait:{es:'Sin fila',en:'No wait',pt:'Sem fila'},
+ pub:{es:'Publicado en el mapa',en:'Published to the map',pt:'Publicado no mapa'},
+ h_av:{es:'Avisos para los visitantes',en:'Notices for visitors',pt:'Avisos para os visitantes'},s_av:{es:'Llegan como notificación al mapa de quien está en el parque, en el idioma de cada uno.',en:"They pop up on the map of everyone in the park, in each visitor's language.",pt:'Chegam como notificação no mapa de quem está no parque, no idioma de cada um.'},
+ newav:{es:'Nuevo aviso',en:'New notice',pt:'Novo aviso'},
+ ty_info:{es:'Información',en:'Info',pt:'Informação'},ty_alert:{es:'Alerta',en:'Alert',pt:'Alerta'},ty_promo:{es:'Promoción',en:'Offer',pt:'Promoção'},
+ quick:{es:'Modelos rápidos (ya traducidos):',en:'Quick templates (already translated):',pt:'Modelos rápidos (já traduzidos):'},
+ ftitle:{es:'Título',en:'Title',pt:'Título'},ftext:{es:'Mensaje',en:'Message',pt:'Mensagem'},
+ sendall:{es:'Enviar a todos los celulares',en:'Send to all phones',pt:'Enviar para todos os celulares'},
+ fallback:{es:'Si un idioma queda vacío, mostramos el texto en español.',en:'If a language is left empty, the Spanish text is shown.',pt:'Se um idioma ficar vazio, mostramos o texto em espanhol.'},
+ sent:{es:'Avisos enviados',en:'Sent notices',pt:'Avisos enviados'},
+ needt:{es:'Escribí al menos el título en español',en:'Write at least the Spanish title',pt:'Escreva pelo menos o título em espanhol'},
+ avsent:{es:'Aviso enviado a todos los celulares',en:'Notice sent to all phones',pt:'Aviso enviado a todos os celulares'},
+ h_ad:{es:'Patrocinios',en:'Sponsors',pt:'Patrocínios'},s_ad:{es:'El mapa se paga con patrocinios: principales en todo el mapa y secundarios por atracción.',en:'Sponsors pay for the map: main sponsors across the whole map and secondary sponsors per ride.',pt:'O mapa se paga com patrocínios: principais no mapa todo e secundários por atração.'},
+ views:{es:'Vistas hoy',en:'Views today',pt:'Vistas hoje'},taps:{es:'Toques',en:'Taps',pt:'Toques'},ctr:{es:'Tasa',en:'Rate',pt:'Taxa'},
+ h_ag:{es:'Actividades del día',en:"Today's activities",pt:'Atividades do dia'},s_ag:{es:'Lo que el visitante ve en "Actividades", con la hora y el lugar.',en:'What visitors see under "Activities", with time and place.',pt:'O que o visitante vê em "Atividades", com hora e local.'},
+ add:{es:'Agregar actividad',en:'Add activity',pt:'Adicionar atividade'},hour:{es:'Hora',en:'Time',pt:'Hora'},act:{es:'Actividad',en:'Activity',pt:'Atividade'},place:{es:'Lugar',en:'Place',pt:'Local'},
+ resetok:{es:'Demostración restaurada',en:'Demo reset',pt:'Demonstração restaurada'},
+ k5:{es:'Fotos con marco',en:'Framed photos',pt:'Fotos com moldura'},
+ where:{es:'Dónde aparece',en:'Where it shows',pt:'Onde aparece'},
+ pl_welcome:{es:'Bienvenida',en:'Welcome screen',pt:'Boas-vindas'},pl_strip:{es:'Franja del mapa',en:'Map banner',pt:'Faixa do mapa'},pl_list:{es:'Filas y actividades',en:'Queues & activities',pt:'Filas e atividades'},pl_wx:{es:'Clima',en:'Weather',pt:'Clima'},pl_frame:{es:'Marco de foto',en:'Photo frame',pt:'Moldura de foto'},pl_sheet:{es:'Fichas libres',en:'Unsponsored ride cards',pt:'Fichas livres'},pl_place:{es:'Ficha de la atracción',en:'Ride card',pt:'Ficha da atração'},
+ edit:{es:'Editar',en:'Edit',pt:'Editar'},
+ brand:{es:'Marca / patrocinador',en:'Brand / sponsor',pt:'Marca / patrocinador'},color:{es:'Color',en:'Colour',pt:'Cor'},image:{es:'Logo (opcional)',en:'Logo (optional)',pt:'Logo (opcional)'},upload:{es:'Subir logo',en:'Upload logo',pt:'Enviar logo'},change:{es:'Cambiar',en:'Change',pt:'Trocar'},
+ dest:{es:'Al tocarlo, lleva a',en:'Tapping takes visitors to',pt:'Ao tocar, leva até'},
+ publish:{es:'Publicar en el mapa',en:'Publish to the map',pt:'Publicar no mapa'},delad:{es:'Eliminar',en:'Delete',pt:'Excluir'},adok:{es:'Patrocinio publicado en el mapa',en:'Sponsor published to the map',pt:'Patrocínio publicado no mapa'},
+ wxTitle:{es:'Clima en el parque ahora',en:'Park weather now',pt:'Clima no parque agora'},wxsample:{es:'pronóstico de ejemplo',en:'sample forecast',pt:'previsão de exemplo'},feels:{es:'sensación {t}°',en:'feels like {t}°',pt:'sensação {t}°'},
+ rainwarn:{es:'Lluvia prevista a las {h} h. ¿Avisamos a los visitantes?',en:'Rain expected at {h}:00. Notify visitors?',pt:'Chuva prevista às {h}h. Quer avisar os visitantes?'},sendstorm:{es:'Preparar aviso',en:'Prepare notice',pt:'Preparar aviso'},norain:{es:'Sin lluvia prevista en las próximas horas.',en:'No rain expected in the next few hours.',pt:'Sem chuva prevista nas próximas horas.'},wxshown:{es:'Los visitantes ven el clima y el pronóstico en el mapa.',en:'Visitors see the weather and forecast on the map.',pt:'Os visitantes veem o clima e a previsão no mapa.'},
+ sample:{es:'datos de ejemplo',en:'sample data',pt:'dados de exemplo'},
+ mainT:{es:'Patrocinios principales',en:'Main sponsors',pt:'Patrocínios principais'},mainS:{es:'Logo grande en todo el mapa: bienvenida, franja, filas y actividades, clima y marco de foto.',en:'Big logo across the whole map: welcome screen, banner, queues & activities, weather and photo frame.',pt:'Logo grande no mapa todo: boas-vindas, faixa, filas e atividades, clima e moldura de foto.'},
+ secT:{es:'Patrocinios secundarios',en:'Secondary sponsors',pt:'Patrocínios secundários'},secS:{es:'Uno por atracción o lugar. Aparecen en la ficha y con un punto de color sobre el pin.',en:'One per ride or place. They show on the ride card and as a coloured dot on the pin.',pt:'Um por atração ou local. Aparecem na ficha e com um ponto colorido no pin.'},
+ newmain:{es:'Nuevo principal',en:'New main sponsor',pt:'Novo principal'},newsec:{es:'Nuevo secundario',en:'New secondary sponsor',pt:'Novo secundário'},editsp:{es:'Editar patrocinio',en:'Edit sponsor',pt:'Editar patrocínio'},
+ places:{es:'En qué atracciones o lugares',en:'On which rides or places',pt:'Em quais atrações ou locais'},busy:{es:'Los que ya tienen patrocinador no se pueden elegir.',en:'Places that already have a sponsor cannot be chosen.',pt:'Os que já têm patrocinador não podem ser escolhidos.'},needpoi:{es:'Elegí al menos una atracción',en:'Choose at least one ride',pt:'Escolha pelo menos uma atração'},
+ freeSlots:{es:'{n} atracciones y lugares libres para vender',en:'{n} rides and places still available',pt:'{n} atrações e locais livres para vender'},
+ e_install:{es:'Instaló el mapa como app',en:'Installed the map as an app',pt:'Instalou o mapa como app'},
+ brandT:{es:'Logo del parque',en:'Park logo',pt:'Logo do parque'},brandS:{es:'Lo sube el parque una sola vez. Aparece en el encabezado del mapa, la bienvenida y el marco de fotos.',en:'The park uploads it once. It shows in the map header, the welcome screen and the photo frame.',pt:'O parque envia uma única vez. Aparece no cabeçalho do mapa, nas boas-vindas e na moldura de fotos.'},brandUp:{es:'Subir logo',en:'Upload logo',pt:'Enviar logo'},brandCh:{es:'Cambiar logo',en:'Change logo',pt:'Trocar logo'},brandDel:{es:'Quitar',en:'Remove',pt:'Remover'},brandOk:{es:'Logo publicado en el mapa',en:'Logo published to the map',pt:'Logo publicado no mapa'},brandHint:{es:'Mejor en PNG con fondo transparente y letras claras: va sobre la barra azul.',en:'Best as a PNG with transparent background and light lettering: it sits on the blue bar.',pt:'Melhor em PNG com fundo transparente e letras claras: fica sobre a barra azul.'},
+ tierMain:{es:'Principal',en:'Main',pt:'Principal'},tierSec:{es:'Secundario',en:'Secondary',pt:'Secundário'}
+};
+const t=(k,v)=>{let s=(T[k]&&T[k][L])||k;if(v)for(const a in v)s=s.replace('{'+a+'}',v[a]);return s};
+const P={};C.POIS.forEach(p=>P[p.id]=p);
+const nm=id=>P[id]?P[id].name:id;
+const col=p=>p.ic==='aid'?'#dc2626':C.CAT[p.k].c;
+function toast(s){const e=$('toast');e.innerHTML=IC.check+s;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function save(msg){C.save(S);toast(msg||t('pub'))}
+const fmt=n=>n.toLocaleString(L==='en'?'en-US':L==='pt'?'pt-BR':'es-AR');
+let view='home';
+const NAV=[['home','b_home',IC.home],['av','b_av',IC.bell],['q','b_q',IC.clock],['ad','b_ad',IC.tag],['ag','b_ag',IC.mic]];
+function nav(){const h=NAV.map(([k,l,ic])=>`<button class="nv${view===k?' on':''}" data-v="${k}">${ic}<span>${t(l)}</span>${k==='q'?`<span class="ct" style="background:#0ea5e9">${Object.values(S.st).filter(s=>s.s==='open').length}</span>`:''}</button>`).join('');
+ $('nav').innerHTML=h;$('bnav').innerHTML=NAV.map(([k,l,ic])=>`<button class="${view===k?'on':''}" data-v="${k}">${ic}<span>${t(l)}</span>${k==='q'?`<span class="ct">${Object.values(S.st).filter(s=>s.s==='open').length}</span>`:''}</button>`).join('')+`<a class="mp" href="../" target="_blank" rel="noopener">${IC.eye}<span>${t('b_map')}</span></a>`;document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)});
+ const lg=C.LANGS.map(l=>`<button data-l="${l}" class="${l===L?'on':''}" title="${C.LNAME[l]}"><span class="fl">${C.FLAGS[l]}</span></button>`).join('');
+ $('slang').innerHTML=lg;$('llang').innerHTML=lg;$('hlang').innerHTML=lg;document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('sol_plang',L)}catch(e){}render()})}
+function hdr(h,s,live){return `<div class="hdr"><div><h2>${h}</h2><p>${s}</p></div>${live?`<span class="live"><i></i>${t('live')}</span>`:''}</div>`}
+
+// ---------- overview ----------
+const BASE={visit:6412,route:2387,search:4105,ad:864,photo:539};
+function evCount(type){return C.evs().filter(e=>e.type===type).length}
+function home(){const hrs=[11,12,13,14,15,16,17,18,19],vals=[412,688,820,744,903,951,786,512,214];const nowH=Math.min(19,Math.max(11,new Date().getHours()));const mx=Math.max(...vals);
+ const top=[['crystal-beach',1412],['recepcion-central',1188],['rm-205a',1054],['kalhua',902],['piscina-cubierta',847],['las-delicias',611],['gv-1-6',533]];const tm=top[0][1];
+ const k=[['visit','k1',IC.users,'#0ea5e9','+18%'],['route','k2',IC.walk,'#2563eb','+11%'],['photo','k5',IC.cam,'#f59e0b','+31%'],['ad','k4',IC.tag,'#ea580c','+23%']];
+ return hdr(t('h_home'),t('s_home'),1)+`${wxCard()}<div class="grid k4" style="margin-top:14px">${k.map(([ty,l,ic,c,d])=>`<div class="c kpi"><div class="l"><i style="background:${c}">${ic}</i>${t(l)}</div><div class="v" data-k="${ty}">${fmt(BASE[ty]+evCount(ty))}</div><div class="d">${d} ${t('vs')}</div></div>`).join('')}</div>
+ <div class="grid two" style="margin-top:14px"><div class="c"><h3>${t('byh')}<small><span class="tag">${t('sample')}</span></small></h3><div class="bars">${hrs.map((h,i)=>`<div><i class="${h===nowH?'now':''}" style="height:${vals[i]/mx*100}%"></i><span>${h}h</span></div>`).join('')}</div></div>
+ <div class="c"><h3>${IC.globe.replace('<svg','<svg width="18" height="18"')}${t('langs')}</h3><div class="langbar"><i style="width:79%;background:#38bdf8"></i><i style="width:14%;background:#16a34a"></i><i style="width:7%;background:#1e3a8a"></i></div>${[['es','79%'],['pt','14%'],['en','7%']].map(([l,v])=>`<div class="lrow"><span class="fl">${C.FLAGS[l]}</span>${C.LNAME[l]}<b>${v}</b></div>`).join('')}<p class="note" style="margin-top:10px">${t('langn')}</p></div></div>
+ <div class="grid two" style="margin-top:14px"><div class="c"><h3>${t('top')}<small>${t('today')}</small></h3>${top.map(([id,v])=>`<div class="hb"><span class="n">${nm(id)}</span><span class="t"><i style="width:${v/tm*100}%;background:${col(P[id])}"></i></span><span class="v">${v}</span></div>`).join('')}</div>
+ <div class="c"><h3>${IC.eye.replace('<svg','<svg width="18" height="18"')}${t('feed')}<small>${t('feedsub')}</small></h3><div class="feed" id="feed"></div></div></div>`}
+const EVC0={photo:['#f59e0b',IC.cam],wx:['#0ea5e9',IC.globe],open:['#0284c7',IC.eye],route:['#2563eb',IC.walk],ad:['#ea580c',IC.tag],search:['#9333ea',IC.search],lang:['#16a34a',IC.globe],visit:['#0ea5e9',IC.users],queues:['#e11d48',IC.clock],avisos:['#f59e0b',IC.bell],cat:['#475569',IC.list]};
+const EVC=Object.assign({install:['#16a34a',IC.check]},EVC0);function agoS(ts){const s=Math.max(1,Math.round((Date.now()-ts)/1000));return t('ago',{m:s<60?s+'s':Math.round(s/60)+' min'})}
+let lastTop=0;
+function feed(){const f=$('feed');if(!f)return;const a=C.evs().filter(e=>EVC[e.type]);if(!a.length){f.innerHTML=`<p class="empty">${t('feedempty')}</p>`;return}
+ f.innerHTML=a.slice(0,25).map((e,i)=>{let x='';if(e.id)x=e.type==='ad'?((S.ads.find(a=>a.id===e.id)||{t:{}}).t[L]||''):nm(e.id);if(e.type==='search')x=e.q;if(e.type==='photo')x=e.id?nm(e.id):'Solanas';x=e.type==='ad'?((S.ads.find(a=>a.id===e.id)||{}).by||x):x;if(e.type==='ad'&&e.pl)x+=' · '+t('pl_'+e.pl);if(e.type==='lang')x=C.LNAME[e.l];if(e.type==='cat')x=C.CAT[e.k]?C.CAT[e.k][L]:'—';
+  return `<div class="fe${i===0&&e.ts>lastTop&&lastTop?' new':''}"><i style="background:${EVC[e.type][0]}">${EVC[e.type][1]}</i><span>${t('e_'+e.type,{x})}</span><small>${agoS(e.ts)}</small></div>`}).join('');lastTop=a[0].ts;
+ document.querySelectorAll('.kpi .v[data-k]').forEach(v=>{const n=fmt(BASE[v.dataset.k]+evCount(v.dataset.k));if(v.textContent!==n){v.textContent=n;v.classList.remove('bump');void v.offsetWidth;v.classList.add('bump')}})}
+
+// ---------- queues ----------
+function queues(){const list=C.POIS.filter(p=>p.wait);
+ return hdr(t('h_q'),t('s_q'),1)+`<div class="c">${list.map(p=>{const st=S.st[p.id]||{s:'open',w:0};return `<div class="at" data-id="${p.id}"><span class="bd" style="background:${col(p)}">${p.n}</span><div><b>${p.name}</b><small>${C.CAT[p.k][L]}</small></div>
+ <div class="seg">${['o','c','m'].map(k=>`<button class="${k}${({o:'open',c:'closed',m:'maint'})[k]===st.s?' on':''}" data-s="${({o:'open',c:'closed',m:'maint'})[k]}">${t(k)}</button>`).join('')}</div>
+ <div class="stp${st.s!=='open'?' dis':''}"><button data-w="-5">−</button><span>${st.w?st.w+' min':t('nowait')}</span><button data-w="5">+</button></div></div>`}).join('')}</div>`}
+function bindQueues(){document.querySelectorAll('.at').forEach(r=>{const id=r.dataset.id;
+ r.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.st[id]=S.st[id]||{s:'open',w:0};S.st[id].s=b.dataset.s;save();render()});
+ r.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.st[id]=S.st[id]||{s:'open',w:0};S.st[id].w=Math.max(0,Math.min(120,(S.st[id].w||0)+ +b.dataset.w));save();render()})});
+ document.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{S.temp=Math.max(20,Math.min(38,S.temp+ +b.dataset.tp));save();render()})}
+
+// ---------- notices ----------
+const AVC={info:['#0284c7',IC.bell],alert:['#dc2626',IC.warn],promo:['#ea580c',IC.tag]};
+const TPL=[
+ {k:{es:'Tormenta eléctrica',en:'Lightning',pt:'Tempestade elétrica'},type:'alert',t:{es:'Crystal Beach y piscinas cerradas',en:'Crystal Beach and pools closed',pt:'Crystal Beach e piscinas fechadas'},x:{es:'Por seguridad, salimos del agua por 30 minutos. La Piscina Cubierta sigue abierta.',en:'For your safety, everyone out of the water for 30 minutes. The indoor pool stays open.',pt:'Por segurança, todos fora da água por 30 minutos. A piscina coberta continua aberta.'}},
+ {k:{es:'Actividad',en:'Activity',pt:'Atividade'},type:'info',t:{es:'En 15 minutos: Aquagym en Crystal Beach',en:'In 15 minutes: Aqua aerobics at Crystal Beach',pt:'Em 15 minutos: Hidroginástica no Crystal Beach'},x:{es:'Frente a La Boya. ¡Los esperamos!',en:'In front of La Boya. See you there!',pt:'Em frente à La Boya. Esperamos vocês!'}},
+ {k:{es:'Promo relámpago',en:'Flash offer',pt:'Promoção relâmpago'},type:'promo',t:{es:'Happy hour en el Parador Crystal Lounge',en:'Happy hour at Parador Crystal Lounge',pt:'Happy hour no Parador Crystal Lounge'},x:{es:'2x1 en tragos de 18 a 20 h, con la puesta de sol sobre la laguna.',en:'2-for-1 drinks from 6 to 8 pm, with sunset over the lagoon.',pt:'Drinks em dobro das 18h às 20h, com o pôr do sol na lagoa.'}},
+ {k:{es:'Niño perdido',en:'Lost child',pt:'Criança perdida'},type:'alert',t:{es:'Buscamos a la familia de Tomás (6 años)',en:"Looking for Tomás's family (age 6)",pt:'Procuramos a família do Tomás (6 anos)'},x:{es:'Está a salvo en la Recepción Crystal Beach. Acercate con tu documento.',en:'He is safe at Crystal Beach Reception. Please come with your ID.',pt:'Ele está seguro na Recepção Crystal Beach. Venha com seu documento.'}},
+ {k:{es:'Servicio',en:'Service',pt:'Serviço'},type:'info',t:{es:'Corte de agua programado en Green Park I',en:'Scheduled water cut in Green Park I',pt:'Corte de água programado no Green Park I'},x:{es:'Mañana de 9 a 11 h por mantenimiento. Disculpen las molestias.',en:'Tomorrow 9–11 am for maintenance. Sorry for the inconvenience.',pt:'Amanhã das 9h às 11h para manutenção. Desculpem o transtorno.'}}
+];
+let D={type:'info',lang:L,t:{es:'',en:'',pt:''},x:{es:'',en:'',pt:''}};
+function avForm(){return `<div class="c"><h3>${IC.send.replace('<svg','<svg width="18" height="18"')}${t('newav')}</h3>
+ <div class="chips">${['info','alert','promo'].map(k=>`<button class="chp${D.type===k?' on':''}" data-ty="${k}">${AVC[k][1]}${t('ty_'+k)}</button>`).join('')}</div>
+ <p class="note" style="margin-top:12px">${t('quick')}</p><div class="tpl">${TPL.map((x,i)=>`<button data-tpl="${i}">${x.k[L]}</button>`).join('')}</div>
+ <div class="tabs">${C.LANGS.map(l=>`<button data-tl="${l}" class="${D.lang===l?'on':''}"><span class="fl">${C.FLAGS[l]}</span>${C.LNAME[l]}${D.t[l]?'<span class="ok"></span>':''}</button>`).join('')}</div>
+ <label class="fld">${t('ftitle')} · ${C.LNAME[D.lang]}<input class="inp" id="ft" maxlength="70" value="${(D.t[D.lang]||'').replace(/"/g,'&quot;')}"></label>
+ <label class="fld">${t('ftext')} · ${C.LNAME[D.lang]}<textarea class="inp" id="fx" maxlength="220">${D.x[D.lang]||''}</textarea></label>
+ <div class="send"><button class="pri" id="fsend">${IC.send}${t('sendall')}</button><span class="note">${t('fallback')}</span></div></div>`}
+function avs(){const a=[...S.avisos].sort((x,y)=>y.ts-x.ts);
+ return hdr(t('h_av'),t('s_av'),1)+`<div class="grid two">${avForm()}<div class="c"><h3>${t('sent')}<small>${a.length}</small></h3>${a.map(v=>`<div class="av"><i style="background:${AVC[v.type][0]}">${AVC[v.type][1]}</i><div><b>${v.t[L]}</b><p>${v.x[L]}</p><small>${t('ty_'+v.type)} · ${v.ts?agoS(v.ts):'—'}</small></div><button class="del" data-del="${v.id}">${IC.trash}</button></div>`).join('')}</div></div>`}
+function bindAv(){const ft=$('ft'),fx=$('fx');ft.oninput=()=>{D.t[D.lang]=ft.value};fx.oninput=()=>{D.x[D.lang]=fx.value};
+ document.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{D.type=b.dataset.ty;render()});
+ document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{D.lang=b.dataset.tl;render()});
+ document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const x=TPL[+b.dataset.tpl];D.type=x.type;D.t={...x.t};D.x={...x.x};render()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.avisos=S.avisos.filter(v=>v.id!==b.dataset.del);save();render()});
+ $('fsend').onclick=()=>{if(!D.t.es.trim()&&!D.t[D.lang].trim()){toast(t('needt'));return}
+  const base=D.t.es.trim()?'es':D.lang;const tt={},xx={};C.LANGS.forEach(l=>{tt[l]=D.t[l].trim()||D.t[base].trim();xx[l]=D.x[l].trim()||D.x[base].trim()});
+  S.avisos.push({id:'a'+Date.now(),ts:Date.now(),type:D.type,t:tt,x:xx});D={type:'info',lang:L,t:{es:'',en:'',pt:''},x:{es:'',en:'',pt:''}};save(t('avsent'));render()}}
+
+// ---------- sponsors (main / secondary) ----------
+const VIEWS={m1:4820,m2:3310,s1:1240,s2:980,s3:760},TAPS={m1:392,m2:241,s1:118,s2:64,s3:41};
+const PLM=['welcome','strip','list','wx','frame','sheet'];
+const COLS=['#e41e2b','#1d4ed8','#ea580c','#16a34a','#9333ea','#db2777','#0f2a3a'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let E=null;// sponsor being edited
+const SPOI=()=>C.POIS.filter(p=>p.k!=='aloj'&&p.k!=='tick');
+const plabel=p=>(p.n?p.n+' · ':'')+p.name;
+function busyBy(id,except){return S.ads.find(a=>a.tier==='sec'&&a.id!==except&&a.poi&&a.poi.includes(id))}
+function blankAd(tier){return{id:(tier==='main'?'m':'s')+Date.now(),tier,on:true,by:'',pl:tier==='main'?{strip:1}:{},poi:[],c:COLS[tier==='main'?0:2],t:{es:'',en:'',pt:''},x:{es:'',en:'',pt:''},go:'',img:'',lang:L,_new:1}}
+const ini=b=>{b=String(b||'?');if(b.length<=10)return b;return b.split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).map(w=>w[0]).join('').slice(0,3).toUpperCase()};
+const lgo=(a,big)=>a.img?`<img class="aim${big?' big':''}" src="${a.img}" alt="">`:`<span class="wm${big?' big':''}" style="background:${a.c}">${esc(big?a.by||'?':ini(a.by))}</span>`;
+function stats(a){const taps=(TAPS[a.id]||0)+C.evs().filter(e=>e.type==='ad'&&e.id===a.id).length;const v=a.on?(VIEWS[a.id]||Math.max(40,taps*9)):0;
+ return `<div class="st"><div>${t('views')}<b>${fmt(v)}</b></div><div>${t('taps')}<b>${fmt(a.on?taps:0)}</b></div><div>${t('ctr')}<b>${v?(taps/v*100).toFixed(1)+'%':'—'}</b></div><button class="edt" data-ed="${a.id}">${t('edit')}</button></div>`}
+function mainCard(a){const pl=a.pl||{};return `<div class="adc main${a.on?'':' off'}"><div class="top">${lgo(a,1)}<button class="sw${a.on?' on':''}" data-sw="${a.id}"></button></div>
+ <small class="by">${t('tierMain')} · ${esc(a.by)}</small><b>${esc(a.t[L]||a.t.es)}</b><p>${esc(a.x[L]||a.x.es)}</p>
+ <div class="note">${t('where')}:</div><div class="plc">${PLM.map(k=>`<button class="${pl[k]?'on':''}" data-pl="${a.id}|${k}">${t('pl_'+k)}</button>`).join('')}</div>${stats(a)}</div>`}
+function secCard(a){return `<div class="adc${a.on?'':' off'}"><div class="top">${lgo(a)}<div style="min-width:0;flex:1"><small class="by">${t('tierSec')} · ${esc(a.by)}</small></div><button class="sw${a.on?' on':''}" data-sw="${a.id}"></button></div>
+ <b>${esc(a.t[L]||a.t.es)}</b><p>${esc(a.x[L]||a.x.es)}</p><div class="note">${t('pl_place')}:</div><div class="where">${(a.poi||[]).map(id=>`<span>${esc(nm(id))}</span>`).join('')}</div>${stats(a)}</div>`}
+function adForm(){const a=E,main=a.tier==='main';return `<div class="c adf"><h3>${IC.tag.replace('<svg','<svg width="18" height="18"')}${a._new?(main?t('newmain'):t('newsec')):t('editsp')}<small><button class="del" id="adx">✕</button></small></h3>
+ <div class="row3" style="grid-template-columns:1.3fr 1.2fr 1fr"><label class="fld">${t('brand')}<input class="inp" id="aby" value="${esc(a.by)}" maxlength="24"></label>
+ <label class="fld">${t('color')}<div class="cols">${COLS.map(c=>`<button data-col="${c}" class="${a.c===c?'on':''}" style="background:${c}"></button>`).join('')}</div></label>
+ <label class="fld">${t('image')}<div class="imgp">${a.img?`<img src="${a.img}" alt="">`:''}<button class="chp" id="aimg">${a.img?t('change'):t('upload')}</button>${a.img?`<button class="chp" id="aimx">✕</button>`:''}<input type="file" accept="image/*" id="afile" hidden></div></label></div>
+ <div class="tabs">${C.LANGS.map(l=>`<button data-al="${l}" class="${a.lang===l?'on':''}"><span class="fl">${C.FLAGS[l]}</span>${C.LNAME[l]}${a.t[l]?'<span class="ok"></span>':''}</button>`).join('')}</div>
+ <label class="fld">${t('ftitle')} · ${C.LNAME[a.lang]}<input class="inp" id="at" maxlength="60" value="${esc(a.t[a.lang])}"></label>
+ <label class="fld">${t('ftext')} · ${C.LNAME[a.lang]}<input class="inp" id="ax" maxlength="90" value="${esc(a.x[a.lang])}"></label>
+ ${main?`<label class="fld">${t('where')}</label><div class="plc">${PLM.map(k=>`<button class="${a.pl[k]?'on':''}" data-fpl="${k}">${t('pl_'+k)}</button>`).join('')}</div>`
+ :`<label class="fld">${t('places')}</label><div class="plc pois">${SPOI().map(p=>{const b=busyBy(p.id,a.id);return `<button class="${a.poi.includes(p.id)?'on':''}${b?' busy':''}" data-fp="${p.id}"${b?` disabled title="${esc(b.by)}"`:''}>${esc(plabel(p))}${b?' · '+esc(b.by):''}</button>`}).join('')}</div><p class="note">${t('busy')}</p>`}
+ <label class="fld">${t('dest')}<select class="inp" id="ago"><option value="">—</option>${SPOI().map(p=>`<option value="${p.id}"${a.go===p.id?' selected':''}>${esc(plabel(p))}</option>`).join('')}</select></label>
+ <div class="send"><button class="pri" id="asave">${IC.check}${t('publish')}</button>${a._new?'':`<button class="chp" id="adel">${IC.trash}${t('delad')}</button>`}<span class="note">${t('fallback')}</span></div></div>`}
+function ads(){const M=S.ads.filter(a=>a.tier==='main'),SX=S.ads.filter(a=>a.tier!=='main');const used=new Set();SX.forEach(a=>(a.poi||[]).forEach(i=>used.add(i)));const free=SPOI().filter(p=>!used.has(p.id)).length;
+ const BL=S.brand&&S.brand.logo;return hdr(t('h_ad'),t('s_ad'),1)+`<div class="c" style="margin-bottom:18px"><h3>${IC.tag.replace('<svg','<svg width="18" height="18"')}${t('brandT')}</h3><p class="note" style="margin:-4px 0 12px">${t('brandS')}</p><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="height:64px;min-width:200px;padding:8px 14px;border-radius:14px;background:#0b72c0;display:flex;align-items:center">${BL?`<img src="${BL}" alt="" style="height:48px;max-width:260px;object-fit:contain">`:`<span style="font:400 20px 'Lilita One',Fredoka;color:#fff;letter-spacing:.4px">SOLANAS</span>`}</div><button class="chp" id="blg">${BL?t('brandCh'):t('brandUp')}</button>${BL?`<button class="chp" id="blx">${t('brandDel')}</button>`:''}<input type="file" accept="image/*" id="blf" hidden></div><p class="note" style="margin-top:10px">${t('brandHint')}</p></div>`+(E?adForm():'')+`<div class="sect"><div><h3>${t('mainT')}</h3><p class="note">${t('mainS')}</p></div>${E?'':`<button class="pri" data-new="main">${IC.plus}${t('newmain')}</button>`}</div><div class="grid ads">${M.map(mainCard).join('')}</div>
+ <div class="sect" style="margin-top:26px"><div><h3>${t('secT')}</h3><p class="note">${t('secS')} <b class="free">${t('freeSlots',{n:free})}</b></p></div>${E?'':`<button class="pri" data-new="sec">${IC.plus}${t('newsec')}</button>`}</div><div class="grid ads">${SX.map(secCard).join('')}</div>`}
+function bindAds(){document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const a=S.ads.find(x=>x.id===b.dataset.sw);a.on=!a.on;save();render()});
+ document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.pl.split('|');const a=S.ads.find(x=>x.id===id);a.pl=a.pl||{};a.pl[k]=a.pl[k]?0:1;save();render()});
+ document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const a=S.ads.find(x=>x.id===b.dataset.ed);E=JSON.parse(JSON.stringify(a));E.pl=E.pl||{};E.poi=E.poi||[];E.lang=L;render();scrollTo(0,0)});
+ document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{E=blankAd(b.dataset.new);render();scrollTo(0,0)});
+ if($('blg')){$('blg').onclick=()=>$('blf').click();if($('blx'))$('blx').onclick=()=>{S.brand={};save();render()};$('blf').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,600/im.width,200/im.height);const cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);S.brand={logo:cv.toDataURL('image/png')};save(t('brandOk'));render()};im.src=URL.createObjectURL(f)}}
+ if(!E)return;
+ $('adx').onclick=()=>{E=null;render()};
+ $('aby').oninput=e=>E.by=e.target.value;$('at').oninput=e=>E.t[E.lang]=e.target.value;$('ax').oninput=e=>E.x[E.lang]=e.target.value;$('ago').onchange=e=>E.go=e.target.value;
+ document.querySelectorAll('[data-col]').forEach(b=>b.onclick=e=>{e.preventDefault();E.c=b.dataset.col;render()});
+ document.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{E.lang=b.dataset.al;render()});
+ document.querySelectorAll('[data-fpl]').forEach(b=>b.onclick=()=>{const k=b.dataset.fpl;E.pl[k]=E.pl[k]?0:1;render()});
+ document.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const id=b.dataset.fp;const i=E.poi.indexOf(id);if(i<0)E.poi.push(id);else E.poi.splice(i,1);const sc=document.querySelector('.plc.pois');const st=sc?sc.scrollTop:0;render();const s2=document.querySelector('.plc.pois');if(s2)s2.scrollTop=st});
+ $('aimg').onclick=e=>{e.preventDefault();$('afile').click()};if($('aimx'))$('aimx').onclick=e=>{e.preventDefault();E.img='';render()};
+ $('afile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,320/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);E.img=cv.toDataURL('image/jpeg',.85);render()};im.src=URL.createObjectURL(f)};
+ if($('adel'))$('adel').onclick=()=>{S.ads=S.ads.filter(a=>a.id!==E.id);E=null;save();render()};
+ $('asave').onclick=()=>{const base=E.t.es.trim()?'es':E.lang;if(!E.t[base].trim()){toast(t('needt'));return}
+  if(E.tier!=='main'&&!E.poi.length){toast(t('needpoi'));return}
+  const tt={},xx={};C.LANGS.forEach(l=>{tt[l]=E.t[l].trim()||E.t[base].trim();xx[l]=(E.x[l]||'').trim()||(E.x[base]||'').trim()});
+  const a={id:E.id,tier:E.tier,on:E.on!==false,by:E.by.trim(),pl:E.tier==='main'?E.pl:{},poi:E.tier==='main'?[]:E.poi,c:E.c,t:tt,x:xx,go:E.go,img:E.img||''};
+  const i=S.ads.findIndex(x=>x.id===a.id);if(i<0)S.ads.push(a);else S.ads[i]=a;E=null;save(t('adok'));render()}}
+// ---------- weather card ----------
+let WX=null;
+const wxIc=c=>c>=95?'⛈️':c>=51?'🌧️':c>=3?'☁️':c>=1?'🌤️':'☀️';
+async function loadWx(){WX=await C.weather();if(view==='home'){const w=$('wxc');if(w)w.outerHTML=wxCard();bindWx()}}
+function wxCard(){if(!WX)return `<div class="c" id="wxc"><h3>${t('wxTitle')}</h3><p class="note">…</p></div>`;const r=WX.hours.find(h=>h[2]>=50);
+ return `<div class="c" id="wxc"><h3>${t('wxTitle')}<small>Punta Ballena · Uruguay${WX.sample?' · '+t('wxsample'):''}</small></h3><div class="wxr"><span class="wi">${wxIc(WX.cur.code)}</span><div><b>${WX.cur.t}°</b><span>UV ${WX.cur.uv} · ${t('feels',{t:WX.cur.f})}</span></div>
+ <div class="hrs">${WX.hours.map(h=>`<div class="${h[2]>=50?'rn':''}"><small>${h[0]}h</small>${wxIc(h[3])}<span>${h[2]}%</span></div>`).join('')}</div></div>
+ ${r?`<div class="rain">${IC.warn}<span>${t('rainwarn',{h:r[0]})}</span><button class="chp" id="wxav">${IC.send}${t('sendstorm')}</button></div>`:`<p class="note" style="margin-top:8px">${t('norain')}</p>`}<p class="note" style="margin-top:6px">${t('wxshown')}</p></div>`}
+function bindWx(){if($('wxav'))$('wxav').onclick=()=>{const x=TPL[0];D={type:x.type,lang:L,t:{...x.t},x:{...x.x}};view='av';render();scrollTo(0,0)}}
+
+// ---------- agenda ----------
+let G={h:'16:00',poi:'crystal-beach',t:{es:'',en:'',pt:''},lang:L};
+function ag(){const g=[...S.agenda].sort((a,b)=>a.h.localeCompare(b.h));
+ return hdr(t('h_ag'),t('s_ag'),1)+`<div class="grid two"><div class="c">${g.map(e=>`<div class="ag"><span class="h">${e.h}</span><div><b>${e.t[L]}</b><small>${nm(e.poi)}</small></div><button class="del" data-dg="${e.id}">${IC.trash}</button></div>`).join('')}</div>
+ <div class="c"><h3>${IC.plus.replace('<svg','<svg width="18" height="18"')}${t('add')}</h3><div class="row3"><label class="fld">${t('hour')}<input class="inp" type="time" id="gh" value="${G.h}"></label><label class="fld" style="grid-column:span 2">${t('place')}<select class="inp" id="gp">${C.POIS.filter(p=>p.n||p.k==='meet').map(p=>`<option value="${p.id}"${p.id===G.poi?' selected':''}>${(p.n?p.n+' · ':'')+p.name}</option>`).join('')}</select></label></div>
+ <div class="tabs">${C.LANGS.map(l=>`<button data-gl="${l}" class="${G.lang===l?'on':''}"><span class="fl">${C.FLAGS[l]}</span>${C.LNAME[l]}${G.t[l]?'<span class="ok"></span>':''}</button>`).join('')}</div>
+ <label class="fld">${t('act')} · ${C.LNAME[G.lang]}<input class="inp" id="gt" value="${(G.t[G.lang]||'').replace(/"/g,'&quot;')}" maxlength="60"></label>
+ <div class="send"><button class="pri" id="gadd">${IC.plus}${t('add')}</button><span class="note">${t('fallback')}</span></div></div></div>`}
+function bindAg(){$('gh').onchange=e=>G.h=e.target.value;$('gp').onchange=e=>G.poi=e.target.value;$('gt').oninput=e=>G.t[G.lang]=e.target.value;
+ document.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{G.lang=b.dataset.gl;render()});
+ document.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{S.agenda=S.agenda.filter(e=>e.id!==b.dataset.dg);save();render()});
+ $('gadd').onclick=()=>{const base=G.t.es.trim()?'es':G.lang;if(!G.t[base].trim()){toast(t('needt'));return}const tt={};C.LANGS.forEach(l=>tt[l]=G.t[l].trim()||G.t[base].trim());S.agenda.push({id:'g'+Date.now(),h:G.h,poi:G.poi,t:tt});G={h:'16:00',poi:'crystal-beach',t:{es:'',en:'',pt:''},lang:L};save();render()}}
+
+// ---------- render ----------
+function render(){document.documentElement.lang=L==='pt'?'pt-BR':L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));nav();
+ const v=$('view');if(view==='home'){v.innerHTML=home();feed();bindWx()}else if(view==='q'){v.innerHTML=queues();bindQueues()}else if(view==='av'){v.innerHTML=avs();bindAv()}else if(view==='ad'){v.innerHTML=ads();bindAds()}else{v.innerHTML=ag();bindAg()}}
+C.on(k=>{if(k==='ev'){if(view==='home')feed();else if(view==='ad'&&!E){$('view').innerHTML=ads();bindAds()}}if(k==='live'){S=C.load();if(view!=='av'&&view!=='ag'&&!(view==='ad'&&E))render()}});
+setInterval(()=>{if(view==='home')feed()},15000);
+C.salaInit().then(sl=>{try{const u=new URL('../?sala='+sl,location.href).href;const q=qrcode(0,'M');q.addData(u);q.make();$('qrc').innerHTML=q.createSvgTag({cellSize:3,margin:0,scalable:true});$('qrsala').textContent='SALA '+sl.toUpperCase();const a=document.querySelector('[data-t=openmap]');if(a)a.href=u}catch(e){}});
+$('reset2').onclick=()=>$('reset').click();$('reset').onclick=()=>{C.reset();S=C.load();render();toast(t('resetok'));try{$('pf').contentWindow.location.reload()}catch(e){}};
+$('enter').onclick=()=>{$('login').classList.add('off');try{sessionStorage.setItem('sol_in','1')}catch(e){}};
+try{if(sessionStorage.getItem('sol_in')||/[?&]in/.test(location.search))$('login').classList.add('off')}catch(e){}
+render();loadWx();setInterval(loadWx,15*60000);
+})();
+</script>
+</body>
+</html>
