@@ -234,7 +234,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <div class="toast" id="toast"></div>
 
 <script src="qrcode.js"></script>
-<script src="../data.js?v=2"></script>
+<script src="../data.js?v=3"></script>
 <script>
 (function(){
 const C=window.PDLC,$=id=>document.getElementById(id);
@@ -404,7 +404,7 @@ const PLM=['welcome','strip','list','wx','frame','sheet'];
 const COLS=['#e41e2b','#1d4ed8','#ea580c','#16a34a','#9333ea','#db2777','#0f2a3a'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 let E=null;// sponsor being edited
-const SPOI=()=>C.POIS.filter(p=>p.k!=='aloj'&&p.k!=='tick');
+const SPOI=()=>C.POIS.filter(p=>p.k!=='aloj'&&p.k!=='tick'&&p.k!=='lote');
 const plabel=p=>(p.n?p.n+' · ':'')+p.name;
 function busyBy(id,except){return S.ads.find(a=>a.tier==='sec'&&a.id!==except&&a.poi&&a.poi.includes(id))}
 function blankAd(tier){return{id:(tier==='main'?'m':'s')+Date.now(),tier,on:true,by:'',pl:tier==='main'?{strip:1}:{},poi:[],c:COLS[tier==='main'?0:2],t:{es:'',en:'',pt:''},x:{es:'',en:'',pt:''},go:'',img:'',lang:L,_new:1}}
