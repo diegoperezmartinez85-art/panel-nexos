@@ -266,6 +266,7 @@ body.hasLogo .top .logo,body.hasLogo .ttl .k,body.hasLogo .ttl .t{display:none}
 body.hasLogo #blogo{display:block;height:44px;max-width:210px;object-fit:contain;object-position:left center}
 body.hasLogo .hero h2{display:none}body.hasLogo #hlogo{display:block;height:78px;max-width:260px;object-fit:contain;object-position:left bottom;margin-top:6px}
 .pw{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px!important}.pw img{width:18px;height:18px;border-radius:5px;display:block}
+.pill.ac{background:#eff6ff;color:#1e3a8a;white-space:normal;line-height:1.3}
 </style>
 </head>
 <body>
@@ -329,7 +330,7 @@ body.hasLogo .hero h2{display:none}body.hasLogo #hlogo{display:block;height:78px
  </div>
 </div></div>
 
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 (function(){
 const C=window.PDLC,$=id=>document.getElementById(id);
@@ -515,6 +516,7 @@ function closeSheet(){$('sheet').classList.remove('on');$('scrim').classList.rem
 $('scrim').onclick=closeSheet;
 // swipe down to close
 (function(){let y0=null;const sh=$('sheet');sh.addEventListener('touchstart',e=>{if($('sbody').scrollTop<=0)y0=e.touches[0].clientY},{passive:true});sh.addEventListener('touchmove',e=>{if(y0!==null){const d=e.touches[0].clientY-y0;if(d>0)sh.style.transform=`translateY(${d}px)`}},{passive:true});sh.addEventListener('touchend',e=>{if(y0!==null){const d=e.changedTouches[0].clientY-y0;sh.style.transform='';if(d>90)closeSheet()}y0=null})})();
+const FT={cafe:{es:'Cafetería',en:'Café',pt:'Cafeteria'},burger:{es:'Hamburguesas',en:'Burgers',pt:'Hambúrgueres'},rest:{es:'Restaurante',en:'Restaurant',pt:'Restaurante'},gf:{es:'Sin TACC',en:'Gluten free',pt:'Sem glúten'},vegan:{es:'Vegano',en:'Vegan',pt:'Vegano'},veg:{es:'Vegetariano',en:'Vegetarian',pt:'Vegetariano'},fast:{es:'Comida rápida',en:'Fast food',pt:'Fast food'},kiosk:{es:'Kiosco',en:'Kiosk',pt:'Quiosque'}};
 function stPills(p){const st=S.st[p.id];let h='';
  if(p.wait&&st){if(st.s==='closed')h+=`<span class="pill r"><span class="dot"></span>${t('closed')}</span>`;else if(st.s==='maint')h+=`<span class="pill s">${IC.wrench}${t('maint')}</span>`;else{h+=`<span class="pill g"><span class="dot"></span>${t('open')}</span>`;const w=st.w||0;h+=`<span class="pill ${w<=5?'g':w<=15?'y':'r'}">${IC.clock}${w?t('wait',{m:w}):t('nowait')}</span>`}}
  if(p.pas)h+=`<span class="pill pas">${IC.pass}${p.pas==='ninguno'?t('pas_none'):p.pas.includes('promo')?t('pas_fp'):t('pas_full')}</span>`;
@@ -523,6 +525,9 @@ function stPills(p){const st=S.st[p.id];let h='';
  if(p.temp)h+=`<span class="pill y">${IC.temp}${t('water',{t:S.temp})}</span>`;
  if(p.depth)h+=`<span class="pill">${IC.depth}${t('depth',{d:L==='en'?p.depth.replace(',','.'):p.depth})}</span>`;
  if(p.h)h+=`<span class="pill">${IC.clock}${t('hours',{h:p.h})}</span>`;
+ if(p.ft)p.ft.forEach(k=>{const f=FT[k];if(f)h+=`<span class="pill ${k==='gf'||k==='vegan'||k==='veg'?'g':''}">${f[L]}</span>`});
+ if(p.k==='show'){const ag=(S.agenda||[]).filter(a=>a.poi===p.id).sort((a,b)=>a.h.localeCompare(b.h));ag.forEach(a=>h+=`<span class="pill y">${IC.clock}${a.h} · ${esc(a.t[L]||a.t.es)}</span>`)}
+ if(p.acomp)h+=`<span class="pill ac">${IC.info}${p.acomp[L]}</span>`;
  return h}
 function adFor(p){let a=secAd(p.id);const sec=!!a;if(!a){const m=S.ads.filter(a=>a.tier==='main'&&adOn(a,'sheet'));if(!m.length)return'';a=m[(Date.now()/60000|0)%m.length]}return `<button class="ad${sec?' sec':''}" data-ad="${a.id}">${a.img?`<img class="adimg" src="${a.img}" alt="">`:`<span class="lg" style="background:${a.c}">${esc(ini(a.by))}</span>`}<div><small>${sec?t('spn'):t('ofp')}${a.by?' · '+esc(a.by):''}</small><b>${esc(a.t[L])}</b><span>${esc(a.x[L])}</span></div></button>`}
 function openPoi(id,noFly){const p=P[id];sel=id;filt();const fav=favs.includes(id);
