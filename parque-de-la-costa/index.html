@@ -239,6 +239,26 @@ body.embed .top{padding-top:34px}
 .inst .r{display:flex;gap:12px;align-items:center}.inst img{width:54px;height:54px;border-radius:15px;box-shadow:0 6px 14px rgba(217,83,15,.35)}
 .inst b{display:block;font:800 16px Nunito}.inst span{display:block;font:600 13px/1.35 Nunito;color:var(--mut)}
 .inst .bt{display:flex;gap:8px}.inst .bt .btn{flex:1}
+/* Parque de la Costa look */
+.top{background:#E3740F;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;box-shadow:0 8px 22px rgba(110,45,0,.30)}
+.top .logo{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.ttl .k{color:#ffe3bf}
+.ttl{flex:1}.ttl .t{font:400 20px/1 'Lilita One',Fredoka,sans-serif;color:#fff;letter-spacing:.2px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis}.ttl .t em{color:#fff}
+@media (max-width:380px){.ttl .t{font-size:17px}}
+.ib{background:rgba(255,255,255,.2);color:#fff}.ib .bd{border-color:#E3740F}
+.box{box-shadow:0 6px 18px rgba(90,40,0,.25)}
+.chips{background:#30AB68;margin:10px -12px 0;padding:8px 12px 9px;box-shadow:inset 0 -3px 0 #13894C}
+.chip{background:rgba(255,255,255,.17);color:#fff;box-shadow:none;font-weight:900}
+.chip.on{background:#0d5c33;color:#fff}
+.chip i{box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}
+.dock button{background:#30AB68;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.3),inset 0 -3px 0 #13894C}
+.dock small{color:#d7f5e3}.dock button i{background:rgba(255,255,255,.22)!important}
+.hd h3,.lst h4,#pttl{font-family:'Lilita One',Fredoka,sans-serif!important;font-weight:400!important;letter-spacing:.3px}
+.hero{background:#E3740F}.hero h2{font:400 34px/1 'Lilita One',Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.6px}
+.btn.pri{background:#E3740F;box-shadow:0 8px 18px rgba(227,116,15,.38),inset 0 -3px 0 #b85a07}
+.wxbig b{font-family:'Lilita One',Fredoka,sans-serif;font-weight:400}
+.rbar{background:#0f6b3a}.rbar i{background:#E3740F}
+.pw{background:rgba(11,43,29,.75)}
 </style>
 </head>
 <body>
@@ -288,7 +308,7 @@ body.embed .top{padding-top:34px}
 <div class="inst" id="inst"><div class="r"><img src="icon-192.png" alt=""><div><b data-t="instT"></b><span id="instS"></span></div></div><div class="bt"><button class="btn" id="instNo" data-t="instNo"></button><button class="btn pri" id="instGo" data-t="instGo"></button></div></div>
 
 <div class="modal" id="mw"><div class="card">
- <div class="hero"><svg class="sun" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="5"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg><div><div class="k" data-t="kicker"></div><h2>Parque de la Costa</h2></div><svg class="wv" viewBox="0 0 400 46" preserveAspectRatio="none"><path d="M0 22q50-18 100 0t100 0 100 0 100 0v24H0z" fill="#fff"/><path d="M0 30q50-14 100 0t100 0 100 0 100 0" stroke="#fde68a" stroke-width="3" fill="none"/></svg></div>
+ <div class="hero"><svg class="sun" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="5"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg><div><div class="k" data-t="kicker"></div><h2>Parque de la Costa</h2></div><svg class="wv" viewBox="0 0 400 46" preserveAspectRatio="none"><path d="M0 22q50-18 100 0t100 0 100 0 100 0v24H0z" fill="#fff"/><path d="M0 30q50-14 100 0t100 0 100 0 100 0" stroke="#30AB68" stroke-width="4" fill="none"/></svg></div>
  <div class="cbody">
   <div class="langs" id="wlang"></div><div id="wsp"></div>
   <p data-t="w1"></p>
