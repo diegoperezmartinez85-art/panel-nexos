@@ -131,7 +131,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--g2);box-shadow:0 0 0 
 <nav class="bnav"><div class="navi" id="nav"></div></nav>
 <div class="modal" id="md"><div class="mc" id="mc"></div></div>
 <div class="toast" id="toast"></div>
-<script src="/mapa-costa/ce-live.js?v=2"></script>
+<script src="/mapa-costa/ce-live.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -296,9 +296,9 @@ function newsForm(t){const n=Object.assign({type:'noticia',title:'',body:'',pop:
  $('#ns').onclick=()=>{n.title=$('#nt').value.trim();n.body=$('#nb').value.trim();if(!n.title){toast('Escribí un título');return}S.news=S.news||[];S.news.unshift({id:'n'+Date.now(),ts:Date.now(),type:n.type,title:n.title,body:n.body,pop:n.pop});$('#md').classList.remove('on');if(view!=='avisos'){view='avisos'}save('Aviso enviado al mapa')};
  $('#md').classList.add('on')}
 // ---------- Playa y servicios
-function vPlaya(){const b=S.beach||(S.beach={flag:'verde',guard:true,hours:'9 a 19 h',note:''});
+function vPlaya(){const b=S.beach||(S.beach={flag:'celeste',guard:true,hours:'9 a 19 h',note:''});
  $('#v').innerHTML='<h2>Playa y servicios</h2><p class="lead">Lo que cambies se ve en el mapa (cartel de la bandera arriba a la izquierda y pestaña "Playa y servicios" de la campanita).</p>'+
- '<div class="card"><h3>Estado de la playa <span class="r">actualizado '+ago(b.updated||Date.now())+'</span></h3><div class="flags">'+Object.entries(CE.FLAG).map(([k,f])=>'<button data-fl="'+k+'" class="'+(k===b.flag?'on':'')+'"><i style="background:'+f[0]+'"></i>'+f[1]+'</button>').join('')+'</div>'+
+ '<div class="card"><h3>Estado de la playa <span class="r">actualizado '+ago(b.updated||Date.now())+'</span></h3><div class="flags">'+Object.entries(CE.FLAG).map(([k,f])=>'<button data-fl="'+k+'" class="'+(k===b.flag?'on':'')+'"><i style="background:'+f[0]+';border:1px solid rgba(0,0,0,.25)"></i>'+f[1]+'</button>').join('')+'</div>'+
  '<label class="f" style="display:flex;align-items:center;gap:10px">Guardavidas en servicio <button class="sw '+(b.guard?'on':'')+'" id="bg"></button></label>'+
  '<label class="f">Horario de guardavidas</label><input type="text" id="bh" value="'+esc(b.hours||'')+'">'+
  '<label class="f">Nota para los vecinos</label><input type="text" id="bn" value="'+esc(b.note||'')+'" placeholder="Ej.: corriente hacia el sur, aguavivas, marea alta a las 16 h">'+

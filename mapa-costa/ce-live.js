@@ -16,7 +16,7 @@
         places: ['recorrido', 'franja', 'punto'], barrios: [], pin: 'Proveeduría', active: true, views: 1505, taps: 171 }
     ],
     news: [
-      { id: 'n1', ts: now - 2 * H, type: 'aviso', title: 'Bandera amarilla en la playa', body: 'Mar con corriente hacia el sur. Bañarse solo frente a los puestos de guardavidas.', pop: true },
+      { id: 'n1', ts: now - 2 * H, type: 'aviso', title: 'Bandera amarilla y negra: mar dudoso', body: 'Mar con corriente hacia el sur. Bañarse solo frente a los puestos de guardavidas.', pop: true },
       { id: 'n2', ts: now - 20 * H, type: 'noticia', title: 'Nuevo horario de la proveeduría', body: 'Desde el 15/12 abre todos los días de 8 a 22 h.', pop: false },
       { id: 'n3', ts: now - 2 * D, type: 'noticia', title: 'Costa Bus: temporada de verano', body: 'El recorrido interno pasa cada 20 minutos de 9 a 20 h por los accesos, paradores y club houses.', pop: false }
     ],
@@ -55,6 +55,15 @@
     if (bc) bc.onmessage = m => fn(m.data && m.data.k);
     window.addEventListener('storage', e => { if (e.key === KEY) fn('live'); if (e.key === EVK) fn('ev'); });
   }
-  const FLAG = { verde: ['#22c55e', 'Bandera verde', 'Mar calmo'], amarilla: ['#facc15', 'Bandera amarilla', 'Precaución'], roja: ['#ef4444', 'Bandera roja', 'Prohibido bañarse'], sin: ['#94a3b8', 'Sin guardavidas', 'Fuera de horario'] };
+  // Código de banderas de la costa argentina: [fondo, nombre, significado, color de brillo]
+  const FLAG = {
+    celeste: ['#38bdf8', 'Bandera celeste', 'Mar bueno', '#38bdf8'],
+    amarilla: ['linear-gradient(90deg,#facc15 50%,#111 50%)', 'Bandera amarilla y negra', 'Mar dudoso', '#facc15'],
+    rojanegra: ['linear-gradient(90deg,#ef4444 50%,#111 50%)', 'Bandera roja y negra', 'Mar peligroso', '#ef4444'],
+    roja: ['#ef4444', 'Bandera roja', 'Prohibido bañarse', '#ef4444'],
+    negra: ['#0b0b0b', 'Bandera negra', 'Tormenta eléctrica: salir del agua y de la playa', '#94a3b8'],
+    sin: ['#94a3b8', 'Sin guardavidas', 'Fuera de horario', '#94a3b8']
+  };
+  Object.defineProperty(FLAG, 'verde', { value: FLAG.celeste, enumerable: false });
   window.CE = { DEF, load, save, reset, ev, evs, on, FLAG };
 })();
