@@ -7,7 +7,7 @@
     ads: [
       { id: 'a1', demo: true, brand: 'Bosque Propiedades', color: '#10b981', img: '', title: 'Vendé tu lote en Costa Esmeralda',
         text: 'Tasación sin cargo en 48 h. Más de 15 años en el barrio.', cta: 'Escribinos por WhatsApp', url: 'https://wa.me/5491100000000',
-        places: ['inicio', 'ficha'], barrios: [], active: true, views: 1840, taps: 132 },
+        places: ['ficha'], barrios: [], active: true, views: 1840, taps: 132 },
       { id: 'a2', demo: true, brand: 'Casa Duna Constructora', color: '#f59e0b', img: '', title: 'Construí tu casa con llave en mano',
         text: 'Proyecto y obra en 9 meses, aprobado por el barrio.', cta: 'Ver modelos', url: 'https://example.com',
         places: ['franja', 'ficha'], barrios: [4, 6, 10, 11], active: true, views: 2210, taps: 96 },
@@ -38,7 +38,10 @@
   };
   const KEY = 'ce_live_v2', EVK = 'ce_ev_v1';
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.st) return s; } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.st) {
+      // 21/12: los ejemplos ya no usan el cartel de inicio
+      if (!s.m21 && Array.isArray(s.ads)) { s.ads.forEach(a => { if (a.demo && Array.isArray(a.places)) a.places = a.places.filter(p => p !== 'inicio'); }); s.m21 = 1; }
+      return s; } } catch (e) {}
     return JSON.parse(JSON.stringify(DEF));
   }
   let bc = null; try { bc = new BroadcastChannel('ce_live'); } catch (e) {}
