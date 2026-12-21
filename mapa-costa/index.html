@@ -338,6 +338,7 @@ cv.addEventListener('dblclick',e=>zoomAt(e.clientX,e.clientY,2));
 function clampS(v){return Math.max(0.04,Math.min(6,v))}
 function zoomAt(X,Y,f){const ns=clampS(s*f);const wx=(X-tx)/s,wy=(Y-ty)/s;s=ns;tx=X-wx*s;ty=Y-wy*s;draw()}
 document.getElementById('zin').onclick=()=>zoomAt(W/2,H/2,1.6);document.getElementById('zout').onclick=()=>zoomAt(W/2,H/2,1/1.6);document.getElementById('home').onclick=()=>{closeCard();mkOn=false;document.getElementById('mk').classList.remove('on');home()};
+['.celogo','header h1'].forEach(q=>{const e=document.querySelector(q);if(e){e.style.cursor='pointer';e.setAttribute('role','button');e.setAttribute('aria-label','Ver todo el mapa');e.onclick=()=>document.getElementById('home').click()}});
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function tap(X,Y){for(const a of adsFor('punto')){const p=D.poi.find(q=>q.t===a.pin)||D.poi.find(q=>q.k==='compras');if(!p)continue;if(Math.hypot((p.x+(a.dx??60))*s+tx-X,(p.y+(a.dy??-30))*s+ty-18-Y)<20){adTap(a,'punto');openAd(a);return}}for(const p of D.poi){if(Math.hypot(p.x*s+tx-X,p.y*s+ty-Y)<16){select({poi:p.t,x:p.x,y:p.y,la:p.la,lo:p.lo},false);return}}const x=(X-tx)/s,y=(Y-ty)/s;let best=null,bd=1e9;for(const l of LOTS){if(l.pp&&inPoly(x,y,l.pp)){best=l;bd=0;break}const d=Math.hypot(l.x-x,l.y-y);if(d<bd){bd=d;best=l}}
  if(best&&(bd===0||bd<Math.max(14,22/s)))select(best,false);else closeCard()}
