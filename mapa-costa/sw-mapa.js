@@ -1,5 +1,5 @@
 // NEXOS · mapa de Costa Esmeralda (funciona sin señal)
-const C='nx-mapa-v16';
+const C='nx-mapa-v17';
 const PRE=['/mapa-costa/','/mapa-costa/ce-live.js?v=4','/mapa-costa/mapa.webmanifest','/mapa-costa/ce-logo-96.png','/mapa-costa/ce-logo-192.png','/mapa-costa/ce-logo-512.png','/mapa-costa/ce-logo-mask.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nx-mapa-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
