@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="nx-build" content="12231000">
+<meta name="robots" content="noindex"><meta name="nx-build" content="12231010">
 <meta name="theme-color" content="#0b7fb5">
 
 <link rel="apple-touch-icon" href="/icon-192.png"><link rel="icon" href="/icon-192.png">
@@ -582,7 +582,9 @@ function wait(pl,t){const h=t.getHours()+t.getMinutes()/60,slot=Math.floor(t.get
  const base=.45+.75*hsh(pl.n),noise=(hsh(pl.n+slot)-.5)*.5,v=Math.max(0,Math.min(1,curve(pl.c,h)*base+noise*.35));
  const [a,b]=CAP[pl.c];return Math.round(a+(b-a)*v)}
 function lvl(pl,w){const b=CAP[pl.c][1];return w<=b*.3?0:w<=b*.62?1:2}
-function trend(pl){const now=new Date(),w0=wait(pl,now),w1=wait(pl,new Date(now.getTime()+20*60000));return w1>w0+1?1:w1<w0-1?-1:0}
+function NOW(){const d=new Date(),h=d.getHours();if(h>=11&&h<19)return d;const x=new Date(d);x.setHours(15);return x}
+const SIM=()=>{const h=new Date().getHours();return !(h>=11&&h<19)};
+function trend(pl){const now=NOW(),w0=wait(pl,now),w1=wait(pl,new Date(now.getTime()+20*60000));return w1>w0+1?1:w1<w0-1?-1:0}
 let ON=false,_hg=null,_bg=null;
 const css=document.createElement('style');css.textContent=`
 .cwb{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:14;height:44px;border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(14,50,71,.18);display:flex;align-items:center;gap:8px;padding:0 13px 0 11px;font:800 13px Nunito;color:#0e3247;border:0}
@@ -611,14 +613,14 @@ const pan=document.createElement('div');pan.className='cwp';pan.id='cwp';documen
 let TAB='all';
 const TABS=[['all','Todo'],['ext','Extremas'],['mod','Moderadas'],['fam','Familiares'],['com','Comidas']];
 function walk(q){try{const r=route(origin,q,true);return r?Math.max(1,Math.round(r.m/65)):null}catch(e){return null}}
-function items(){const now=new Date();return PL.filter(p=>RIDE[p.c]).map(p=>{const w=wait(p,now);return {p,w,l:lvl(p,w),tr:trend(p)}})}
-function renderPanel(){const now=new Date(),hh=now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false});
+function items(){const now=NOW();return PL.filter(p=>RIDE[p.c]).map(p=>{const w=wait(p,now);return {p,w,l:lvl(p,w),tr:trend(p)}})}
+function renderPanel(){const now=NOW(),hh=SIM()?'como un día de temporada a las 15 h':now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false});
  let L=items().filter(x=>TAB==='all'?x.p.c!=='com':x.p.c===TAB);
  L.forEach(x=>{const m=walk(x.p.p[0]);x.m=m;x.score=x.w+(m||5)*.6+(x.tr>0?2:0)});
  L.sort((a,b)=>a.score-b.score);L=L.slice(0,5);
  const all=items(),busy=all.filter(x=>x.l===2).length,free=all.filter(x=>x.l===0).length;
  let h=`<div class="cwh"><b>Dónde hay menos gente</b><em>DEMO</em><button id="cwx" aria-label="Cerrar">✕</button></div>
- <div class="cws">Actualizado ${hh} · ${free} con poca gente · ${busy} llenos</div><div class="cwt">${TABS.map(([k,n])=>`<button data-t="${k}" class="${k===TAB?'on':''}">${n}</button>`).join('')}</div>`;
+ <div class="cws">${SIM()?'Simulado '+hh:'Actualizado '+hh} · ${free} con poca gente · ${busy} llenos</div><div class="cwt">${TABS.map(([k,n])=>`<button data-t="${k}" class="${k===TAB?'on':''}">${n}</button>`).join('')}</div>`;
  L.forEach(x=>{const C=CAT[x.p.c],lv=LV[x.l];h+=`<button class="cwr" data-id="${x.p.id}"><span class="bd" style="background:${C.c}">${badge(x.p)}</span><span class="tx"><b>${x.p.n}</b><span>${x.m?'A '+x.m+' min caminando · ':''}${lv.n}${x.tr<0?' · bajando':x.tr>0?' · subiendo':''}</span></span><span class="wt" style="color:${lv.c}">${x.w<=1?'Sin fila':x.w+' min'}<small>${x.p.c==='com'?'de espera':'de fila'}</small></span></button>`});
  h+=`<div class="cwf">Ejemplo con datos simulados. En tu parque se calcula en vivo con los celulares que tienen el mapa abierto y lo que carga el personal desde el panel.</div>`;
  pan.innerHTML=h;
@@ -641,7 +643,7 @@ function toggle(v){ON=v;if(ON){renderPanel();pan.classList.add('on');try{closeSh
 btn.onclick=()=>{if(!ON)toggle(true);else if(!pan.classList.contains('on')){renderPanel();pan.classList.add('on');try{closeSheet()}catch(e){}lab()}else toggle(false)};
 setInterval(()=>{if(ON){draw();if(pan.classList.contains('on'))renderPanel()}},60000);
 // ficha: fila ahora
-const _open=open;open=function(pl,i,fly){_open(pl,i,fly);try{if(!RIDE[pl.c])return;const now=new Date(),w=wait(pl,now),l=lvl(pl,w),tr=trend(pl);
+const _open=open;open=function(pl,i,fly){_open(pl,i,fly);try{if(!RIDE[pl.c])return;const now=NOW(),w=wait(pl,now),l=lvl(pl,w),tr=trend(pl);
  let best=null;for(let k=1;k<=6;k++){const t=new Date(now.getTime()+k*30*60000);if(t.getHours()>19)break;const wk=wait(pl,t);if(!best||wk<best.w)best={w:wk,t}}
  const el=document.createElement('div');el.className='cwline';el.innerHTML=`<i style="background:${LV[l].c}"></i>${pl.c==='com'?'Espera':'Fila'} ahora: ${w<=1?'sin fila':'≈ '+w+' min'} · ${LV[l].n}${best&&best.w<w-2?`<small>Mejor a las ${best.t.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false})}</small>`:tr<0?'<small>Bajando</small>':''}`;
  $('sm').after(el);const old=document.querySelectorAll('.cwline');old.forEach(o=>{if(o!==el)o.remove()})}catch(e){}};
