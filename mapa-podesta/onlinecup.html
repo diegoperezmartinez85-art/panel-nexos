@@ -33523,7 +33523,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.8.2 (b193)</div>
+<div class="app-version-tag" id="nx-app-version">v1.8.3 (b194)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34211,9 +34211,9 @@ window.onAndroidBackPressed = function() {
     combo:{m:'clasico',s:2,need:1,set:['mano','penal'],t:'Partido de ida y vuelta',d:'Primero un mano a mano; si no entra, tenés un penal. Con un gol ganan.'},
     pend:{m:'clasico',s:1,need:1,set:['penal'],t:'Penal decisivo',d:'Todo se define en un penal. Si lo metés, son campeones.'}
   };
-  const POOL=['tl1','mano','pen1','ang','bomba','mano1','combo','tl2','corner'];
+  const POOL=['mano','mano1','pen1','corner','corner','combo','ang','tl1','mano','corner'];
   const NOM={corner:'CÓRNER',penal:'PENAL',mano:'MANO A MANO',ang:'TIRO LIBRE DE COSTADO',bomba:'BOMBAZO DE LEJOS',tl:'TIRO LIBRE'};
-  function plan(){const p=POOL.slice().sort(()=>Math.random()-.5).slice(0,FECHAS-1);if(!p.includes('mano')&&!p.includes('mano1'))p[0]='mano';if(!p.includes('pen1'))p[1]='pen1';p.push(rnd(['combo','tl1','mano1']));return p;}
+  function plan(){const p=['corner','mano','pen1',rnd(['corner','mano1']),rnd(['ang','tl1','combo'])].sort(()=>Math.random()-.5);p.push(rnd(['combo','tl1','mano1']));return p;}
   const PLAN=['tl2','tl1','tl3','ta','tl1','tl3','ta','pen'];
   let C=null;try{C=JSON.parse(localStorage.getItem(K))}catch(e){}
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}};
@@ -34293,7 +34293,7 @@ window.onAndroidBackPressed = function() {
   const CLAS={xen:'mil',mil:'xen',aca:'dia',dia:'aca',can:'lep',lep:'can',pin:'lob',lob:'pin',ver:'tim',tim:'ver',tri:'tim',mer:'cul',cul:'mer',col:'mer',ros:'nez',nez:'ros',art:'blu',blu:'art',glx:'dor',dor:'glx',roj:'ciu',ciu:'roj',fla:'gal',gal:'fla',for:'gra',gra:'for',cue:'bic',bic:'cue',pei:'tri',gar:'tor',tor:'gar',vec:'nez',leo:'par',par:'leo',bav:'psg',psg:'bav'};
   const isClasico=(a,b)=>CLAS[a]===b||CLAS[b]===a;
   const CUPR=['Octavos de final','Cuartos de final','Semifinal','Final'],CONR=['Cuartos de final','Semifinal','Final'];
-  function stageK(st){return st==='Final'?rnd(['pend','combo','mano1']):st==='Semifinal'?rnd(['tl3','combo','mano1','corner']):rnd(POOL)}
+  function stageK(st){return st==='Final'?rnd(['pend','combo','mano1']):st==='Semifinal'?rnd(['combo','mano1','corner']):rnd(['mano','corner','pen1','mano1','ang'])}
   function buildCal(){
     const cp=comps();const lp=plan();const qual=!!cp.cont&&(C.qual||C.tier>=5);
     const cupPool=CL.filter(c=>c.id!==C.club&&c.lg===club(C.club).lg);
@@ -34361,7 +34361,7 @@ window.onAndroidBackPressed = function() {
       return {k:sl.k,opp:club(sl.opp)||club(Object.keys(C.riv)[0]),lbl:name.toUpperCase()+' · '+(sl.c==='liga'?'FECHA '+(C.fecha+1):sl.st.toUpperCase()),final:sl.st==='Final',slot:sl,cl:isClasico(C.club,sl.opp)};
     }
     if(C.phase==='seleccion'){
-      const st=['CUARTOS DE FINAL','SEMIFINAL','FINAL'][C.sel.i];const k=['mano1','corner','pend'][C.sel.i];
+      const st=['CUARTOS DE FINAL','SEMIFINAL','FINAL'][C.sel.i];const k=['corner','mano1','pend'][C.sel.i];
       const pool=NAC.filter(x=>x[0]!==C.nac);const o=pool[(C.temp*3+C.sel.i*5)%pool.length];
       return {k,opp:{n:o[1],flag:o[2]},lbl:'COPA DE NACIONES · '+st,self:1,final:C.sel.i===2};
     }
@@ -34506,6 +34506,7 @@ window.onAndroidBackPressed = function() {
     return '<div class="nxc-card" style="background:#f5f1e6;color:#1f1a14;border:0;font-family:Georgia,serif;transform:rotate(-1deg)"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #1f1a14;padding-bottom:4px;margin-bottom:6px;font:900 11px Georgia,serif;letter-spacing:2px"><span>EL CABEZÓN DEPORTIVO</span><span>T'+C.temp+'</span></div><div style="font:900 22px/1.1 Georgia,serif;margin:4px 0">'+esc(t)+'</div><div style="font:15px/1.35 Georgia,serif;color:#3f3a33">'+esc(sub)+'</div></div>';
   }
   // ── presentación VS antes del partido ──
+  function tipo(k){return k==='corner'?'🚩 CÓRNER':/^mano/.test(k)?'🏃 MANO A MANO':/^pen/.test(k)?'🎯 PENAL':k==='combo'?'⚡ MANO A MANO + PENAL':k==='ang'?'📐 TIRO LIBRE CORTO':k==='bomba'?'💣 BOMBAZO':'🧱 TIRO LIBRE'}
   function presentar(m,go){
     const me=club(C.club),n=nac(C.nac),gk=window.__nxCareerGk(m);
     const L=m.self?'<span class="nxc-bd" style="width:86px;height:86px;font-size:44px;background:#0f172a">'+n[2]+'</span>':badge(me,86);
@@ -34515,10 +34516,10 @@ window.onAndroidBackPressed = function() {
       +(m.cl?'<div style="background:#ef4444;padding:5px 14px;border-radius:8px;font-weight:900;letter-spacing:2px">🔥 CLÁSICO</div>':'')
       +'<div style="font-weight:900;letter-spacing:2px;color:#22d3ee;font-size:13px">'+esc(m.lbl)+'</div>'
       +'<div class="row"><div class="s l">'+L+'<div style="margin-top:8px">'+esc(m.self?n[1]:me.n)+'</div><small>'+esc(player())+'</small></div><div class="vs">VS</div><div class="s r">'+Rt+'<div style="margin-top:8px">'+esc(m.opp.n)+'</div><small>🧤 '+esc(gk.nombre)+'</small></div></div>'
-      +'<div style="margin-top:10px;font-size:12px;color:#cbd5e1">'+esc(SIT[m.k].t)+'</div><div style="font-size:11px;color:#64748b">Tocá para empezar</div>';
+      +'<div style="margin-top:12px;font:900 30px Outfit,sans-serif;letter-spacing:1px;color:#fff;text-shadow:0 0 18px rgba(34,211,238,.6)">'+tipo(m.k)+'</div><div style="font-size:12.5px;color:#cbd5e1;max-width:300px;text-align:center">'+esc(SIT[m.k].d)+'</div>';
     document.body.appendChild(el);snd('whistle');hap('medium');
     let done=false;const fin=()=>{if(done)return;done=true;el.remove();go();};
-    el.onclick=fin;setTimeout(fin,2300);
+    el.onclick=fin;setTimeout(fin,1700);
   }
   // ── resumen de carrera para compartir ──
   async function resumen(){
@@ -34609,7 +34610,28 @@ window.onAndroidBackPressed = function() {
   }
 
   // ── cada tiro de la jugada: posición de la pelota, barrera y arquero ──
-  let lastSet=null;
+  let lastSet=null,dyn=null;
+  function miss(txt){
+    dyn=null;try{bannerTxt=txt;bannerTimer=70;}catch(e){}
+    try{typeof playSound==='function'&&playSound('error');typeof triggerHaptic==='function'&&triggerHaptic('heavy')}catch(e){}
+    setTimeout(()=>{try{remainingShots=Math.max(0,remainingShots-1);const e=document.getElementById('estadio-tiros');if(e)e.innerText=remainingShots+'/'+(window.__nxShotsMax||5);
+      if(remainingShots<=0)finalizarRondaJuego();else resetPelota();}catch(e){}},900);
+  }
+  function dynTick(ctx){
+    if(!dyn||!active)return;let p;try{p=pelota}catch(e){return}
+    if(p.isShot){dyn=null;return;}
+    const now=performance.now(),t=now-dyn.t0;
+    if(t<0){if(dyn.kind==='corner'){p.x=dyn.from[0];p.y=dyn.from[1];}return;}
+    if(dyn.kind==='corner'&&t<dyn.arr){const u=t/dyn.arr,f=dyn.from,to=dyn.to,cx=(f[0]+to[0])/2,cy=Math.min(f[1],to[1])-55;p.x=(1-u)*(1-u)*f[0]+2*(1-u)*u*cx+u*u*to[0];p.y=(1-u)*(1-u)*f[1]+2*(1-u)*u*cy+u*u*to[1];return;}
+    if(dyn.kind==='corner'&&!dyn.landed){dyn.landed=1;p.x=dyn.to[0];p.y=dyn.to[1];}
+    const left=dyn.dur-(t-dyn.arr),q=Math.max(0,left/dyn.dur);
+    if(dyn.kind==='mano'){try{arquero.y=dyn.gy+(150-dyn.gy)*(1-q);}catch(e){}}
+    // anillo de tiempo alrededor de la pelota
+    try{ctx.save();ctx.lineWidth=3;ctx.strokeStyle=q>.35?'#4ade80':'#ef4444';ctx.beginPath();ctx.arc(p.x,p.y,15,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();
+      ctx.font='900 13px Outfit, sans-serif';ctx.textAlign='center';ctx.fillStyle=q>.35?'#fff':'#fecaca';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=4;const tx=(dyn.kind==='corner'?'¡CABECEALA YA! ':'¡DEFINÍ YA! ')+Math.ceil(left/1000);ctx.strokeText(tx,200,262);ctx.fillText(tx,200,262);ctx.restore();}catch(e){}
+    let aiming=false;try{aiming=!!isAiming}catch(e){}
+    if(left<=0&&!aiming)miss(dyn.kind==='corner'?'¡SE TE PASÓ EL CENTRO!':'¡TE LA SACÓ EL ARQUERO!');
+  }
   let saved=null;
   function wear(){
     if(!active)return;
@@ -34629,7 +34651,7 @@ window.onAndroidBackPressed = function() {
   }
   function unwear(){if(saved&&saved.p){saved.p.jersey=saved.j;saved.p.jerseyPattern=saved.jp;saved.p.shortColor=saved.sc;}saved=null;}
   window.__nxShotSetup=function(){
-    lastSet=null;
+    lastSet=null;dyn=null;
     wear();
     if(!active||!active.s.set)return;
     try{if(gameMode!=='clasico')return;}catch(e){return}
@@ -34639,16 +34661,18 @@ window.onAndroidBackPressed = function() {
     const put=(x,y)=>{pelota.x=x;pelota.y=y;playerX=left?x+18:x-50;playerY=y-18;};
     const wall=(bx,by,n)=>{const o=n===2?[-11,11]:n===3?[-22,0,22]:[-33,-11,11,33];defensores=o.map((d,i)=>({x:bx+d,y:by+(Math.abs(d)>15?5:0),r:8.5,targetY:by+(Math.abs(d)>15?5:0),vy:0,baseX:bx+d}));};
     if(kind==='penal'){put(200,260);defensores=[];}
-    else if(kind==='mano'){const x=170+Math.random()*60;put(x,214);defensores=[];arquero.y=96;arquero.x=200+(x-200)*.35;}
+    else if(kind==='mano'){const x=170+Math.random()*60;put(x,214);defensores=[];arquero.y=92;arquero.x=200+(x-200)*.35;dyn={kind:'mano',t0:performance.now()+350,arr:0,dur:2900,gy:92};}
     else if(kind==='ang'){const r=Math.random()<.5;put(r?252:148,258);wall(r?233:167,160,2);}
     else if(kind==='corner'){const lf=Math.random()<.5;const x=lf?172+Math.random()*12:216+Math.random()*12;put(x,208);playerX=x-34;playerY=194;
       defensores=[{x:x+(lf?22:-22),y:176,r:8.5,targetY:176,vy:0,baseX:x+(lf?22:-22)},{x:200+(lf?18:-18),y:150,r:8.5,targetY:150,vy:0,baseX:200+(lf?18:-18)}];arquero.y=82;
-      window.__nxFx={from:lf?[6,46]:[394,46],to:[x,208],t0:performance.now()};}
+      window.__nxFx={from:lf?[6,46]:[394,46],to:[x,208],t0:performance.now()};
+      dyn={kind:'corner',t0:performance.now()+350,arr:700,dur:2400,from:lf?[8,46]:[392,46],to:[x,208]};pelota.x=dyn.from[0];pelota.y=dyn.from[1];}
     else if(kind==='bomba'){put(185+Math.random()*30,278);wall(200,172,3);}
     if(s.set.length>1&&idx>0)setTimeout(()=>{window.nxToast&&nxToast(NOM[kind]||'',(idx+1)+'.ª jugada de '+s.s)},300);
   };
   window.__nxFx=null;
   window.__nxFxDraw=function(ctx){
+    dynTick(ctx);
     const f=window.__nxFx;if(!f)return;const t=(performance.now()-f.t0)/900;if(t>1.25){window.__nxFx=null;return;}
     try{ctx.save();const cx=(f.from[0]+f.to[0])/2,cy=Math.min(f.from[1],f.to[1])-55;
       ctx.setLineDash([4,5]);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(255,255,255,'+(0.65*Math.max(0,1.25-t))+')';ctx.beginPath();ctx.moveTo(f.from[0],f.from[1]);ctx.quadraticCurveTo(cx,cy,f.to[0],f.to[1]);ctx.stroke();ctx.setLineDash([]);
@@ -34659,20 +34683,21 @@ window.onAndroidBackPressed = function() {
   window.__nxShotPost=function(){
     if(lastSet==='penal'||lastSet==='mano'||lastSet==='corner'){try{vientoActual=0;vientoVisible=0}catch(e){}}
   };
-  window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{active=null;unwear();window.__nxCarPenal=false;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
+  window.__nxDecisive=function(){try{if(active)return remainingShots<=1||!!active.m.final;if(gameMode==='penales')return !!isDecisiveShot;if(gameMode==='clasico'||gameMode==='dianas')return remainingShots<=1;}catch(e){}return false};
+  window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{active=null;dyn=null;unwear();window.__nxCarPenal=false;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
   // si se vuelve al menú sin tocar "Continuar", mostrar el resultado igual
   setInterval(()=>{if(window.__nxCarPending){const host=document.getElementById('mundial-seleccion');const go=document.getElementById('gameover-overlay');if(host&&host.offsetParent&&(!go||go.style.display!=='flex')){const p=window.__nxCarPending;openResult(p[0],p[1],p[2],p[3]);}}},800);
 })();
 </script>
 <script>/* NX Gol de película: cámara lenta en el último metro y clip del golazo para compartir */
 (function(){
-  let slowUntil=0,slowUsed=false,lastShot=false,rec=null,chunks=[],recStop=0,clip=null,clipMode='',btn=null;
+  let dec=false,slowUntil=0,slowUsed=false,lastShot=false,rec=null,chunks=[],recStop=0,clip=null,clipMode='',btn=null;
   const online=()=>{try{return gameMode==='online'}catch(e){return true}};
   const mime=()=>{if(!window.MediaRecorder)return null;for(const t of ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']){try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}}return null};
   const MT=mime();
   function startRec(cv){
     if(!MT||rec||!cv||!cv.captureStream)return;
-    try{const st=cv.captureStream(30);rec=new MediaRecorder(st,{mimeType:MT,videoBitsPerSecond:1800000});chunks=[];
+    try{const st=cv.captureStream(30);rec=new MediaRecorder(st,{mimeType:MT,videoBitsPerSecond:1200000});chunks=[];
       rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
       rec.onstop=()=>{const keep=rec&&rec._keep;const b=new Blob(chunks,{type:MT.split(';')[0]});rec=null;chunks=[];if(keep&&b.size>20000){clip=b;showBtn();}};
       rec.start(200);}catch(e){rec=null}
@@ -34683,11 +34708,11 @@ window.onAndroidBackPressed = function() {
     let p;try{p=pelota}catch(e){return}
     const now=performance.now();
     const shot=!!(p&&p.isShot&&!p.isSettled);
-    if(shot&&!lastShot){slowUsed=false;if(!online()){stopRec(false);startRec(ctx.canvas);}}
+    if(shot&&!lastShot){slowUsed=false;dec=false;try{dec=!!(window.__nxDecisive&&window.__nxDecisive())}catch(e){}if(!online()&&dec){stopRec(false);startRec(ctx.canvas);}}
     lastShot=shot;
     // cámara lenta: último metro de un tiro que va al arco
-    if(shot&&!slowUsed&&!online()&&p.y<118&&p.y>48&&(p.vy===undefined||p.vy<0)&&Math.abs(p.x-200)<78){slowUsed=true;slowUntil=now+720;try{typeof triggerHaptic==='function'&&triggerHaptic('light')}catch(e){}}
-    const slow=now<slowUntil;window.__nxSlow=slow?0.32:1;
+    if(shot&&dec&&!slowUsed&&!online()&&p.y<118&&p.y>48&&(p.vy===undefined||p.vy<0)&&Math.abs(p.x-200)<78){slowUsed=true;slowUntil=now+480;try{typeof triggerHaptic==='function'&&triggerHaptic('light')}catch(e){}}
+    const slow=now<slowUntil;window.__nxSlow=slow?0.45:1;
     if(slow){const c=ctx.canvas,h=Math.round(c.height*0.075);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(0,0,c.width,h);ctx.fillRect(0,c.height-h,c.width,h);ctx.restore();}
     // cortar el clip un rato después de que termina la jugada
     if(rec&&p&&p.status==='gol')rec._goal=true;
@@ -34789,7 +34814,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.8.2';
+  const VER='1.8.3';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
