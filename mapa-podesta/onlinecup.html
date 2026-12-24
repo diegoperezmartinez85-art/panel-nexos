@@ -33523,7 +33523,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.8.7 (b198)</div>
+<div class="app-version-tag" id="nx-app-version">v1.8.8 (b199)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34280,7 +34280,7 @@ window.onAndroidBackPressed = function() {
     W().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pickClub=b.dataset.c;hap('light');wizard()});
     W().querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{pickNac=b.dataset.n;hap('light');wizard()});
     const g=W().querySelector('.nxc-go');if(pickClub&&pickNac)g.onclick=()=>{
-      C={v:45+bonusIni(),club:pickClub,tier:1,nac:pickNac,temp:1,fecha:0,res:[],pts:0,riv:{},phase:'liga',sel:null,tit:{liga:0,nac:0,campeones:0,bd:0},hist:[{t:1,club:pickClub,tier:1}],conv:false};
+      C={hitos:[{t:1,ic:'🌱',txt:'Debutó en la Reserva de '+club(pickClub).n}],news:[],stats:{pj:0,pg:0,gt:0},v:45+bonusIni(),club:pickClub,tier:1,nac:pickNac,temp:1,fecha:0,res:[],pts:0,riv:{},phase:'liga',sel:null,tit:{liga:0,nac:0,campeones:0,bd:0},hist:[{t:1,club:pickClub,tier:1}],conv:false};
       seedRivals();save();snd('success');hap('success');hub();
     };
   }
@@ -34343,12 +34343,14 @@ window.onAndroidBackPressed = function() {
       const cl=cupLine('copa',cp.copa)+cupLine('cont',cp.cont);
       if(cl)h+='<div class="nxc-card"><div class="nxc-h">COPAS</div><table class="nxc-tb">'+cl+'</table></div>';
     }
+    if(C.news&&C.news.length){const n0=C.news[0];h+='<div class="nxc-card" style="background:#f4efe2;color:#1b1712;border:0;font-family:Georgia,serif"><div style="font:900 10px Georgia,serif;letter-spacing:2px;border-bottom:2px solid #1b1712;padding-bottom:3px">ÚLTIMAS NOTICIAS · EL CABEZÓN DEPORTIVO</div><div style="font:900 19px/1.1 Georgia,serif;margin:7px 0 4px;text-transform:uppercase">'+esc(n0.h)+'</div><div style="font:13px/1.35 Georgia,serif;color:#3b342b">'+esc(n0.s)+'</div>'+C.news.slice(1,4).map(n=>'<div style="border-top:1px solid #cfc6b0;margin-top:7px;padding-top:6px;font:700 12.5px Georgia,serif">'+esc(n.h)+' <span style="font-weight:400;color:#6b6252">· '+esc(n.f)+'</span></div>').join('')+'</div>';}
+    if(C.hitos&&C.hitos.length){h+='<div class="nxc-card"><div class="nxc-h">TU HISTORIA</div>'+C.hitos.slice(-6).reverse().map(x=>'<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px"><span style="font-size:18px">'+x.ic+'</span><span style="flex:1">'+esc(x.txt)+'</span><span style="color:#64748b;font-size:10.5px;font-weight:800">T'+x.t+'</span></div>').join('')+'</div>';}
     h+='<div class="nxc-card"><div class="nxc-h">VITRINA</div><div class="nxc-vit"><span>🏆 Ligas '+C.tit.liga+'</span><span>🌍 Copas de Naciones '+C.tit.nac+'</span><span>🏆 Copas nacionales '+(C.tit.copa||0)+'</span><span>⭐ Copa Libertad / Norteamericana '+(C.tit.cont||0)+'</span><span>⭐ Copa de Campeones '+C.tit.campeones+'</span><span>🔥 Clásicos '+(C.tit.clas||0)+'</span><span style="color:#fde68a">🟡 Balón Dorado '+C.tit.bd+'</span></div></div>';
     h+='<button class="nxc-go" id="nxc-share" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;height:50px;font-size:15px;box-shadow:0 10px 24px rgba(234,88,12,.35)">📲 COMPARTIR MI CARRERA</button>';
     h+=(C.temp>=3?'<button class="nxc-link" id="nxc-leg" style="color:#fde68a">🏛️ Retirarme como leyenda (salón de la fama)</button>':'')+'<button class="nxc-link" id="nxc-ret">Abandonar esta carrera</button>';
     show(h);
     const g=W().querySelector('.nxc-next .nxc-go');if(g)g.onclick=()=>presentar(m,()=>playMatch(m));
-    const sh=W().querySelector('#nxc-share');if(sh)sh.onclick=resumen;
+    const sh=W().querySelector('#nxc-share');if(sh)sh.onclick=()=>resumen(false);
     const lg=W().querySelector('#nxc-leg');if(lg)lg.onclick=()=>{if(lg.dataset.ok)retire();else{lg.dataset.ok=1;lg.textContent='Tocá de nuevo para retirarte y entrar al salón de la fama';}};
     W().querySelector('#nxc-ret').onclick=()=>{if(W().querySelector('#nxc-ret').dataset.ok){C=null;try{localStorage.removeItem(K)}catch(e){}pickClub=pickNac=null;wizard();}else{const b=W().querySelector('#nxc-ret');b.dataset.ok=1;b.textContent='Tocá de nuevo para confirmar: se borra esta carrera';b.style.color='#f87171';}};
   }
@@ -34426,7 +34428,8 @@ window.onAndroidBackPressed = function() {
   };
   function closeLiga(){
     const t=table();const pos=t.findIndex(r=>r.me)+1;C.pos=pos;let ex='';
-    if(pos===1){C.tit.liga++;ex='¡SALISTE CAMPEÓN!';}
+    if(pos===1){C.tit.liga++;ex='¡SALISTE CAMPEÓN!';hito('🏆','Campeón del '+comps().liga+' con '+club(C.club).n);noticia('¡CAMPEÓN!',club(C.club).n+' gritó campeón del '+comps().liga+' y '+player()+' fue la gran figura.','Este título es de todos','Temporada '+C.temp);}
+    if(!C.conv&&C.v>=62){hito('🌍','Primera convocatoria a la selección de '+nac(C.nac)[1]);noticia('¡CONVOCADO!',player()+' fue citado por primera vez a la selección de '+nac(C.nac)[1]+'.','Ponerme esta camiseta es un sueño','Temporada '+C.temp);}
     C.conv=C.conv||C.v>=62;C.qual=pos<=3&&C.tier>=2;
     if(C.conv){C.phase='seleccion';C.sel={i:0};}else C.phase='fin';
     return ex;
@@ -34434,7 +34437,9 @@ window.onAndroidBackPressed = function() {
   function result(m,win,g){
     const gain=win?(m.final?6:m.cl?4:3):-1;C.v=Math.max(30,Math.min(99,C.v+gain));
     const pay=win?Math.round((15+C.tier*10)*(m.final?2:m.cl?1.5:1)):5;coins(pay);
-    if(m.cl&&win){C.tit.clas=(C.tit.clas||0)+1;}
+    C.stats=C.stats||{pj:0,pg:0,gt:0};C.stats.pj++;if(win)C.stats.pg++;C.stats.gt+=Math.max(0,g||0);
+    if(win&&C.stats.pg===1)hito('⚽','Primer triunfo como profesional, con '+club(C.club).n);
+    if(m.cl&&win){C.tit.clas=(C.tit.clas||0)+1;if(C.tit.clas===1)hito('🔥','Ganó su primer clásico ante '+m.opp.n);}
     const f0=formOf();C.streak=win?Math.max(1,(C.streak||0)+1):Math.min(-1,(C.streak||0)-1);const f1=formOf();
     if(f1!==f0&&FORM[f1])setTimeout(()=>{window.nxToast&&nxToast(FORM[f1][0]+' '+FORM[f1][1],f1>0?'Tu jugador está con confianza: el arquero rival te cuesta menos.':'Venís golpeado: el arquero rival se agranda. ¡Cortá la racha!')},900);
     let extra='';
@@ -34447,7 +34452,7 @@ window.onAndroidBackPressed = function() {
         C.fecha++;
       }else{
         const name=sl.c==='copa'?cp.copa:cp.cont;
-        if(win&&sl.st==='Final'){C.cups[sl.c]='win';C.tit[sl.c==='copa'?'copa':(name==='Copa de Campeones'?'campeones':'cont')]=(C.tit[sl.c==='copa'?'copa':(name==='Copa de Campeones'?'campeones':'cont')]||0)+1;extra='¡CAMPEÓN DE LA '+name.toUpperCase()+'!';if(sl.c==='cont')C.ucl=1;else C.copaWin=1;}
+        if(win&&sl.st==='Final'){C.cups[sl.c]='win';C.tit[sl.c==='copa'?'copa':(name==='Copa de Campeones'?'campeones':'cont')]=(C.tit[sl.c==='copa'?'copa':(name==='Copa de Campeones'?'campeones':'cont')]||0)+1;hito(sl.c==='copa'?'🏆':'⭐','Campeón de la '+name+' con '+club(C.club).n);extra='¡CAMPEÓN DE LA '+name.toUpperCase()+'!';if(sl.c==='cont')C.ucl=1;else C.copaWin=1;}
         else if(win)extra='¡A '+(sl.st==='Semifinal'?'LA FINAL':sl.st==='Cuartos de final'?'SEMIFINALES':'CUARTOS DE FINAL')+' DE LA '+name.toUpperCase()+'!';
         else{C.out[sl.c]=1;C.outAt=C.outAt||{};C.outAt[sl.c]=sl.st;}
       }
@@ -34467,7 +34472,7 @@ window.onAndroidBackPressed = function() {
       if(win){C.tit.campeones++;C.ucl=1;extra='¡CAMPEÓN DE LA COPA DE CAMPEONES!';}
       C.phase=C.conv?'seleccion':'fin';if(C.conv)C.sel={i:0};
     }else if(C.phase==='seleccion'){
-      if(win){C.sel.i++;if(C.sel.i>=3){C.tit.nac++;C.natWin=1;extra='¡CAMPEÓN CON '+nac(C.nac)[1].toUpperCase()+'!';C.phase='fin';}}
+      if(win){C.sel.i++;if(C.sel.i>=3){C.tit.nac++;C.natWin=1;hito('🌍','Campeón de la Copa de Naciones con '+nac(C.nac)[1]);extra='¡CAMPEÓN CON '+nac(C.nac)[1].toUpperCase()+'!';C.phase='fin';}}
       else{C.phase='fin';}
     }
     save();
@@ -34496,17 +34501,34 @@ window.onAndroidBackPressed = function() {
   }
 
   // ── tapa de diario ──
+  function hito(ic,txt){C.hitos=C.hitos||[];C.hitos.push({t:C.temp,ic,txt});if(C.hitos.length>40)C.hitos.shift();}
+  function noticia(h,sub,q,f){C.news=C.news||[];C.news.unshift({t:C.temp,f:f||'',h,s:sub,q:q||''});if(C.news.length>12)C.news.pop();try{save()}catch(_){}}
+  function retrato(sz){
+    try{const pl=Object.assign({},selectedPlayer);const k=clubKit(club(C.club));pl.jersey=[k[1],k[2]];pl.jerseyPattern=k[0];pl.shortColor=k[3];
+      const c=document.createElement('canvas');c.width=sz*3;c.height=sz*3;const x=c.getContext('2d');x.scale(3*sz/120,3*sz/120);
+      const g=x.createRadialGradient(60,55,10,60,60,70);g.addColorStop(0,'#fde68a');g.addColorStop(1,'#b45309');x.fillStyle=g;x.fillRect(0,0,120,120);
+      x.translate(60,74);x.scale(1.75,1.75);drawCabezonPreview(x,0,0,pl);return c.toDataURL('image/png');}catch(e){return ''}
+  }
   function diario(win,extra,m){
     const me=club(C.club),pl=player(),opp=(m&&m.opp&&m.opp.n)||'el rival',comp=m&&m.lbl?m.lbl.split(' · ')[0]:'';
-    const compT=comp?comp.charAt(0)+comp.slice(1).toLowerCase():'';
-    let t,sub;
-    if(extra&&/CAMPEÓN/.test(extra)){t=rnd(['¡'+pl+' es leyenda!','¡Vuelta olímpica!','¡Noche histórica!']);sub=pl+' le dio a '+(m&&m.self?'la selección':me.n)+' un título inolvidable.';}
-    else if(m&&m.cl&&win){t=rnd(['¡El clásico es nuestro!','¡'+pl+' se adueñó del clásico!','Fiesta total en el clásico']);sub=me.n+' le ganó a '+opp+' y la hinchada no para de cantar.';}
-    else if(m&&m.cl){t=rnd(['Dolor en el clásico','Clásico perdido','Golpe en el clásico']);sub=opp+' se quedó con el clásico. '+pl+' promete revancha.';}
-    else if(extra&&/^¡A /.test(extra)){t=rnd(['¡Sigue el sueño!','¡A paso firme!','¡Pasaron de ronda!']);sub=me.n+' eliminó a '+opp+' en la '+compT+'.';}
-    else if(win){t=rnd(['¡'+pl+' la clavó!','¡Ganó '+me.n.split(' ')[0]+'!','Golazo y victoria','¡Qué definición!']);sub=me.n+' superó a '+opp+(compT?' por el '+compT:'')+'.';}
-    else{t=rnd(['Tarde para el olvido','Se escapó','Golpe duro','A levantarse']);sub=opp+' se llevó el partido. Viene una nueva chance.';}
-    return '<div class="nxc-card" style="background:#f5f1e6;color:#1f1a14;border:0;font-family:Georgia,serif;transform:rotate(-1deg)"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #1f1a14;padding-bottom:4px;margin-bottom:6px;font:900 11px Georgia,serif;letter-spacing:2px"><span>EL CABEZÓN DEPORTIVO</span><span>T'+C.temp+'</span></div><div style="font:900 22px/1.1 Georgia,serif;margin:4px 0">'+esc(t)+'</div><div style="font:15px/1.35 Georgia,serif;color:#3f3a33">'+esc(sub)+'</div></div>';
+    const compT=comp?comp.charAt(0)+comp.slice(1).toLowerCase():'';const st=C.stats||{};const gT=st.gt||0;const racha=C.streak||0;
+    const kind=m&&m.k?tipo(m.k).replace(/^\S+\s/,'').toLowerCase():'la jugada';
+    let t,sub,q;
+    if(extra&&/CAMPEÓN/.test(extra)){t=rnd(['¡'+pl.toUpperCase()+' ES LEYENDA!','¡VUELTA OLÍMPICA!','¡NOCHE HISTÓRICA!','¡GLORIA ETERNA!']);sub=pl+' definió la final y le dio a '+(m&&m.self?'la selección':me.n)+' un título que ya es parte de la historia.';q=rnd(['Esto es para mi vieja y para toda la gente','Soñé con este momento desde chico','No tengo palabras, esto es de todos']);}
+    else if(m&&m.cl&&win){t=rnd(['¡EL CLÁSICO ES NUESTRO!','¡'+pl.toUpperCase()+' SE ADUEÑÓ DEL CLÁSICO!','¡LOCURA EN EL CLÁSICO!']);sub=me.n+' le ganó a '+opp+' con un '+kind+' de '+pl+'. La hinchada no para de cantar su nombre.';q=rnd(['Los clásicos no se juegan, se ganan','Se lo dedico a los que nunca dejaron de alentar']);}
+    else if(m&&m.cl){t=rnd(['DOLOR EN EL CLÁSICO','GOLPE AL CORAZÓN','CLÁSICO PERDIDO']);sub=opp+' se quedó con el clásico. La hinchada pide reacción y '+pl+' promete revancha.';q='Nos duele, pero la revancha va a llegar';}
+    else if(extra&&/^¡A /.test(extra)){t=rnd(['¡SIGUE EL SUEÑO!','¡A PASO FIRME!','¡NADIE LOS PARA!']);sub=me.n+' eliminó a '+opp+' en la '+compT+'. '+pl+' fue la figura.';q=rnd(['Vamos partido a partido','Queremos llegar hasta el final']);}
+    else if(win&&racha>=4){t='¡IMPARABLE!';sub=pl+' lleva '+racha+' partidos seguidos ganando con '+me.n+'. Todos hablan de su momento.';q='Estoy disfrutando, pero esto recién empieza';}
+    else if(win&&gT>0&&gT%10===0){t='¡'+gT+' GOLES!';sub=pl+' llegó a '+gT+' goles en su carrera con un '+kind+' ante '+opp+'.';q='Los goles son de todo el equipo';}
+    else if(win){t=rnd(['¡'+pl.toUpperCase()+' LA CLAVÓ!','¡GANÓ '+me.n.split(' ')[0].toUpperCase()+'!','¡QUÉ DEFINICIÓN!','¡SALVADOR!']);sub=me.n+' superó a '+opp+(compT?' por '+compT:'')+' gracias a un '+kind+' de '+pl+'.';q=rnd(['Hay que seguir así','Contento por el grupo','La gente se lo merecía']);}
+    else if(racha<=-3){t='CRISIS';sub=me.n+' perdió otra vez, ahora ante '+opp+'. '+pl+' no encuentra su mejor versión.';q='Hay que levantar la cabeza y trabajar';}
+    else{t=rnd(['TARDE PARA EL OLVIDO','SE ESCAPÓ','GOLPE DURO']);sub=opp+' se llevó el partido. '+pl+' tendrá revancha en la próxima.';q='Ya pensamos en lo que viene';}
+    const f=(comp?compT+' · ':'')+'Temporada '+C.temp;noticia(t,sub,q,f);
+    const img=retrato(120);
+    return '<div class="nxc-card nxd" style="background:#f4efe2;color:#1b1712;border:0;padding:14px;font-family:Georgia,serif;transform:rotate(-1.2deg);box-shadow:0 18px 40px rgba(0,0,0,.55);animation:nxdIn .55s cubic-bezier(.2,1.4,.4,1)"><style>@keyframes nxdIn{from{transform:rotate(-14deg) scale(1.6);opacity:0}}</style>'
+      +'<div style="text-align:center;border-bottom:3px double #1b1712;padding-bottom:4px"><div style="font:900 22px Georgia,serif;letter-spacing:1px">El Cabezón Deportivo</div><div style="display:flex;justify-content:space-between;font:700 9.5px Georgia,serif;letter-spacing:1px;margin-top:2px"><span>'+esc(f.toUpperCase())+'</span><span>EDICIÓN ESPECIAL</span></div></div>'
+      +'<div style="font:900 30px/1.02 Georgia,serif;margin:10px 0 8px;text-transform:uppercase;letter-spacing:-.5px">'+esc(t)+'</div>'
+      +'<div style="display:flex;gap:10px;align-items:flex-start">'+(img?'<img src="'+img+'" style="width:96px;height:96px;flex:0 0 96px;border:2px solid #1b1712;filter:sepia(.25) contrast(1.05)">':'')+'<div><div style="font:15px/1.35 Georgia,serif;color:#3b342b">'+esc(sub)+'</div><div style="font:italic 700 13.5px/1.35 Georgia,serif;margin-top:6px">«'+esc(q)+'»</div></div></div></div>';
   }
   // ── presentación VS antes del partido ──
   function tipo(k){return k==='corner'?'🚩 CÓRNER':/^mano/.test(k)?'🏃 MANO A MANO':/^pen/.test(k)?'🎯 PENAL':k==='combo'?'⚡ MANO A MANO + PENAL':k==='ang'?'📐 TIRO LIBRE CORTO':k==='bomba'?'💣 BOMBAZO':'🧱 TIRO LIBRE'}
@@ -34525,46 +34547,73 @@ window.onAndroidBackPressed = function() {
     el.onclick=fin;setTimeout(fin,1700);
   }
   // ── resumen de carrera para compartir ──
-  async function resumen(){
-    const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
-    const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#1b2550');g.addColorStop(1,'#050914');x.fillStyle=g;x.fillRect(0,0,1080,1350);
-    x.textAlign='center';x.fillStyle='#22d3ee';x.font='900 40px Outfit, Arial, sans-serif';x.fillText('C O P A   N E X O S  ·  M O D O   C A R R E R A',540,110);
-    x.fillStyle='#fff';x.font='900 78px Outfit, Arial, sans-serif';x.fillText(player(),540,220);
-    x.fillStyle='#fde68a';x.font='800 40px Outfit, Arial, sans-serif';x.fillText('Valoración '+C.v+'  ·  '+C.temp+' temporada'+(C.temp>1?'s':'')+'  ·  '+nac(C.nac)[1],540,285);
-    const path=[];(C.hist||[]).forEach(hh=>{if(!path.length||path[path.length-1]!==hh.club)path.push(hh.club)});if(!path.length)path.push(C.club);
-    const shown=path.slice(-4);const step=1080/(shown.length+1);
-    shown.forEach((id,i)=>{const c=club(id),cx=step*(i+1),cy=470,r=78;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.fillStyle=c.c1;x.fillRect(cx-r,cy-r,2*r,r*2);x.fillStyle=c.c2;x.beginPath();x.moveTo(cx+r,cy-r);x.lineTo(cx+r,cy+r);x.lineTo(cx-r,cy+r);x.fill();x.restore();
-      x.lineWidth=6;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.fillStyle='#fff';x.font='900 46px Outfit, Arial, sans-serif';x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(ab(c),cx,cy+16);x.fillText(ab(c),cx,cy+16);
-      x.fillStyle='#cbd5e1';x.font='700 26px Outfit, Arial, sans-serif';const w=c.n.split(' ');x.fillText(w.slice(0,Math.ceil(w.length/2)).join(' '),cx,cy+125);x.fillText(w.slice(Math.ceil(w.length/2)).join(' '),cx,cy+157);
-      if(i<shown.length-1){x.fillStyle='#fbbf24';x.font='900 50px Arial';x.fillText('→',cx+step/2,cy+16);}});
-    const T=C.tit||{};const items=[['🏆','Ligas',T.liga||0],['🏆','Copas',(T.copa||0)],['⭐','Internacionales',(T.cont||0)+(T.campeones||0)],['🌍','Con la selección',T.nac||0],['🔥','Clásicos ganados',T.clas||0],['🟡','Balón Dorado',T.bd||0]];
-    items.forEach((it,i)=>{const col=i%2,row=Math.floor(i/2),bx=120+col*440,by=720+row*130;x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.roundRect?x.roundRect(bx,by,400,105,24):x.rect(bx,by,400,105);x.fill();x.textAlign='left';x.font='60px Arial';x.fillText(it[0],bx+24,by+73);x.fillStyle='#fde68a';x.font='900 56px Outfit, Arial, sans-serif';x.fillText(String(it[2]),bx+110,by+72);x.fillStyle='#cbd5e1';x.font='700 28px Outfit, Arial, sans-serif';x.fillText(it[1],bx+190,by+66);x.fillStyle='#fff';});
-    x.textAlign='center';x.fillStyle='#4ade80';x.font='900 46px Outfit, Arial, sans-serif';x.fillText('¿Llegás más lejos que yo?',540,1180);
-    x.fillStyle='#94a3b8';x.font='700 32px Outfit, Arial, sans-serif';x.fillText('Gratis, sin descargar · nexosmaps.com',540,1250);
+  function pathOf(){const path=[];(C.hist||[]).forEach(hh=>{if(!path.length||path[path.length-1]!==hh.club)path.push(hh.club)});if(!path.length)path.push(C.club);return path;}
+  function totTit(T){T=T||{};return (T.liga||0)+(T.copa||0)+(T.cont||0)+(T.campeones||0)+(T.nac||0);}
+  async function resumen(fin){
+    const W_=1080,H_=1920;const cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const x=cv.getContext('2d');
+    const me=club(C.club),T=C.tit||{},st=C.stats||{pj:0,pg:0,gt:0},path=pathOf();
+    const g=x.createLinearGradient(0,0,0,H_);g.addColorStop(0,'#0b1230');g.addColorStop(.55,'#070b1c');g.addColorStop(1,'#020409');x.fillStyle=g;x.fillRect(0,0,W_,H_);
+    x.globalAlpha=.18;x.fillStyle=me.c1;x.beginPath();x.moveTo(0,0);x.lineTo(W_,0);x.lineTo(W_,560);x.lineTo(0,760);x.fill();x.globalAlpha=1;
+    const F=(w,sz)=>w+' '+sz+'px Outfit, Arial, sans-serif';x.textAlign='center';
+    x.fillStyle='#fbbf24';x.font=F(900,34);x.fillText(fin?'F I N   D E   C A R R E R A':'M I   C A R R E R A',540,100);
+    // retrato
+    const src=retrato(200);if(src){const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=src});x.save();x.beginPath();x.arc(540,330,170,0,7);x.clip();x.drawImage(im,370,160,340,340);x.restore();
+      x.lineWidth=10;x.strokeStyle='#fbbf24';x.beginPath();x.arc(540,330,175,0,7);x.stroke();}
+    x.fillStyle='#fff';x.font=F(900,96);let nm=player().toUpperCase();while(x.measureText(nm).width>980&&x.font){x.font=F(900,parseInt(x.font.match(/\d+/)[0])-6);} x.fillText(nm,540,610);
+    x.fillStyle='#94a3b8';x.font=F(700,34);x.fillText(nac(C.nac)[1]+'  ·  '+C.temp+' temporada'+(C.temp>1?'s':'')+'  ·  Valoración '+C.v,540,665);
+    // stats
+    const SS=[[st.pj||0,'PARTIDOS'],[st.gt||0,'GOLES'],[totTit(T),'TÍTULOS'],[T.bd||0,'BALONES DORADOS']];
+    SS.forEach((a,k)=>{const cx=150+k*260;x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.roundRect?x.roundRect(cx-115,720,230,170,28):x.rect(cx-115,720,230,170);x.fill();x.fillStyle=k===3?'#fbbf24':'#fff';x.font=F(900,78);x.fillText(String(a[0]),cx,815);x.fillStyle='#94a3b8';x.font=F(800,a[1].length>10?20:24);x.fillText(a[1],cx,860);});
+    // recorrido
+    x.fillStyle='#22d3ee';x.font=F(900,30);x.fillText('R E C O R R I D O',540,960);
+    const shown=path.slice(-5),step=W_/(shown.length+1);
+    shown.forEach((id,k)=>{const c=club(id),cx=step*(k+1),cy=1050,r=56;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.fillStyle=c.c1;x.fillRect(cx-r,cy-r,2*r,2*r);x.fillStyle=c.c2;x.beginPath();x.moveTo(cx+r,cy-r);x.lineTo(cx+r,cy+r);x.lineTo(cx-r,cy+r);x.fill();x.restore();
+      x.lineWidth=5;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.fillStyle='#fff';x.font=F(900,34);x.lineWidth=7;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(ab(c),cx,cy+12);x.fillText(ab(c),cx,cy+12);
+      if(k<shown.length-1){x.fillStyle='#fbbf24';x.font='900 38px Arial';x.fillText('›',cx+step/2,cy+12);}});
+    // momentos
+    x.fillStyle='#22d3ee';x.font=F(900,30);x.fillText('M O M E N T O S',540,1200);
+    const hs=(C.hitos||[]).filter(h=>h.ic!=='⚽'||true);const pick=hs.length>6?[hs[0]].concat(hs.slice(-5)):hs;
+    x.textAlign='left';pick.forEach((h,k)=>{const y=1265+k*78;x.fillStyle='rgba(255,255,255,.05)';x.beginPath();x.roundRect?x.roundRect(90,y-48,900,66,20):x.rect(90,y-48,900,66);x.fill();
+      x.font='40px Arial';x.fillStyle='#fff';x.fillText(h.ic,112,y);x.font=F(700,30);let t=h.txt;while(x.measureText(t).width>720)t=t.slice(0,-2);if(t!==h.txt)t=t.trim()+'…';x.fillText(t,175,y-3);x.fillStyle='#64748b';x.font=F(800,24);x.textAlign='right';x.fillText('T'+h.t,965,y-3);x.textAlign='left';});
+    x.textAlign='center';
+    x.fillStyle='#4ade80';x.font=F(900,52);x.fillText('¿Llegás más lejos que yo?',540,1800);
+    x.fillStyle='#94a3b8';x.font=F(700,32);x.fillText('Copa Nexos · gratis, sin descargar',540,1858);
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-    const link=location.origin+location.pathname;const first=club(path[0]).n,last=club(C.club).n;
-    const text='⚽ Mi carrera en Copa Nexos: de '+(path.length>1?first+' a '+last:last)+', '+(T.liga||0)+' ligas'+((T.bd||0)?' y '+T.bd+' Balón Dorado':'')+'. ¿Llegás más lejos?\n'+link;
+    const link=location.origin+location.pathname;const first=club(path[0]).n,last=me.n;
+    const text=(fin?'🏁 Terminé mi carrera en Copa Nexos: ':'⚽ Mi carrera en Copa Nexos: ')+(path.length>1?'de '+first+' a '+last:last)+', '+(st.gt||0)+' goles y '+totTit(T)+' títulos'+((T.bd||0)?' + '+T.bd+' Balón Dorado':'')+'. ¿Llegás más lejos?\n'+link;
     try{const f=new File([blob],'mi-carrera-copa-nexos.png',{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text});
-      else if(navigator.share)await navigator.share({title:'Copa Nexos',text});
-      else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mi-carrera-copa-nexos.png';a.click();if(navigator.share)await navigator.share({title:'Copa Nexos',text});else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');}
     }catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(text);window.nxToast&&nxToast('Copiado','Pegalo en WhatsApp.')}catch(_){}}
+    return cv;
   }
   window.__nxCarResumen=resumen;
   const HOFK='nx_career_hof';
   const hof=()=>{try{return JSON.parse(localStorage.getItem(HOFK))||[]}catch(e){return []}};
   const bonusIni=()=>Math.min(12,hof().length*3);
   function retire(){
-    const path=[];(C.hist||[]).forEach(x=>{if(!path.length||path[path.length-1]!==x.club)path.push(x.club)});if(!path.length)path.push(C.club);
-    const T=C.tit||{};const tot=(T.liga||0)+(T.copa||0)+(T.cont||0)+(T.campeones||0)+(T.nac||0);
-    const e={n:player(),path,tit:T,v:C.v,temps:C.temp,nac:C.nac,d:new Date().toLocaleDateString('es-AR')};
+    const path=pathOf();const T=C.tit||{};const tot=totTit(T);const st=C.stats||{pj:0,pg:0,gt:0};
+    hito('🏁','Se retiró con '+tot+' títulos y '+(st.gt||0)+' goles');
+    const e={n:player(),path,tit:T,v:C.v,temps:C.temp,nac:C.nac,gt:st.gt||0,d:new Date().toLocaleDateString('es-AR')};
     const H=hof();H.unshift(e);try{localStorage.setItem(HOFK,JSON.stringify(H.slice(0,30)))}catch(_){}
-    coins(200+tot*50);
-    let h=top('SALÓN DE LA FAMA')+'<div class="nxc-card nxc-big"><div class="e">🏛️</div><h3>'+esc(e.n)+' se retira</h3><p>'+e.temps+' temporadas · '+tot+' títulos · Valoración '+e.v+'</p><p style="margin-top:6px">'+path.map(id=>esc(club(id).n)).join(' → ')+'</p><p style="color:#fde68a;margin-top:8px">Leyenda n.º '+H.length+' del salón · +'+(200+tot*50)+' monedas</p></div>';
-    h+='<div class="nxc-card" style="font-size:12.5px;color:#cbd5e1;line-height:1.5">Tu próxima carrera arranca con <b style="color:#4ade80">+'+Math.min(12,H.length*3)+' de valoración</b> por las leyendas del salón.</div>';
+    coins(200+tot*50);save();
+    const lvl=(T.bd||0)>=2||tot>=10?['LEYENDA MUNDIAL','#fbbf24']:(T.bd||0)>=1||tot>=5?['ÍDOLO ETERNO','#f97316']:tot>=2?['GRAN CARRERA','#22d3ee']:['UN SOÑADOR','#a78bfa'];
+    const img=retrato(140);
+    const titular=lvl[0]==='LEYENDA MUNDIAL'?'SE VA EL MEJOR DE TODOS':lvl[0]==='ÍDOLO ETERNO'?'ADIÓS A UN ÍDOLO':tot?'GRACIAS, '+e.n.toUpperCase():'EL ÚLTIMO PARTIDO';
+    let h=top('FIN DE CARRERA');
+    h+='<div class="nxc-card" style="text-align:center;background:radial-gradient(circle at 50% 0%,'+lvl[1]+'33,transparent 70%),#0b1230;border:1px solid '+lvl[1]+'66;animation:nxdIn .7s cubic-bezier(.2,1.3,.4,1)"><style>@keyframes nxdIn{from{transform:scale(1.4);opacity:0}}</style>'
+      +(img?'<img src="'+img+'" style="width:120px;height:120px;border-radius:50%;border:4px solid '+lvl[1]+';box-shadow:0 0 30px '+lvl[1]+'88">':'')
+      +'<div style="font:900 12px Outfit,Arial;letter-spacing:3px;color:'+lvl[1]+';margin-top:8px">'+lvl[0]+'</div><div style="font:900 26px/1.05 Outfit,Arial;margin:4px 0">'+esc(e.n)+'</div>'
+      +'<div style="color:#94a3b8;font-size:12.5px">'+esc(nac(C.nac)[1])+' · '+e.temps+' temporadas</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px">'+[[st.pj||0,'PJ'],[st.gt||0,'GOLES'],[tot,'TÍTULOS'],[T.bd||0,'BALONES']].map(a=>'<div style="background:rgba(255,255,255,.06);border-radius:12px;padding:8px 2px"><div style="font:900 22px Outfit,Arial">'+a[0]+'</div><div style="font:800 9.5px Outfit,Arial;color:#94a3b8;letter-spacing:1px">'+a[1]+'</div></div>').join('')+'</div>'
+      +'<div style="margin-top:10px;font-size:12px;color:#cbd5e1">'+path.map(id=>esc(club(id).n)).join(' <b style="color:#fbbf24">›</b> ')+'</div></div>';
+    h+='<div class="nxc-card" style="background:#f4efe2;color:#1b1712;border:0;font-family:Georgia,serif;transform:rotate(-1deg)"><div style="font:900 10px Georgia,serif;letter-spacing:2px;border-bottom:3px double #1b1712;padding-bottom:3px;text-align:center">EL CABEZÓN DEPORTIVO · EDICIÓN HISTÓRICA</div><div style="font:900 26px/1.03 Georgia,serif;margin:8px 0 5px;text-transform:uppercase">'+esc(titular)+'</div><div style="font:14px/1.4 Georgia,serif;color:#3b342b">'+esc(e.n)+' colgó los botines después de '+e.temps+' temporadas, '+(st.gt||0)+' goles y '+tot+' títulos. '+(path.length>1?'Del debut en '+club(path[0]).n+' a la gloria en '+club(C.club).n+'.':'Toda una vida en '+club(C.club).n+'.')+'</div><div style="font:italic 700 13.5px Georgia,serif;margin-top:6px">«Gracias a todos los que me acompañaron. Lo di todo.»</div></div>';
+    if(C.hitos&&C.hitos.length){h+='<div class="nxc-card"><div class="nxc-h">TU HISTORIA</div>'+C.hitos.map(x=>'<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px"><span style="font-size:18px">'+x.ic+'</span><span style="flex:1">'+esc(x.txt)+'</span><span style="color:#64748b;font-size:10.5px;font-weight:800">T'+x.t+'</span></div>').join('')+'</div>';}
+    h+='<div class="nxc-card" style="font-size:12.5px;color:#cbd5e1;line-height:1.5">Entraste al <b style="color:#fbbf24">Salón de la Fama</b>. Tu próxima carrera arranca con <b style="color:#4ade80">+'+Math.min(12,H.length*3)+' de valoración</b> y cobrás <b style="color:#fde68a">🪙'+(200+tot*50)+'</b>.</div>';
     h+='<button class="nxc-go" id="nxc-sh3" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff">📲 COMPARTIR MI CARRERA</button><button class="nxc-go gold" id="nxc-new">NUEVA CARRERA ▶</button>';
-    show(h);snd('success');hap('success');
-    W().querySelector('#nxc-sh3').onclick=resumen;
+    show(h);snd('success');hap('success');try{window.confetti&&confetti()}catch(_){}
+    const done={...C};
+    W().querySelector('#nxc-sh3').onclick=()=>{const keep=C;C=done;resumen(true).finally(()=>{C=keep});};
     W().querySelector('#nxc-new').onclick=()=>{C=null;try{localStorage.removeItem(K)}catch(_){}pickClub=pickNac=null;wizard();};
   }
 
@@ -34573,7 +34622,7 @@ window.onAndroidBackPressed = function() {
     if(!C.endDone){
       const sc=C.v+(C.pos===1?12:C.pos<=3?5:0)+(C.natWin?12:0)+(C.ucl?14:0)+(C.copaWin?6:0)+C.res.filter(x=>x===1).length*2;
       const rivals=(typeof MUNDIAL_JUGADORES!=='undefined'?MUNDIAL_JUGADORES:[]).filter(p=>p.id!=='custom_legend').map(p=>p.nombre).sort(()=>Math.random()-.5).slice(0,2);
-      C.bdWin=sc>=104&&C.tier>=3;if(C.bdWin)C.tit.bd++;
+      C.bdWin=sc>=104&&C.tier>=3;if(C.bdWin){C.tit.bd++;hito('🟡','Ganó el Balón Dorado (temporada '+C.temp+')');noticia('¡BALÓN DORADO!',player()+' es el mejor jugador del mundo. Superó a todos en la votación.','Gracias a mis compañeros, sin ellos no estaría acá','Temporada '+C.temp);}
       C.bdTop=C.bdWin?[player(),rivals[0]||'Orey',rivals[1]||'Maradonuts']:(sc>=92?[rivals[0]||'Orey',player(),rivals[1]||'Maradonuts']:[rivals[0]||'Orey',rivals[1]||'Maradonuts',player()]);
       C.offers=offers();C.endDone=1;save();
       if(C.bdWin)coins(500);
@@ -34591,7 +34640,7 @@ window.onAndroidBackPressed = function() {
     h+='<div class="nxc-offer" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)">'+badge(me,44)+'<div class="i"><div class="n">Quedarme en '+esc(me.n)+'</div><div class="s">'+(C.tier===1&&C.v>=55?'Subís a Primera con tu club':'Ser ídolo del club')+'</div></div><button data-o="stay" style="background:linear-gradient(180deg,#e2e8f0,#94a3b8)">QUEDARME</button></div></div>';
     h+='<button class="nxc-go" id="nxc-share2" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;height:50px;font-size:15px">📲 COMPARTIR MI CARRERA</button>';
     show(h);if(C.bdWin){snd('success');hap('success');}
-    const s2=W().querySelector('#nxc-share2');if(s2)s2.onclick=resumen;
+    const s2=W().querySelector('#nxc-share2');if(s2)s2.onclick=()=>resumen(false);
     W().querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>sign(b.dataset.o));
   }
   const flagOf=c=>c.lg==='AR'?'🇦🇷':c.lg==='BR'?'🇧🇷':c.lg==='US'?'🇺🇸':({es:'🇪🇸',en:'🏴',it:'🇮🇹',de:'🇩🇪',fr:'🇫🇷'}[EUC[c.id]]||'🇪🇺');
@@ -34609,7 +34658,7 @@ window.onAndroidBackPressed = function() {
   }
   function sign(id){
     if(id==='stay'){if(C.tier===1&&C.v>=55)C.tier=2;}
-    else{const o=C.offers.find(x=>x.id===id);C.club=id;C.tier=o.tier;coins(o.prima);
+    else{const o=C.offers.find(x=>x.id===id);const from=club(C.club).n;C.club=id;C.tier=o.tier;coins(o.prima);hito('✍️','Fichó por '+club(id).n);noticia('¡BOMBAZO!',player()+' deja '+from+' y firma con '+club(id).n+'. La prima: 🪙'+o.prima+'.','Vengo a ganar todo','Mercado de pases');
       window.nxToast&&nxToast('¡Firmaste con '+club(id).n+'!','Prima de fichaje: +'+o.prima+' monedas.','mis');}
     C.temp++;C.fecha=0;C.res=[];C.pts=0;C.phase='liga';C.sel=null;C.endDone=0;C.natWin=0;C.ucl=0;C.copaWin=0;C.offers=[];C.outAt={};
     C.hist.push({t:C.temp,club:C.club,tier:C.tier});seedRivals();save();snd('success');hap('success');hub();
@@ -34872,7 +34921,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.8.7';
+  const VER='1.8.8';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
