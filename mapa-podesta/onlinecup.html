@@ -23473,6 +23473,7 @@ document.getElementById('gameover-overlay').style.display = 'flex';
       localStorage.setItem('nx_admob_penales_played_count', String(penalesMatchesPlayed));
       
       const continuarFlujoMundial = () => {
+        if (window.__nxCarPenal) { window.__nxCarPenal = false; try { volverASeleccion(); } catch(e) {} return; }
         const esFaseGrupos = torneoPenales && torneoPenales.active && torneoPenales.fase === 'grupos';
         if (esFaseGrupos) {
           // En fase de grupos, ganar o perder da igual para la navegación: ¡siempre avanzamos al siguiente partido!
@@ -33520,7 +33521,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.6.1 (b187)</div>
+<div class="app-version-tag" id="nx-app-version">v1.6.2 (b188)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -33845,7 +33846,7 @@ window.onAndroidBackPressed = function() {
     malisson:{n:'ADIVINO',    fake:.45, read:.42, track:1.04, c:'#a78bfa'}
   };
   const DEF={n:'ATAJADOR',fake:.45,read:.25,track:1.05,c:'#22c55e'};
-  const sty=()=>{try{return STY[arqueroJugador&&arqueroJugador.id]||DEF}catch(e){return DEF}};
+  const sty=()=>{try{return STY[arqueroJugador&&(arqueroJugador.nxStyle||arqueroJugador.id)]||DEF}catch(e){return DEF}};
   const cpuGk=()=>{try{return gameMode!=='dianas'&&gameMode!=='local2p'&&gameMode!=='online'&&!(gameMode==='penales'&&penalesTurno==='defensa')}catch(e){return false}};
   const hist=[];let misses=0,goals=0,lastRead=false;
 
@@ -34152,6 +34153,39 @@ window.onAndroidBackPressed = function() {
     ['roj','Rojos de Anfield','EU',5,'#c8102e','#ffffff'],['nez','Neroazzurri de Milán','EU',5,'#0068a8','#111111'],
     ['vec','Vecchia Signora de Turín','EU',5,'#111111','#ffffff'],['psg','Parisinos del Parque','EU',5,'#004170','#da291c']
   ].map(a=>({id:a[0],n:a[1],lg:a[2],t:a[3],c1:a[4],c2:a[5]}));
+  // camisetas: patrón (lisa, bastones, franja-horizontal, banda, mitades) y color del short
+  const KIT={xen:['franja-horizontal','#0b3d91'],mil:['banda','#111111'],aca:['bastones','#111111'],dia:['lisa','#0b2a6f'],cue:['bastones','#1d3a8a'],can:['bastones','#ffffff'],
+    lep:['mitades','#111111'],pin:['bastones','#111111'],lob:['franja-horizontal','#ffffff'],for:['banda','#ffffff'],gra:['lisa','#7a1730'],bic:['lisa','#ffffff'],
+    fla:['franja-horizontal','#ffffff'],ver:['lisa','#ffffff'],tri:['franja-horizontal','#ffffff'],tim:['lisa','#111111'],pei:['lisa','#ffffff'],gal:['bastones','#111111'],
+    gar:['lisa','#111111'],glx:['franja-horizontal','#ffffff'],dor:['lisa','#111111'],tor:['lisa','#ffffff'],leo:['bastones','#111111'],par:['lisa','#ffffff'],
+    art:['lisa','#ffffff'],blu:['lisa','#034694'],ros:['bastones','#ffffff'],bav:['lisa','#dc052d'],mer:['lisa','#ffffff'],cul:['bastones','#004d98'],
+    col:['bastones','#1d3a8a'],ciu:['lisa','#ffffff'],roj:['lisa','#c8102e'],nez:['bastones','#111111'],vec:['bastones','#111111'],psg:['franja-horizontal','#004170']};
+  const NKIT={ar:['bastones','#6cb4ee','#ffffff','#111111'],br:['lisa','#facc15','#16a34a','#1d4ed8'],uy:['lisa','#6cb4ee','#ffffff','#111111'],co:['lisa','#facc15','#1d3a8a','#1d3a8a'],
+    cl:['lisa','#d0021b','#ffffff','#1d3a8a'],mx:['lisa','#166534','#ffffff','#ffffff'],py:['bastones','#d0021b','#ffffff','#1d3a8a'],es:['lisa','#c8102e','#facc15','#1d3a8a'],
+    fr:['lisa','#1d3a8a','#ffffff','#ffffff'],it:['lisa','#1d6fd6','#ffffff','#ffffff'],de:['lisa','#ffffff','#111111','#111111'],en:['lisa','#ffffff','#1d3a8a','#1d3a8a'],
+    pt:['lisa','#9f1239','#166534','#166534'],us:['lisa','#ffffff','#1d3a8a','#1d3a8a']};
+  const GKN=['El Pulpo','Manotas','La Muralla','El Gato','Candado','Paredón','El Arañazo','Tenaza','Guantes','El Muro','Cerrojo','La Araña'];
+  const SUR={AR:['Ferreyra','Godoy','Benítez','Ríos','Cardozo','Olmedo','Sosa','Villalba','Quiroga','Acosta','Ledesma','Peralta'],BR:['Souza','Lima','Ribeiro','Barbosa','Carvalho','Teixeira','Moura','Pires'],
+    US:['Miller','Walker','Brooks','Turner','Ramírez','Carter','Hayes','Reyes'],EU:['Rossi','Müller','Moreau','García','Novak','Bianchi','Lindqvist','Duarte','Kovač','Martens']};
+  const SKIN=['#ffedd5','#fde2c4','#f5d0a9','#e0ac69','#c68642','#8d5524','#5c3a21'],HAIRC=['#18181b','#2b1a0a','#5c4033','#a16207','#eab308','#d4d4d8'];
+  const HAIRT=['corto-oscuro','rubio-corto','buzz','calvo','pelado','rastas','blonde'];
+  const GKC=['#22c55e','#f97316','#a855f7','#facc15','#06b6d4','#ec4899','#84cc16'];
+  const GST=['dibu','curpua','neube','malisson'];
+  const hsh=t=>{let h=7;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+  function person(seed,lg,kit,goalie){
+    const h=hsh(seed),pick=(a,k)=>a[(h>>>k)%a.length];
+    const o={id:'nxc_'+seed,nombre:goalie?pick(GKN,1)+' '+pick(SUR[lg]||SUR.AR,5):pick(SUR[lg]||SUR.AR,3),pais:'',skin:pick(SKIN,7),hair:pick(HAIRC,9),hairType:pick(HAIRT,11),beard:(h>>>13)%3===0?pick(HAIRC,15):null,beardType:(h>>>13)%3===0?'beard':'none'};
+    if(goalie){const c=pick(GKC,17);o.jersey=[c,c];o.jerseyPattern='lisa';o.shortColor='#111111';o.nxStyle=pick(GST,19);}
+    else{o.jersey=[kit[1],kit[2]];o.jerseyPattern=kit[0];o.shortColor=kit[3];}
+    return o;
+  }
+  const clubKit=c=>{const k=KIT[c.id]||['lisa',c.c1];return [k[0],c.c1,c.c2,k[1]]};
+  const natKit=id=>NKIT[id]||NKIT.ar;
+  function rivalOf(m){
+    if(m.opp.flag){const n=NAC.find(x=>x[1]===m.opp.n)||NAC[0];return {lg:'EU',kit:natKit(n[0]),key:'nat_'+n[0]};}
+    return {lg:m.opp.lg,kit:clubKit(m.opp),key:m.opp.id};
+  }
+  window.__nxCareerGk=function(m){const r=rivalOf(m);return person(r.key+'_gk',r.lg,r.kit,true)};
   const LIGA={1:'Reserva · Liga Argentina',2:'Primera · Liga Argentina',3:'Brasileirão / MLS',4:'Europa',5:'Europa · Elite'};
   const LG={AR:'Liga Argentina',BR:'Brasileirão',US:'MLS',EU:'Europa'};
   const NAC=[['ar','Argentina','🇦🇷'],['br','Brasil','🇧🇷'],['uy','Uruguay','🇺🇾'],['co','Colombia','🇨🇴'],['cl','Chile','🇨🇱'],['mx','México','🇲🇽'],['py','Paraguay','🇵🇾'],['es','España','🇪🇸'],['fr','Francia','🇫🇷'],['it','Italia','🇮🇹'],['de','Alemania','🇩🇪'],['en','Inglaterra','🏴'],['pt','Portugal','🇵🇹'],['us','Estados Unidos','🇺🇸']];
@@ -34260,7 +34294,7 @@ window.onAndroidBackPressed = function() {
     if(m){
       const opp=m.opp,s=SIT[m.k];
       h+='<div class="nxc-card nxc-next"><div class="k">'+esc(m.lbl)+'</div><div class="nxc-vs"><div class="t">'+(m.self?'<span class="nxc-bd" style="width:46px;height:46px;font-size:22px;background:#0f172a">'+n[2]+'</span>':badge(me,46))+'<div>'+esc(m.self?n[1]:me.n)+'</div></div><div class="v">VS</div><div class="t">'+(opp.flag?'<span class="nxc-bd" style="width:46px;height:46px;font-size:22px;background:#0f172a">'+opp.flag+'</span>':badge(opp,46))+'<div>'+esc(opp.n)+'</div></div></div>';
-      h+='<div class="nxc-sit"><b>'+s.t+'</b><span>'+s.d+'</span></div><button class="nxc-go'+(m.final?' gold':'')+'">JUGAR ▶</button></div>';
+      const gk0=window.__nxCareerGk(m);h+='<div class="nxc-sit"><b>'+s.t+'</b><span>'+s.d+'</span><span style="display:block;margin-top:6px;color:#94a3b8;font-size:11px">🧤 Ataja '+esc(gk0.nombre)+'</span></div><button class="nxc-go'+(m.final?' gold':'')+'">JUGAR ▶</button></div>';
     }
     if(C.phase==='liga'){
       h+='<div class="nxc-card"><div class="nxc-h">TABLA · FECHA '+Math.min(C.fecha+1,FECHAS)+' DE '+FECHAS+'</div><table class="nxc-tb">';
@@ -34306,7 +34340,19 @@ window.onAndroidBackPressed = function() {
     try{window.nxModalClose&&nxModalClose()}catch(e){}
     try{gameMode=s.m;document.querySelectorAll('.game-mode-card').forEach(c=>c.classList.remove('selected'))}catch(e){}
     snd('tap');hap('medium');
-    setTimeout(()=>{try{window.iniciarEstadioJuego()}catch(e){}},60);
+    setTimeout(()=>{try{
+      if(s.m==='penales'){
+        // tanda única, sin el torneo de penales
+        try{if(torneoPenales)torneoPenales.active=false}catch(e){}
+        try{typeof detenerMusicaRetroArcade==='function'&&detenerMusicaRetroArcade();typeof toggleHeaderSalir==='function'&&toggleHeaderSalir(true)}catch(e){}
+        try{penalesArqueroCpu=null}catch(e){}
+        window.__nxCarPenal=true;
+        document.getElementById('mundial-seleccion').style.display='none';
+        document.getElementById('mundial-estadio').style.display='flex';
+        document.getElementById('gameover-overlay').style.display='none';
+        requestAnimationFrame(()=>{initCanvas();iniciarRondaJuego();});
+      }else window.iniciarEstadioJuego();
+    }catch(e){}},60);
     // ajustar tiros/tiempo apenas arranca la ronda
     const t0=Date.now();const iv=setInterval(()=>{
       if(!active||Date.now()-t0>15000)return clearInterval(iv);
@@ -34318,14 +34364,14 @@ window.onAndroidBackPressed = function() {
         else return;
       }catch(e){return}
       clearInterval(iv);
-      window.nxToast&&nxToast(s.t,s.d+(m.opp?'\nvs '+m.opp.n:''));
+      const gk=active&&active.gk;window.nxToast&&nxToast(s.t,s.d+(m.opp?'\nvs '+m.opp.n:'')+(gk?'\nAtaja: '+gk.nombre:''));
     },120);
   }
   const _ev=window.__nxEv;
   window.__nxEv=function(ev,d){
     try{_ev&&_ev(ev,d)}catch(e){}
     if(ev!=='fin'||!active)return;
-    const a=active;active=null;if(!a||(d&&d.mode&&d.mode!==a.s.m)){window.__nxCareerDiff=1;window.__nxShotsMax=5;return;}window.__nxCareerDiff=1;window.__nxShotsMax=5;
+    const a=active;active=null;unwear();if(!a||(d&&d.mode&&d.mode!==a.s.m)){window.__nxCareerDiff=1;window.__nxShotsMax=5;return;}window.__nxCareerDiff=1;window.__nxShotsMax=5;
     let g=0;try{g=goalsScoredInRound||0}catch(e){}
     const win=a.s.m==='penales'?!!(d&&d.win):g>=a.s.need;
     setTimeout(()=>result(a.m,win,g),200);
@@ -34411,8 +34457,27 @@ window.onAndroidBackPressed = function() {
 
   // ── cada tiro de la jugada: posición de la pelota, barrera y arquero ──
   let lastSet=null;
+  let saved=null;
+  function wear(){
+    if(!active)return;
+    try{
+      const m=active.m,r=rivalOf(m);
+      const myKit=m.self?natKit(C.nac):clubKit(club(C.club));
+      if(selectedPlayer){
+        if(!saved||saved.p!==selectedPlayer)saved={p:selectedPlayer,j:selectedPlayer.jersey,jp:selectedPlayer.jerseyPattern,sc:selectedPlayer.shortColor};
+        selectedPlayer.jersey=[myKit[1],myKit[2]];selectedPlayer.jerseyPattern=myKit[0];selectedPlayer.shortColor=myKit[3];
+      }
+      if(!active.gk)active.gk=person(r.key+'_gk',r.lg,r.kit,true);
+      if(!active.fp)active.fp=person(r.key+'_fp'+C.temp,r.lg,r.kit,false);
+      defensorJugador=active.fp;
+      if(gameMode==='penales'&&penalesTurno==='defensa'){cpuTirador=active.fp;if(arqueroJugador){const mine=person(C.club+'_mygk',club(C.club).lg,myKit,true);arqueroJugador.jersey=mine.jersey;}}
+      else arqueroJugador=JSON.parse(JSON.stringify(active.gk));
+    }catch(e){}
+  }
+  function unwear(){if(saved&&saved.p){saved.p.jersey=saved.j;saved.p.jerseyPattern=saved.jp;saved.p.shortColor=saved.sc;}saved=null;}
   window.__nxShotSetup=function(){
     lastSet=null;
+    wear();
     if(!active||!active.s.set)return;
     try{if(gameMode!=='clasico')return;}catch(e){return}
     const s=active.s;let idx=0;try{idx=remainingShots>=5&&s.s<5?0:Math.max(0,s.s-remainingShots)}catch(e){}
@@ -34429,7 +34494,7 @@ window.onAndroidBackPressed = function() {
   window.__nxShotPost=function(){
     if(lastSet==='penal'||lastSet==='mano'){try{vientoActual=0;vientoVisible=0}catch(e){}}
   };
-  window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{active=null;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
+  window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{active=null;unwear();window.__nxCarPenal=false;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
   // si se vuelve al menú sin tocar "Continuar", mostrar el resultado igual
   setInterval(()=>{if(window.__nxCarPending){const host=document.getElementById('mundial-seleccion');const go=document.getElementById('gameover-overlay');if(host&&host.offsetParent&&(!go||go.style.display!=='flex')){const p=window.__nxCarPending;openResult(p[0],p[1],p[2],p[3]);}}},800);
 })();
@@ -34510,7 +34575,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.6.1';
+  const VER='1.6.2';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
