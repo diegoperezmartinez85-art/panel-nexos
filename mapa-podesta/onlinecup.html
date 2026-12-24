@@ -21636,6 +21636,7 @@ window.iniciarEstadioJuego = function() {
     let delta = ts - _lastDrawTs;
     if (delta > 100) delta = 100;
     if (delta < 0) delta = 0;
+    delta *= (window.__nxSlow || 1);
     _lastDrawTs = ts;
 
     _physicsAccumulator += delta;
@@ -31255,6 +31256,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
       ctx.restore();
     }
     try { window.__nxGrade && window.__nxGrade(ctx); } catch(e) {}
+    try { window.__nxMovieTick && window.__nxMovieTick(ctx); } catch(e) {}
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -33521,7 +33523,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.7.0 (b190)</div>
+<div class="app-version-tag" id="nx-app-version">v1.8.0 (b191)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -33890,6 +33892,7 @@ window.onAndroidBackPressed = function() {
     }catch(e){}
   };
   window.__nxGkPost=function(ctx){
+    try{window.__nxFxDraw&&window.__nxFxDraw(ctx)}catch(e){}
     try{
       if(!cpuGk()){lastStatus=pelota.status;return}
       const k=(arqueroJugador&&arqueroJugador.id)+'|'+(typeof penalesRondaActual!=='undefined'?(penalesRondaActual<=1):'')+'|'+gameMode;
@@ -34204,10 +34207,11 @@ window.onAndroidBackPressed = function() {
     mano1:{m:'clasico',s:1,need:1,set:['mano'],t:'Contraataque letal',d:'Último contraataque: mano a mano y una sola chance.'},
     ang:{m:'clasico',s:2,need:1,set:['ang'],t:'Tiro libre de costado',d:'Falta cerca del área, bien escorada. 2 intentos para clavarla.'},
     bomba:{m:'clasico',s:2,need:1,set:['bomba'],t:'Bombazo de 30 metros',d:'Lejos y con barrera. Hay que pegarle con todo: 2 intentos.'},
+    corner:{m:'clasico',s:2,need:1,set:['corner'],t:'Córner al área',d:'Centro desde el córner: cabeceala al arco antes que el defensor. 2 chances.'},
     combo:{m:'clasico',s:3,need:2,set:['mano','penal','tl'],t:'Partido de ida y vuelta',d:'Mano a mano, penal y tiro libre: metés 2 de las 3 y lo ganan.'}
   };
-  const POOL=['tl1','mano','pen1','ang','bomba','tl3','mano1','ta','combo','tl2'];
-  const NOM={penal:'PENAL',mano:'MANO A MANO',ang:'TIRO LIBRE DE COSTADO',bomba:'BOMBAZO DE LEJOS',tl:'TIRO LIBRE'};
+  const POOL=['tl1','mano','pen1','ang','bomba','tl3','mano1','ta','combo','tl2','corner'];
+  const NOM={corner:'CÓRNER',penal:'PENAL',mano:'MANO A MANO',ang:'TIRO LIBRE DE COSTADO',bomba:'BOMBAZO DE LEJOS',tl:'TIRO LIBRE'};
   function plan(){const p=POOL.slice().sort(()=>Math.random()-.5).slice(0,FECHAS-1);if(!p.includes('mano')&&!p.includes('mano1'))p[0]='mano';if(!p.includes('pen1'))p[1]='pen1';p.push(Math.random()<.5?'pen':'combo');return p;}
   const PLAN=['tl2','tl1','tl3','ta','tl1','tl3','ta','pen'];
   let C=null;try{C=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -34266,12 +34270,13 @@ window.onAndroidBackPressed = function() {
     h+='</div></div><div class="nxc-card"><div class="nxc-h">2. ELEGÍ TU SELECCIÓN</div><div class="nxc-grid">';
     NAC.forEach(n=>h+='<button class="nxc-opt'+(pickNac===n[0]?' sel':'')+'" data-n="'+n[0]+'"><span style="font-size:22px">'+n[2]+'</span><span>'+n[1]+'</span></button>');
     h+='</div></div><div class="nxc-card" style="font-size:12px;color:#cbd5e1;line-height:1.5">Arrancás en la Reserva con <b>'+esc(player())+'</b>. Cada fecha es una jugada decisiva: si la resolvés, ganan. Subí tu valoración, recibí ofertas de clubes más grandes, jugá con tu selección y peleá el <b style="color:#fde68a">Balón Dorado</b>.</div>';
+    const H=hof();if(H.length){h+='<div class="nxc-card"><div class="nxc-h">🏛️ SALÓN DE LA FAMA · +'+bonusIni()+' DE VALORACIÓN INICIAL</div><table class="nxc-tb">';H.slice(0,5).forEach((e,i)=>{const T=e.tit||{};h+='<tr><td>'+(i+1)+'</td><td>'+esc(e.n)+'<div style="font-size:10.5px;color:#94a3b8">'+e.path.map(id=>esc((club(id)||{n:''}).n.split(' ')[0])).join(' → ')+'</div></td><td>'+((T.liga||0)+(T.copa||0)+(T.cont||0)+(T.campeones||0)+(T.nac||0))+' 🏆'+((T.bd||0)?' · '+T.bd+' 🟡':'')+'</td></tr>';});h+='</table></div>';}
     h+='<button class="nxc-go" '+(pickClub&&pickNac?'':'disabled style="opacity:.45"')+'>EMPEZAR CARRERA ▶</button>';
     show(h);
     W().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pickClub=b.dataset.c;hap('light');wizard()});
     W().querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{pickNac=b.dataset.n;hap('light');wizard()});
     const g=W().querySelector('.nxc-go');if(pickClub&&pickNac)g.onclick=()=>{
-      C={v:45,club:pickClub,tier:1,nac:pickNac,temp:1,fecha:0,res:[],pts:0,riv:{},phase:'liga',sel:null,tit:{liga:0,nac:0,campeones:0,bd:0},hist:[{t:1,club:pickClub,tier:1}],conv:false};
+      C={v:45+bonusIni(),club:pickClub,tier:1,nac:pickNac,temp:1,fecha:0,res:[],pts:0,riv:{},phase:'liga',sel:null,tit:{liga:0,nac:0,campeones:0,bd:0},hist:[{t:1,club:pickClub,tier:1}],conv:false};
       seedRivals();save();snd('success');hap('success');hub();
     };
   }
@@ -34315,7 +34320,7 @@ window.onAndroidBackPressed = function() {
     if(C.phase==='liga'&&!C.cal){const done=C.fecha||0;C.cal=buildCal();C.out={};C.cups={};let n=0,i=0;while(i<C.cal.length&&n<done){if(C.cal[i].c==='liga')n++;i++;}C.cal.forEach((x,j)=>{if(j<i&&x.c!=='liga')x.skip=1});C.ci=i;save();}
     const me=club(C.club),n=nac(C.nac);
     let h=top('MODO CARRERA');
-    h+='<div class="nxc-card nxc-me">'+badge(me,52)+'<div class="i"><div class="n">'+esc(me.n)+'</div><div class="s">'+(C.tier===1?'Reserva · ':'')+LG[me.lg]+' · Temporada '+C.temp+'</div><div class="s">'+n[2]+' '+n[1]+(C.conv?' · <b style="color:#22c55e">Convocado</b>':'')+'</div></div><div class="nxc-ov" style="--p:'+C.v+'"><b>'+C.v+'</b><small>VALOR.</small></div></div>';
+    h+='<div class="nxc-card nxc-me">'+badge(me,52)+'<div class="i"><div class="n">'+esc(me.n)+'</div><div class="s">'+(C.tier===1?'Reserva · ':'')+LG[me.lg]+' · Temporada '+C.temp+'</div><div class="s">'+n[2]+' '+n[1]+(C.conv?' · <b style="color:#22c55e">Convocado</b>':'')+'</div>'+(FORM[formOf()]?'<div class="s" style="color:'+FORM[formOf()][2]+';font-weight:900">'+FORM[formOf()][0]+' '+FORM[formOf()][1]+(formOf()>0?' · el arquero te cuesta menos':' · el arquero se agranda')+'</div>':'')+'</div><div class="nxc-ov" style="--p:'+C.v+'"><b>'+C.v+'</b><small>VALOR.</small></div></div>';
     let m=nextMatch();
     if(m){
       const opp=m.opp,s=SIT[m.k];
@@ -34335,10 +34340,11 @@ window.onAndroidBackPressed = function() {
     }
     h+='<div class="nxc-card"><div class="nxc-h">VITRINA</div><div class="nxc-vit"><span>🏆 Ligas '+C.tit.liga+'</span><span>🌍 Copas de Naciones '+C.tit.nac+'</span><span>🏆 Copas nacionales '+(C.tit.copa||0)+'</span><span>⭐ Copa Libertad / Norteamericana '+(C.tit.cont||0)+'</span><span>⭐ Copa de Campeones '+C.tit.campeones+'</span><span>🔥 Clásicos '+(C.tit.clas||0)+'</span><span style="color:#fde68a">🟡 Balón Dorado '+C.tit.bd+'</span></div></div>';
     h+='<button class="nxc-go" id="nxc-share" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;height:50px;font-size:15px;box-shadow:0 10px 24px rgba(234,88,12,.35)">📲 COMPARTIR MI CARRERA</button>';
-    h+='<button class="nxc-link" id="nxc-ret">Retirarme y empezar otra carrera</button>';
+    h+=(C.temp>=3?'<button class="nxc-link" id="nxc-leg" style="color:#fde68a">🏛️ Retirarme como leyenda (salón de la fama)</button>':'')+'<button class="nxc-link" id="nxc-ret">Abandonar esta carrera</button>';
     show(h);
     const g=W().querySelector('.nxc-next .nxc-go');if(g)g.onclick=()=>presentar(m,()=>playMatch(m));
     const sh=W().querySelector('#nxc-share');if(sh)sh.onclick=resumen;
+    const lg=W().querySelector('#nxc-leg');if(lg)lg.onclick=()=>{if(lg.dataset.ok)retire();else{lg.dataset.ok=1;lg.textContent='Tocá de nuevo para retirarte y entrar al salón de la fama';}};
     W().querySelector('#nxc-ret').onclick=()=>{if(W().querySelector('#nxc-ret').dataset.ok){C=null;try{localStorage.removeItem(K)}catch(e){}pickClub=pickNac=null;wizard();}else{const b=W().querySelector('#nxc-ret');b.dataset.ok=1;b.textContent='Tocá de nuevo para confirmar: se borra esta carrera';b.style.color='#f87171';}};
   }
   function table(){
@@ -34366,7 +34372,9 @@ window.onAndroidBackPressed = function() {
 
   // ── jugar una fecha ──
   let active=null;
-  function diffFor(m){return .85+C.tier*.08+(m.final?.08:0)}
+  const formOf=()=>{const s=C.streak||0;return s>=4?2:s>=2?1:s<=-3?-2:s<=-2?-1:0};
+  const FORM={2:['🔥','Encendido','#f97316'],1:['⚡','En racha','#facc15'],0:null,'-1':['😓','Mala racha','#94a3b8'],'-2':['🧊','Crisis','#60a5fa']};
+  function diffFor(m){return (.85+C.tier*.08+(m.final?.08:0))*(1-formOf()*.035)}
   function playMatch(m){
     if(!m)return;
     const s=SIT[m.k];active={m,s,t0:Date.now()};
@@ -34415,6 +34423,8 @@ window.onAndroidBackPressed = function() {
     const gain=win?(m.final?6:m.cl?4:3):-1;C.v=Math.max(30,Math.min(99,C.v+gain));
     const pay=win?Math.round((15+C.tier*10)*(m.final?2:m.cl?1.5:1)):5;coins(pay);
     if(m.cl&&win){C.tit.clas=(C.tit.clas||0)+1;}
+    const f0=formOf();C.streak=win?Math.max(1,(C.streak||0)+1):Math.min(-1,(C.streak||0)-1);const f1=formOf();
+    if(f1!==f0&&FORM[f1])setTimeout(()=>{window.nxToast&&nxToast(FORM[f1][0]+' '+FORM[f1][1],f1>0?'Tu jugador está con confianza: el arquero rival te cuesta menos.':'Venís golpeado: el arquero rival se agranda. ¡Cortá la racha!')},900);
     let extra='';
     if(C.phase==='liga'){
       const sl=C.cal[C.ci]||{c:'liga'};const cp=comps();
@@ -34518,6 +34528,22 @@ window.onAndroidBackPressed = function() {
     }catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(text);window.nxToast&&nxToast('Copiado','Pegalo en WhatsApp.')}catch(_){}}
   }
   window.__nxCarResumen=resumen;
+  const HOFK='nx_career_hof';
+  const hof=()=>{try{return JSON.parse(localStorage.getItem(HOFK))||[]}catch(e){return []}};
+  const bonusIni=()=>Math.min(12,hof().length*3);
+  function retire(){
+    const path=[];(C.hist||[]).forEach(x=>{if(!path.length||path[path.length-1]!==x.club)path.push(x.club)});if(!path.length)path.push(C.club);
+    const T=C.tit||{};const tot=(T.liga||0)+(T.copa||0)+(T.cont||0)+(T.campeones||0)+(T.nac||0);
+    const e={n:player(),path,tit:T,v:C.v,temps:C.temp,nac:C.nac,d:new Date().toLocaleDateString('es-AR')};
+    const H=hof();H.unshift(e);try{localStorage.setItem(HOFK,JSON.stringify(H.slice(0,30)))}catch(_){}
+    coins(200+tot*50);
+    let h=top('SALÓN DE LA FAMA')+'<div class="nxc-card nxc-big"><div class="e">🏛️</div><h3>'+esc(e.n)+' se retira</h3><p>'+e.temps+' temporadas · '+tot+' títulos · Valoración '+e.v+'</p><p style="margin-top:6px">'+path.map(id=>esc(club(id).n)).join(' → ')+'</p><p style="color:#fde68a;margin-top:8px">Leyenda n.º '+H.length+' del salón · +'+(200+tot*50)+' monedas</p></div>';
+    h+='<div class="nxc-card" style="font-size:12.5px;color:#cbd5e1;line-height:1.5">Tu próxima carrera arranca con <b style="color:#4ade80">+'+Math.min(12,H.length*3)+' de valoración</b> por las leyendas del salón.</div>';
+    h+='<button class="nxc-go" id="nxc-sh3" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff">📲 COMPARTIR MI CARRERA</button><button class="nxc-go gold" id="nxc-new">NUEVA CARRERA ▶</button>';
+    show(h);snd('success');hap('success');
+    W().querySelector('#nxc-sh3').onclick=resumen;
+    W().querySelector('#nxc-new').onclick=()=>{C=null;try{localStorage.removeItem(K)}catch(_){}pickClub=pickNac=null;wizard();};
+  }
 
   // ── fin de temporada: Balón Dorado y ofertas ──
   function seasonEnd(){
@@ -34533,6 +34559,10 @@ window.onAndroidBackPressed = function() {
     let h=top('FIN DE TEMPORADA '+C.temp);
     h+='<div class="nxc-card nxc-big"><div class="e">'+(C.bdWin?'🟡':'🎖️')+'</div><h3>'+(C.bdWin?'¡GANASTE EL BALÓN DORADO!':'Balón Dorado')+'</h3><p>'+C.bdTop.map((n,i)=>(i+1)+'. '+esc(n)).join('   ')+'</p>'+(C.bdWin?'<p style="color:#fde68a;margin-top:6px">+500 monedas</p>':'')+'</div>';
     h+='<div class="nxc-card"><div class="nxc-h">TU TEMPORADA</div><div class="nxc-vit"><span>Puesto '+C.pos+'º</span><span>'+C.res.filter(x=>x===1).length+' de '+FECHAS+' ganadas</span><span>Valoración '+C.v+'</span>'+(C.natWin?'<span>🌍 Campeón con '+nac(C.nac)[1]+'</span>':'')+(C.copaWin?'<span>🏆 '+esc(comps().copa)+'</span>':'')+(C.ucl?'<span>⭐ '+esc(comps().cont||'Copa internacional')+'</span>':'')+'</div></div>';
+    if(C.temp>=10){
+      h+='<div class="nxc-card" style="text-align:center;font-size:13px;color:#cbd5e1">Diez temporadas de carrera. Es hora de colgar los botines y entrar al salón de la fama.</div><button class="nxc-go gold" id="nxc-retire">🏛️ RETIRARME COMO LEYENDA</button>';
+      show(h);W().querySelector('#nxc-retire').onclick=retire;return;
+    }
     h+='<div class="nxc-card"><div class="nxc-h">OFERTAS DE FICHAJE</div>';
     C.offers.forEach(o=>{const c=club(o.id);h+='<div class="nxc-offer">'+badge(c,44)+'<div class="i"><div class="n">'+esc(c.n)+'</div><div class="s">'+(o.tier===1?'Reserva':o.tier===2&&C.tier===1?'Primera división':LG[c.lg])+' · '+(o.tier>C.tier?'Un salto en tu carrera':'Mismo nivel')+' · 🪙'+o.prima+' de prima</div></div><button data-o="'+o.id+'">FIRMAR</button></div>'});
     h+='<div class="nxc-offer" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)">'+badge(me,44)+'<div class="i"><div class="n">Quedarme en '+esc(me.n)+'</div><div class="s">'+(C.tier===1&&C.v>=55?'Subís a Primera con tu club':'Ser ídolo del club')+'</div></div><button data-o="stay" style="background:linear-gradient(180deg,#e2e8f0,#94a3b8)">QUEDARME</button></div></div>';
@@ -34592,15 +34622,76 @@ window.onAndroidBackPressed = function() {
     if(kind==='penal'){put(200,260);defensores=[];}
     else if(kind==='mano'){const x=170+Math.random()*60;put(x,214);defensores=[];arquero.y=96;arquero.x=200+(x-200)*.35;}
     else if(kind==='ang'){const r=Math.random()<.5;put(r?252:148,258);wall(r?233:167,160,2);}
+    else if(kind==='corner'){const lf=Math.random()<.5;const x=lf?172+Math.random()*12:216+Math.random()*12;put(x,208);playerX=x-34;playerY=194;
+      defensores=[{x:x+(lf?22:-22),y:176,r:8.5,targetY:176,vy:0,baseX:x+(lf?22:-22)},{x:200+(lf?18:-18),y:150,r:8.5,targetY:150,vy:0,baseX:200+(lf?18:-18)}];arquero.y=82;
+      window.__nxFx={from:lf?[6,46]:[394,46],to:[x,208],t0:performance.now()};}
     else if(kind==='bomba'){put(185+Math.random()*30,278);wall(200,172,3);}
     if(s.set.length>1&&idx>0)setTimeout(()=>{window.nxToast&&nxToast(NOM[kind]||'',(idx+1)+'.ª jugada de '+s.s)},300);
   };
+  window.__nxFx=null;
+  window.__nxFxDraw=function(ctx){
+    const f=window.__nxFx;if(!f)return;const t=(performance.now()-f.t0)/900;if(t>1.25){window.__nxFx=null;return;}
+    try{ctx.save();const cx=(f.from[0]+f.to[0])/2,cy=Math.min(f.from[1],f.to[1])-55;
+      ctx.setLineDash([4,5]);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(255,255,255,'+(0.65*Math.max(0,1.25-t))+')';ctx.beginPath();ctx.moveTo(f.from[0],f.from[1]);ctx.quadraticCurveTo(cx,cy,f.to[0],f.to[1]);ctx.stroke();ctx.setLineDash([]);
+      if(t<1){const u=t,ix=(1-u)*(1-u)*f.from[0]+2*(1-u)*u*cx+u*u*f.to[0],iy=(1-u)*(1-u)*f.from[1]+2*(1-u)*u*cy+u*u*f.to[1];ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ix,iy,4,0,7);ctx.fill();ctx.stroke();}
+      ctx.fillStyle='#facc15';ctx.fillRect(f.from[0]-1,f.from[1]-14,2,14);ctx.fillStyle='#ef4444';ctx.beginPath();ctx.moveTo(f.from[0]+1,f.from[1]-14);ctx.lineTo(f.from[0]+(f.from[0]<200?9:-7),f.from[1]-10);ctx.lineTo(f.from[0]+1,f.from[1]-6);ctx.fill();
+      ctx.restore();}catch(e){}
+  };
   window.__nxShotPost=function(){
-    if(lastSet==='penal'||lastSet==='mano'){try{vientoActual=0;vientoVisible=0}catch(e){}}
+    if(lastSet==='penal'||lastSet==='mano'||lastSet==='corner'){try{vientoActual=0;vientoVisible=0}catch(e){}}
   };
   window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{active=null;unwear();window.__nxCarPenal=false;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
   // si se vuelve al menú sin tocar "Continuar", mostrar el resultado igual
   setInterval(()=>{if(window.__nxCarPending){const host=document.getElementById('mundial-seleccion');const go=document.getElementById('gameover-overlay');if(host&&host.offsetParent&&(!go||go.style.display!=='flex')){const p=window.__nxCarPending;openResult(p[0],p[1],p[2],p[3]);}}},800);
+})();
+</script>
+<script>/* NX Gol de película: cámara lenta en el último metro y clip del golazo para compartir */
+(function(){
+  let slowUntil=0,slowUsed=false,lastShot=false,rec=null,chunks=[],recStop=0,clip=null,clipMode='',btn=null;
+  const online=()=>{try{return gameMode==='online'}catch(e){return true}};
+  const mime=()=>{if(!window.MediaRecorder)return null;for(const t of ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']){try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}}return null};
+  const MT=mime();
+  function startRec(cv){
+    if(!MT||rec||!cv||!cv.captureStream)return;
+    try{const st=cv.captureStream(30);rec=new MediaRecorder(st,{mimeType:MT,videoBitsPerSecond:1800000});chunks=[];
+      rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+      rec.onstop=()=>{const keep=rec&&rec._keep;const b=new Blob(chunks,{type:MT.split(';')[0]});rec=null;chunks=[];if(keep&&b.size>20000){clip=b;showBtn();}};
+      rec.start(200);}catch(e){rec=null}
+  }
+  function stopRec(keep){if(!rec)return;rec._keep=keep;try{rec.stop()}catch(e){rec=null}}
+  // se llama en cada cuadro dibujado
+  window.__nxMovieTick=function(ctx){
+    let p;try{p=pelota}catch(e){return}
+    const now=performance.now();
+    const shot=!!(p&&p.isShot&&!p.isSettled);
+    if(shot&&!lastShot){slowUsed=false;if(!online()){stopRec(false);startRec(ctx.canvas);}}
+    lastShot=shot;
+    // cámara lenta: último metro de un tiro que va al arco
+    if(shot&&!slowUsed&&!online()&&p.y<118&&p.y>48&&(p.vy===undefined||p.vy<0)&&Math.abs(p.x-200)<78){slowUsed=true;slowUntil=now+720;try{typeof triggerHaptic==='function'&&triggerHaptic('light')}catch(e){}}
+    const slow=now<slowUntil;window.__nxSlow=slow?0.32:1;
+    if(slow){const c=ctx.canvas,h=Math.round(c.height*0.075);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(0,0,c.width,h);ctx.fillRect(0,c.height-h,c.width,h);ctx.restore();}
+    // cortar el clip un rato después de que termina la jugada
+    if(rec&&p&&p.status==='gol')rec._goal=true;
+    if(rec&&!shot&&!recStop){recStop=now+1400;}
+    if(rec&&recStop&&now>recStop){recStop=0;stopRec(!!rec._goal);}
+    if(!rec)recStop=0;
+  };
+  // botón flotante para compartir el golazo
+  const css=document.createElement('style');css.textContent=`#nxg-btn{position:fixed;right:12px;top:calc(120px + env(safe-area-inset-top));z-index:99980;display:none;align-items:center;gap:8px;height:44px;padding:0 14px;border:0;border-radius:22px;background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;font:900 13px 'Outfit',system-ui,sans-serif;box-shadow:0 10px 24px rgba(234,88,12,.45);cursor:pointer;animation:nxgIn .4s cubic-bezier(.2,1.5,.4,1)}#nxg-btn.on{display:flex}@keyframes nxgIn{from{transform:scale(.4);opacity:0}}`;document.head.appendChild(css);
+  btn=document.createElement('button');btn.id='nxg-btn';btn.textContent='🎬 Compartir golazo';document.body.appendChild(btn);
+  let hideT=0;
+  function showBtn(){btn.classList.add('on');clearTimeout(hideT);hideT=setTimeout(()=>btn.classList.remove('on'),9000);}
+  btn.onclick=async()=>{
+    if(!clip)return;const ext=clip.type.includes('mp4')?'mp4':'webm';
+    const f=new File([clip],'golazo-copa-nexos.'+ext,{type:clip.type});const link=location.origin+location.pathname;
+    const text='⚽ ¡Mirá este golazo en Copa Nexos! ¿Lo podés igualar?\n'+link;
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(clip);a.download=f.name;document.body.appendChild(a);a.click();a.remove();window.nxToast&&nxToast('Video guardado','Mandalo por WhatsApp junto con el link del juego.');}
+    }catch(e){}
+    btn.classList.remove('on');
+  };
+  window.nxGolazoDisponible=()=>!!clip;
 })();
 </script>
 <script>/* NX Tienda y Leyenda: precio claro antes de guardar, un solo pago, sin cobros dobles */
@@ -34679,7 +34770,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.7.0';
+  const VER='1.8.0';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
