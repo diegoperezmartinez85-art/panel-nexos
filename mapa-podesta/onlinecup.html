@@ -21279,6 +21279,7 @@ window.iniciarEstadioJuego = function() {
       window.goalieAmagueTimer = 0;
       window.goalieAmagueDir = 0;
     }
+    try { window.__nxShotSetup && window.__nxShotSetup(); } catch(e) {}
     
     trail = [];
     isAiming = false;
@@ -21397,6 +21398,7 @@ window.iniciarEstadioJuego = function() {
       }
     }
     
+    try { window.__nxShotPost && window.__nxShotPost(); } catch(e) {}
     // Iniciar la cinemática interactiva de Duelo/Stand-off en la pantalla inferior antes de patear
     mostrarReaccionAnime('standby');
   }
@@ -33518,7 +33520,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.6.0 (b186)</div>
+<div class="app-version-tag" id="nx-app-version">v1.6.1 (b187)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34162,8 +34164,17 @@ window.onAndroidBackPressed = function() {
     tl2:{m:'clasico',s:2,need:1,t:'Último ataque',d:'Tenés 2 tiros libres para meter el gol del triunfo.'},
     tl3:{m:'clasico',s:3,need:2,t:'Hay que dar vuelta el partido',d:'Van perdiendo 1 a 0. Metés 2 de 3 y lo ganan.'},
     ta:{m:'timeattack',tm:25,need:3,t:'Asedio final',d:'Quedan 25 segundos: hacé 3 goles.'},
-    pen:{m:'penales',t:'Definición por penales',d:'Pateás y atajás. Ganá la tanda.'}
+    pen:{m:'penales',t:'Definición por penales',d:'Pateás y atajás. Ganá la tanda.'},
+    pen1:{m:'clasico',s:1,need:1,set:['penal'],t:'¡Penal en el último minuto!',d:'Te hicieron falta en el área. Un solo penal para ganar.'},
+    mano:{m:'clasico',s:2,need:1,set:['mano'],t:'Mano a mano',d:'Quedaste solo frente al arquero, que sale a achicar. 2 chances para definir.'},
+    mano1:{m:'clasico',s:1,need:1,set:['mano'],t:'Contraataque letal',d:'Último contraataque: mano a mano y una sola chance.'},
+    ang:{m:'clasico',s:2,need:1,set:['ang'],t:'Tiro libre de costado',d:'Falta cerca del área, bien escorada. 2 intentos para clavarla.'},
+    bomba:{m:'clasico',s:2,need:1,set:['bomba'],t:'Bombazo de 30 metros',d:'Lejos y con barrera. Hay que pegarle con todo: 2 intentos.'},
+    combo:{m:'clasico',s:3,need:2,set:['mano','penal','tl'],t:'Partido de ida y vuelta',d:'Mano a mano, penal y tiro libre: metés 2 de las 3 y lo ganan.'}
   };
+  const POOL=['tl1','mano','pen1','ang','bomba','tl3','mano1','ta','combo','tl2'];
+  const NOM={penal:'PENAL',mano:'MANO A MANO',ang:'TIRO LIBRE DE COSTADO',bomba:'BOMBAZO DE LEJOS',tl:'TIRO LIBRE'};
+  function plan(){const p=POOL.slice().sort(()=>Math.random()-.5).slice(0,FECHAS-1);if(!p.includes('mano')&&!p.includes('mano1'))p[0]='mano';if(!p.includes('pen1'))p[1]='pen1';p.push(Math.random()<.5?'pen':'combo');return p;}
   const PLAN=['tl2','tl1','tl3','ta','tl1','tl3','ta','pen'];
   let C=null;try{C=JSON.parse(localStorage.getItem(K))}catch(e){}
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}};
@@ -34235,12 +34246,13 @@ window.onAndroidBackPressed = function() {
     if(pool.length<5)pool=CL.filter(c=>c.id!==C.club&&Math.abs(c.t-C.tier)<=1);
     return pool;
   }
-  function seedRivals(){const p=leagueClubs().sort(()=>Math.random()-.5).slice(0,5);C.riv={};p.forEach(c=>C.riv[c.id]=0);C.opp=PLAN.map((_,i)=>p[i%p.length].id);}
+  function seedRivals(){const p=leagueClubs().sort(()=>Math.random()-.5).slice(0,5);C.riv={};p.forEach(c=>C.riv[c.id]=0);C.plan=plan();C.opp=C.plan.map((_,i)=>p[i%p.length].id);}
 
   // ── pantalla principal ──
   function hub(){
     if(!C)return wizard();
     if(C.phase==='fin')return seasonEnd();
+    if(!C.plan){C.plan=plan();save();}
     const me=club(C.club),n=nac(C.nac);
     let h=top('MODO CARRERA');
     h+='<div class="nxc-card nxc-me">'+badge(me,52)+'<div class="i"><div class="n">'+esc(me.n)+'</div><div class="s">'+(C.tier===1?'Reserva · ':'')+LG[me.lg]+' · Temporada '+C.temp+'</div><div class="s">'+n[2]+' '+n[1]+(C.conv?' · <b style="color:#22c55e">Convocado</b>':'')+'</div></div><div class="nxc-ov" style="--p:'+C.v+'"><b>'+C.v+'</b><small>VALOR.</small></div></div>';
@@ -34268,7 +34280,7 @@ window.onAndroidBackPressed = function() {
   function nextMatch(){
     if(C.phase==='liga'){
       if(C.fecha>=FECHAS)return null;
-      const k=PLAN[C.fecha];
+      const k=(C.plan&&C.plan[C.fecha])||PLAN[C.fecha];
       return {k,opp:club(C.opp[C.fecha]),lbl:'FECHA '+(C.fecha+1)+' · '+(C.tier===1?'RESERVA':LG[club(C.club).lg].toUpperCase()),final:C.fecha===FECHAS-1};
     }
     if(C.phase==='seleccion'){
@@ -34397,6 +34409,26 @@ window.onAndroidBackPressed = function() {
     C.hist.push({t:C.temp,club:C.club,tier:C.tier});seedRivals();save();snd('success');hap('success');hub();
   }
 
+  // ── cada tiro de la jugada: posición de la pelota, barrera y arquero ──
+  let lastSet=null;
+  window.__nxShotSetup=function(){
+    lastSet=null;
+    if(!active||!active.s.set)return;
+    try{if(gameMode!=='clasico')return;}catch(e){return}
+    const s=active.s;let idx=0;try{idx=remainingShots>=5&&s.s<5?0:Math.max(0,s.s-remainingShots)}catch(e){}
+    const kind=s.set[Math.min(idx,s.set.length-1)];lastSet=kind;
+    let left=false;try{left=['mesias','yamalisimo','maradonuts','hajalan','lakaka'].includes(selectedPlayer.id)}catch(e){}
+    const put=(x,y)=>{pelota.x=x;pelota.y=y;playerX=left?x+18:x-50;playerY=y-18;};
+    const wall=(bx,by,n)=>{const o=n===2?[-11,11]:n===3?[-22,0,22]:[-33,-11,11,33];defensores=o.map((d,i)=>({x:bx+d,y:by+(Math.abs(d)>15?5:0),r:8.5,targetY:by+(Math.abs(d)>15?5:0),vy:0,baseX:bx+d}));};
+    if(kind==='penal'){put(200,260);defensores=[];}
+    else if(kind==='mano'){const x=170+Math.random()*60;put(x,214);defensores=[];arquero.y=96;arquero.x=200+(x-200)*.35;}
+    else if(kind==='ang'){const r=Math.random()<.5;put(r?252:148,258);wall(r?233:167,160,2);}
+    else if(kind==='bomba'){put(185+Math.random()*30,278);wall(200,172,3);}
+    if(s.set.length>1&&idx>0)setTimeout(()=>{window.nxToast&&nxToast(NOM[kind]||'',(idx+1)+'.ª jugada de '+s.s)},300);
+  };
+  window.__nxShotPost=function(){
+    if(lastSet==='penal'||lastSet==='mano'){try{vientoActual=0;vientoVisible=0}catch(e){}}
+  };
   window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{active=null;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
   // si se vuelve al menú sin tocar "Continuar", mostrar el resultado igual
   setInterval(()=>{if(window.__nxCarPending){const host=document.getElementById('mundial-seleccion');const go=document.getElementById('gameover-overlay');if(host&&host.offsetParent&&(!go||go.style.display!=='flex')){const p=window.__nxCarPending;openResult(p[0],p[1],p[2],p[3]);}}},800);
@@ -34478,7 +34510,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.6.0';
+  const VER='1.6.1';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
