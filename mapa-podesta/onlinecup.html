@@ -6774,7 +6774,7 @@ window.reanudarAudioJuego = function() {
     <!-- SELECTOR DE MODO DE JUEGO -->
     <div class="mundial-section-title" id="mundial-modo-title" style="margin-top: 8px; font-size: 11px; font-weight: 900; color: #a1a1aa; text-transform: uppercase; letter-spacing: 1.5px; align-self: flex-start; display: flex; align-items: center; gap: 8px;">
       🏆 SELECCIONÁ EL MODO DE JUEGO
-    </div>>
+    </div>
     <style>
       .game-mode-card {
         flex: 1;
@@ -11925,9 +11925,9 @@ window.iniciarConAudioDesbloqueado = function() {
         hairType: 'messi',
         beard: null,
         beardType: 'none',
-        comba: 90,
-        fuerza: 90,
-        precision: 90,
+        comba: 76,
+        fuerza: 76,
+        precision: 76,
         jersey: ['#a855f7', '#ffffff']
       };
     }
@@ -13088,8 +13088,8 @@ window.iniciarConAudioDesbloqueado = function() {
     const BASE_STAT = 76;
     const COINS_PER_POINT = 15; // cada punto sobre 76 cuesta 15 monedas
 
-    // ── Economy check: revertir si no alcanza las monedas ──
-    if (newVal > BASE_STAT) {
+    // NX: ya no se traba el control; el botón Guardar muestra el total y lo que falta
+    if (false && newVal > BASE_STAT) {
       const pointsOver = newVal - BASE_STAT;
       // Calculate cost of ALL sliders over base to ensure total affordability
       const fuerzaOver = Math.max(0, parseInt(document.getElementById('slider-fuerza').value) - BASE_STAT);
@@ -13122,7 +13122,7 @@ window.iniciarConAudioDesbloqueado = function() {
     const fuerzaV = parseInt(document.getElementById('slider-fuerza').value);
     const curvaV = parseInt(document.getElementById('slider-curva').value);
     const precV = parseInt(document.getElementById('slider-precision').value);
-    const totalUpgradeCost = (Math.max(0, fuerzaV - BASE_STAT) + Math.max(0, curvaV - BASE_STAT) + Math.max(0, precV - BASE_STAT)) * COINS_PER_POINT;
+    const totalUpgradeCost = window.__nxLegendCost ? window.__nxLegendCost().stats : (Math.max(0, fuerzaV - BASE_STAT) + Math.max(0, curvaV - BASE_STAT) + Math.max(0, precV - BASE_STAT)) * COINS_PER_POINT;
     const costEl = document.getElementById('leyenda-upgrade-cost');
     if (costEl) {
       if (totalUpgradeCost > 0) {
@@ -13220,26 +13220,20 @@ window.iniciarConAudioDesbloqueado = function() {
       return;
     }
 
-    // ── Economy: descontar monedas por mejoras sobre 76 ──
-    const BASE_STAT = 76;
-    const COINS_PER_POINT = 15;
-    const fuerzaSave = parseInt(document.getElementById('slider-fuerza').value);
-    const curvaSave = parseInt(document.getElementById('slider-curva').value);
-    const precSave = parseInt(document.getElementById('slider-precision').value);
-    const totalUpgradeCostSave = (Math.max(0, fuerzaSave - BASE_STAT) + Math.max(0, curvaSave - BASE_STAT) + Math.max(0, precSave - BASE_STAT)) * COINS_PER_POINT;
-    if (totalUpgradeCostSave > 0) {
-      const currentCoinsSave = parseInt(localStorage.getItem('nx_futbol_monedas') || '0');
-      if (totalUpgradeCostSave > currentCoinsSave) {
-        triggerHaptic('heavy');
-        playSound('error');
-        alert(`¡No tenés suficientes monedas! Necesitás 🪙${totalUpgradeCostSave} y tenés 🪙${currentCoinsSave}.`);
+    // NX: un solo cobro con todo lo nuevo (mejoras no pagadas + camiseta + máscara). Nada se cobra si falta algo.
+    const __c = window.__nxLegendCost ? window.__nxLegendCost() : { total: 0 };
+    if (__c.total > 0) {
+      const __have = window.obtenerMonedasActuales();
+      if (__c.total > __have) {
+        triggerHaptic('heavy'); playSound('error');
+        if (window.nxFaltanMonedas) window.nxFaltanMonedas(__c.total - __have); else alert('Te faltan ' + (__c.total - __have) + ' monedas.');
         return;
       }
-      localStorage.setItem('nx_futbol_monedas', currentCoinsSave - totalUpgradeCostSave);
-      // Refresh coin display
-      const coinEl = document.getElementById('coins-count');
-      if (coinEl) coinEl.textContent = (currentCoinsSave - totalUpgradeCostSave).toLocaleString();
+      window.guardarMonedasActuales(__have - __c.total);
+      if (__c.kit) { const __k = getUnlockedKits(); if (!__k.includes(__c.kit)) { __k.push(__c.kit); localStorage.setItem('nx_futbol_unlocked_kits', JSON.stringify(__k)); } }
+      if (__c.mask) { const __m = getUnlockedMasks(); if (!__m.includes(__c.mask)) { __m.push(__c.mask); localStorage.setItem('nx_futbol_unlocked_masks', JSON.stringify(__m)); } }
     }
+    if (window.__nxLegendPaid) window.__nxLegendPaid(__c);
 
     const code = document.getElementById('editor-player-country').value;
     const countryInfo = EDITOR_PAISES[code] || EDITOR_PAISES.ARG;
@@ -33524,7 +33518,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.4.5 (b184)</div>
+<div class="app-version-tag" id="nx-app-version">v1.5.0 (b185)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34126,9 +34120,83 @@ window.onAndroidBackPressed = function() {
   if(reto){const w=setInterval(()=>{if(menuVisible()&&!(document.getElementById('nxe-m')||{}).classList?.contains('on')){clearInterval(w);showReto();}},700);}
 })();
 </script>
+<script>/* NX Tienda y Leyenda: precio claro antes de guardar, un solo pago, sin cobros dobles */
+(function(){
+  const g=id=>document.getElementById(id);
+  const coinsNow=()=>{try{return window.obtenerMonedasActuales()}catch(e){return 0}};
+  function getPaid(){
+    try{const p=JSON.parse(localStorage.getItem('nx_legend_paid')||'null');if(p)return p}catch(e){}
+    try{const l=JSON.parse(localStorage.getItem('nx_futbol_custom_legend')||'null');if(l)return [l.fuerza||76,l.comba||76,l.precision||76]}catch(e){}
+    return [76,76,76];
+  }
+  window.__nxLegendCost=function(){
+    const paid=getPaid();
+    const cur=['fuerza','curva','precision'].map(k=>parseInt((g('slider-'+k)||{}).value||76));
+    const stats=cur.reduce((a,v,i)=>a+Math.max(0,v-Math.max(76,paid[i]||76)),0)*15;
+    const pat=(g('editor-jersey-pattern')||{}).value||'lisa';
+    let kits=['lisa'];try{kits=getUnlockedKits()}catch(e){}
+    const kit=(pat!=='lisa'&&!kits.includes(pat))?pat:null;
+    const mk=(g('editor-mask-type')||{}).value||'none';
+    let masks=['none'];try{masks=getUnlockedMasks()}catch(e){}
+    const mask=(mk!=='none'&&!masks.includes(mk))?mk:null;
+    return {stats,kit,mask,cur,paid,total:stats+(kit?200:0)+(mask?250:0)};
+  };
+  window.__nxLegendPaid=function(c){
+    try{const p=c.paid.map((v,i)=>Math.max(v||76,c.cur[i]));localStorage.setItem('nx_legend_paid',JSON.stringify(p))}catch(e){}
+  };
+  window.nxFaltanMonedas=function(n){
+    window.nxToast&&nxToast('Te faltan '+n+' monedas','Abrí el cofre gratis, cumplí misiones o desafiá a un amigo para ganar más.');
+    setTimeout(()=>{try{window.abrirTiendaMonedas()}catch(e){}},500);
+  };
+
+  // ── botón GUARDAR con el precio a la vista ──
+  const css=`#nxs-sum{display:none;margin:0 0 8px;padding:9px 12px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.3);color:#fde68a;font:700 11.5px 'Outfit',sans-serif;line-height:1.35}
+  #nxs-sum b{color:#fff}
+  .nxs-short{background:linear-gradient(135deg,#f97316,#ea580c)!important;box-shadow:0 4px 15px rgba(234,88,12,.35)!important}
+  .nxs-web .nxs-app{display:inline-block}
+  .nxs-app{display:none;margin-left:6px;padding:2px 7px;border-radius:7px;background:rgba(148,163,184,.18);color:#cbd5e1;font:900 9px 'Outfit',sans-serif;letter-spacing:.8px;vertical-align:middle}
+  .nxs-web [onclick^="comprarMonedas"]{opacity:.55}
+  #mundial-modo-title,.game-modes-container,#leyenda-upgrade-cost{display:none!important}`;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  let saveBtn=null,sum=null;
+  function findSave(){
+    if(saveBtn&&document.contains(saveBtn))return saveBtn;
+    saveBtn=[...document.querySelectorAll('#futbol-editor-overlay [onclick^="guardarLeyendaPersonalizada"]')][0]||null;
+    if(saveBtn&&!g('nxs-sum')){sum=document.createElement('div');sum.id='nxs-sum';const row=saveBtn.parentNode;row.parentNode.insertBefore(sum,row);}
+    return saveBtn;
+  }
+  setInterval(()=>{
+    const ov=g('futbol-editor-overlay');if(!ov||getComputedStyle(ov).display==='none')return;
+    const b=findSave();if(!b)return;
+    const c=window.__nxLegendCost(),have=coinsNow();
+    const parts=[];if(c.stats)parts.push('Mejoras <b>🪙'+c.stats+'</b>');if(c.kit)parts.push('Camiseta <b>🪙200</b>');if(c.mask)parts.push('Máscara <b>🪙250</b>');
+    sum.style.display=c.total?'block':'none';
+    if(c.total)sum.innerHTML=parts.join(' · ')+'<br>Total <b>🪙'+c.total+'</b> · Tenés <b>🪙'+have+'</b>';
+    const txt=!c.total?'GUARDAR LEYENDA':(c.total>have?'TE FALTAN 🪙'+(c.total-have):'GUARDAR · 🪙'+c.total);
+    if(b.textContent!==txt)b.textContent=txt;
+    b.classList.toggle('nxs-short',c.total>have);
+  },400);
+
+  // ── tienda clara en la web ──
+  const web=!(window.AndroidBillingBridge&&window.AndroidBillingBridge.buyProduct)&&!window.store;
+  function marcarTienda(){
+    const m=g('modal-tienda-monedas');if(!m)return;
+    m.classList.toggle('nxs-web',web);
+    if(!web)return;
+    m.querySelectorAll('[onclick^="comprarMonedas"]').forEach(el=>{
+      if(el.querySelector('.nxs-app'))return;
+      const t=[...el.querySelectorAll('*')].find(n=>n.children.length===0&&/(Bolsa|Cofre|B[oó]veda)/i.test(n.textContent||''));
+      if(t){const s=document.createElement('span');s.className='nxs-app';s.textContent='EN LA APP';t.appendChild(s);}
+    });
+  }
+  const _abrir=window.abrirTiendaMonedas;
+  if(typeof _abrir==='function')window.abrirTiendaMonedas=function(){const r=_abrir.apply(this,arguments);try{marcarTienda();const m=g('modal-tienda-monedas');if(m)m.style.zIndex='100001'}catch(e){}return r};
+})();
+</script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.4.5';
+  const VER='1.5.0';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -34167,7 +34235,8 @@ window.onAndroidBackPressed = function() {
   let pend=null;
   function check(){
     fetch('cup-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
-      if(d&&d.v&&d.v!==VER){pend=d.v;if(!enPartido())show('upd','Nueva versión '+d.v,'Mejoras y arreglos listos. Tarda un segundo.','ACTUALIZAR');}
+      const nv=x=>String(x).split('.').map(n=>+n||0),gt=(a,b)=>{a=nv(a);b=nv(b);for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false};
+      if(d&&d.v&&gt(d.v,VER)){pend=d.v;if(!enPartido())show('upd','Nueva versión '+d.v,'Mejoras y arreglos listos. Tarda un segundo.','ACTUALIZAR');}
     }).catch(()=>{});
   }
   setTimeout(check,4000);setInterval(check,20*60e3);
