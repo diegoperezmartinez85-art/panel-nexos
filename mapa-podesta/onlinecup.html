@@ -33524,7 +33524,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.4.3 (b182)</div>
+<div class="app-version-tag" id="nx-app-version">v1.4.4 (b183)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -33973,6 +33973,7 @@ window.onAndroidBackPressed = function() {
   @keyframes nxlPulse{50%{box-shadow:0 0 0 7px rgba(74,222,128,.12),0 12px 28px rgba(22,163,74,.55),inset 0 -4px 0 rgba(0,0,0,.18)}}
   #mundial-seleccion{padding-bottom:110px!important}
   #btn-empezar-mundial{display:none!important}
+  body.nxl-on #achievement-toast-container{bottom:110px!important}
   .nxl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .nxl-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:112px;padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(30,41,59,.8),rgba(15,23,42,.9));color:#f1f5f9;text-align:left;cursor:pointer;font-family:'Outfit',sans-serif;transition:transform .12s}
   .nxl-tile:active{transform:scale(.96)}
@@ -34015,6 +34016,7 @@ window.onAndroidBackPressed = function() {
   function paint(){
     const m=M(curMode());bar.querySelector('#nxl-mode .e').textContent=m.e;bar.querySelector('#nxl-mode .t').textContent=m.n;
   }
+  function flash(){const el=bar.querySelector('#nxl-mode');if(!el)return;el.animate([{transform:'scale(1)'},{transform:'scale(1.05)',borderColor:'#4ade80'},{transform:'scale(1)'}],{duration:350});}
   function openModes(){
     if(!window.nxModal)return;
     const cur=curMode();
@@ -34033,12 +34035,12 @@ window.onAndroidBackPressed = function() {
   };
   let first=true;
   setInterval(()=>{
-    const v=menuVisible();bar.classList.toggle('on',v);
+    const v=menuVisible();bar.classList.toggle('on',v);document.body.classList.toggle('nxl-on',v);
     if(v&&first){first=false;const last=localStorage.getItem('nx_last_mode');if(last&&MODES.some(m=>m.id===last))setMode(last,true);paint();}
   },500);
   // los modos de la grilla original también recuerdan la elección
   const _sel=window.seleccionarModo;
-  if(typeof _sel==='function')window.seleccionarModo=function(m){_sel.apply(this,arguments);try{localStorage.setItem('nx_last_mode',m)}catch(e){}paint();};
+  if(typeof _sel==='function')window.seleccionarModo=function(m){const t=window.mostrarToastLogro;window.mostrarToastLogro=function(){};try{_sel.apply(this,arguments)}finally{window.mostrarToastLogro=t}try{localStorage.setItem('nx_last_mode',m)}catch(e){}paint();flash();};
 
   // ── desafíos ──
   const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -34126,7 +34128,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.4.3';
+  const VER='1.4.4';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
