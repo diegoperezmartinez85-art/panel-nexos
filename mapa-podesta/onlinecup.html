@@ -15758,7 +15758,7 @@ function renderPlayersList() {
             return;
           }
         } catch(e) {}
-        await navigator.share({ url: 'https://nexos.app', title: 'Copa Nexos Mundial', text: `¡Jugé con ${jugador} y metí un golazo! ${tipoGol}` });
+        await navigator.share({ url: location.origin + location.pathname, title: 'Copa Nexos Mundial', text: `¡Jugé con ${jugador} y metí un golazo! ${tipoGol}` });
       } else {
         // Fallback: descargar imagen
         const a = document.createElement('a'); a.href = dataUrl; a.download = 'nexos_gol.png'; a.click();
@@ -21648,7 +21648,16 @@ window.iniciarEstadioJuego = function() {
       updateWeather();
       _physicsAccumulator -= _FIXED_TIMESTEP;
     }
-    drawGame();
+    // NX: dibujo a 30 cuadros (la física sigue a 60). Si el equipo sobra, la pelota en vuelo va a 60.
+    const __nxFly = pelota && pelota.isShot && !pelota.isSettled;
+    const __nxFps = (__nxFly && (window.__nxDrawMs || 99) < 7) ? 60 : 30;
+    if (!window.__nxLastDraw || ts - window.__nxLastDraw >= 1000 / __nxFps - 3 || ts < window.__nxLastDraw) {
+      window.__nxLastDraw = ts;
+      const __t0 = performance.now();
+      drawGame();
+      const __dt = performance.now() - __t0;
+      window.__nxDrawMs = window.__nxDrawMs ? window.__nxDrawMs * 0.9 + __dt * 0.1 : __dt;
+    }
     physicsInterval = requestAnimationFrame(gameLoop);
   }
 
@@ -33515,7 +33524,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.4.2 (b181)</div>
+<div class="app-version-tag" id="nx-app-version">v1.4.3 (b182)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -33775,6 +33784,7 @@ window.onAndroidBackPressed = function() {
       },1000);
     };
   }
+  window.nxModal=open;window.nxModalClose=close;window.nxCoins=coins;
   window.nxAbrirPremioDiario=openDaily;window.nxAbrirMisiones=openMis;window.nxAbrirCofre=openChest;
 
   // ── barra de progreso en el menú ──
@@ -33821,6 +33831,7 @@ window.onAndroidBackPressed = function() {
     if(!document.getElementById('nxe-hub'))hub();
     if(shown)return;
     if(md.classList.contains('on'))return;
+    try{if(sessionStorage.getItem('nx_reto'))return}catch(e){}
     const hb=document.getElementById('nxe-hub');if(!hb)return;const r=hb.getBoundingClientRect();
     if(r.bottom<0||r.top>innerHeight)return;
     const top=document.elementFromPoint(r.left+r.width/2,Math.max(2,Math.min(innerHeight-2,r.top+r.height/2)));
@@ -33933,9 +33944,189 @@ window.onAndroidBackPressed = function() {
   };
 })();
 </script>
+<script>/* NX Play: botón JUGAR siempre a mano, selector de modos de un toque, desafíos virales y revancha */
+(function(){
+  const URL0=location.origin+location.pathname;
+  const MODES=[
+    {id:'online',    e:'🌐', n:'Online 1 vs 1',     d:'Penales contra gente real. Apostás 10 🪙', u:'goles'},
+    {id:'clasico',   e:'🏆', n:'Copa Clásica',      d:'Tiros libres con barrera. Suma al ranking', u:'puntos', rk:'clasico'},
+    {id:'penales',   e:'🧤', n:'Tanda de penales',  d:'Pateás y atajás contra la máquina',        u:'goles',  rk:'nx_futbol_record_penales'},
+    {id:'timeattack',e:'⏱️', n:'Contrarreloj',      d:'Todos los goles que puedas a tiempo',      u:'puntos', rk:'nx_futbol_record_timeattack'},
+    {id:'survival',  e:'❤️', n:'Supervivencia',     d:'Cada error te saca una vida',              u:'puntos', rk:'nx_futbol_record_survival'},
+    {id:'dianas',    e:'🎯', n:'Diana loca',        d:'Rompé las dianas que se mueven',           u:'puntos', rk:'nx_futbol_record_dianas'},
+    {id:'local2p',   e:'👥', n:'Duelo en un celu',  d:'Dos jugadores: uno patea, otro ataja',     u:'goles'}
+  ];
+  const M=id=>MODES.find(m=>m.id===id)||MODES[1];
+  const rec=m=>{try{if(m.rk==='clasico')return (typeof mundialRecord!=='undefined'?mundialRecord:0)||0;return m.rk?+(localStorage.getItem(m.rk)||0):null}catch(e){return null}};
+  const curMode=()=>{try{return gameMode}catch(e){return 'clasico'}};
+
+  const css=`
+  #nxl-bar{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(6,11,24,0),rgba(6,11,24,.92) 30%);font-family:'Outfit',system-ui,sans-serif}
+  #nxl-bar.on{display:block}
+  #nxl-bar .in{display:flex;gap:10px;max-width:520px;margin:0 auto}
+  #nxl-mode{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:62px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(15,23,42,.97));color:#e2e8f0;text-align:left;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  #nxl-mode .e{font-size:26px}
+  #nxl-mode .t{font:900 14px 'Outfit',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nxl-mode .s{font:700 10.5px 'Outfit',sans-serif;color:#22d3ee;letter-spacing:.5px}
+  #nxl-go{flex:0 0 132px;height:62px;border:0;border-radius:18px;font:900 21px 'Outfit',sans-serif;letter-spacing:1.5px;color:#06210f;background:linear-gradient(180deg,#4ade80,#16a34a);box-shadow:0 0 0 2px rgba(74,222,128,.35),0 12px 28px rgba(22,163,74,.45),inset 0 -4px 0 rgba(0,0,0,.18);cursor:pointer;animation:nxlPulse 1.8s ease-in-out infinite}
+  #nxl-go:active{transform:scale(.95)}
+  @keyframes nxlPulse{50%{box-shadow:0 0 0 7px rgba(74,222,128,.12),0 12px 28px rgba(22,163,74,.55),inset 0 -4px 0 rgba(0,0,0,.18)}}
+  #mundial-seleccion{padding-bottom:110px!important}
+  #btn-empezar-mundial{display:none!important}
+  .nxl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .nxl-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:112px;padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(30,41,59,.8),rgba(15,23,42,.9));color:#f1f5f9;text-align:left;cursor:pointer;font-family:'Outfit',sans-serif;transition:transform .12s}
+  .nxl-tile:active{transform:scale(.96)}
+  .nxl-tile.big{grid-column:span 2;min-height:96px;background:linear-gradient(110deg,rgba(14,165,233,.30),rgba(124,58,237,.30));border-color:rgba(56,189,248,.5)}
+  .nxl-tile.sel{border-color:#4ade80;box-shadow:0 0 0 1px #4ade80,0 0 18px rgba(74,222,128,.25)}
+  .nxl-tile .e{font-size:28px;line-height:1}
+  .nxl-tile .t{font-weight:900;font-size:15px;margin-top:4px}
+  .nxl-tile .d{font-size:11px;color:#94a3b8;line-height:1.3}
+  .nxl-tile .r{margin-top:auto;font-size:10.5px;font-weight:800;color:#fde68a}
+  .nxl-tile .tag{position:absolute;top:10px;right:10px;padding:3px 8px;border-radius:8px;font:900 9.5px 'Outfit',sans-serif;letter-spacing:.8px;background:#ef4444;color:#fff}
+  #gameover-btn-primary{font-size:17px!important;font-weight:900!important;letter-spacing:1px!important;padding:15px!important;max-width:260px!important;width:100%!important;border-radius:16px!important;background:linear-gradient(180deg,#4ade80,#16a34a)!important;color:#06210f!important;border:0!important;box-shadow:0 10px 24px rgba(22,163,74,.4)!important;animation:nxlPulse 1.8s ease-in-out infinite}
+  #gameover-btn-share{font-size:14px!important;padding:14px!important;max-width:260px!important;background:linear-gradient(180deg,#fb923c,#ea580c)!important;box-shadow:0 10px 24px rgba(234,88,12,.35)!important}
+  .nxl-reto{margin:2px 0 14px;padding:14px;border-radius:18px;background:linear-gradient(110deg,rgba(234,88,12,.25),rgba(124,58,237,.25));border:1px solid rgba(251,146,60,.5);text-align:center}
+  .nxl-reto .big{font:900 44px 'Outfit',sans-serif;color:#fde68a;text-shadow:0 0 22px rgba(251,191,36,.5);line-height:1.1}
+  .nxl-reto .u{font-size:12px;color:#fed7aa;font-weight:800;letter-spacing:1px}
+  `;
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+
+  // ── barra JUGAR ──
+  const bar=document.createElement('div');bar.id='nxl-bar';
+  bar.innerHTML='<div class="in"><button id="nxl-mode"><span class="e"></span><span style="min-width:0"><div class="t"></div><div class="s">CAMBIAR MODO ▾</div></span></button><button id="nxl-go">JUGAR ▶</button></div>';
+  document.body.appendChild(bar);
+  bar.querySelector('#nxl-mode').onclick=openModes;
+  bar.querySelector('#nxl-go').onclick=()=>play(curMode());
+
+  function setMode(id,silent){
+    try{
+      if(silent){gameMode=id;document.querySelectorAll('.game-mode-card').forEach(c=>c.classList.remove('selected'));const c=document.getElementById('mode-card-'+id);if(c)c.classList.add('selected');}
+      else window.seleccionarModo(id);
+      localStorage.setItem('nx_last_mode',id);
+    }catch(e){}
+    paint();
+  }
+  function play(id){
+    setMode(id,true);
+    try{window.nxModalClose&&window.nxModalClose()}catch(e){}
+    try{typeof triggerHaptic==='function'&&triggerHaptic('medium')}catch(e){}
+    setTimeout(()=>{try{window.iniciarEstadioJuego()}catch(e){}},60);
+  }
+  function paint(){
+    const m=M(curMode());bar.querySelector('#nxl-mode .e').textContent=m.e;bar.querySelector('#nxl-mode .t').textContent=m.n;
+  }
+  function openModes(){
+    if(!window.nxModal)return;
+    const cur=curMode();
+    let h='<h3>¿A qué jugás?</h3><div class="sub">Tocá un modo y arrancás al instante.</div><div class="nxl-grid">';
+    MODES.forEach((m,i)=>{const r=rec(m);h+='<button class="nxl-tile'+(i===0?' big':'')+(m.id===cur?' sel':'')+'" data-m="'+m.id+'">'+(i===0?'<span class="tag">EN VIVO</span>':'')+'<span class="e">'+m.e+'</span><span class="t">'+m.n+'</span><span class="d">'+m.d+'</span>'+(r?'<span class="r">Tu récord: '+r+'</span>':'')+'</button>'});
+    h+='</div>';
+    window.nxModal(h);
+    document.querySelectorAll('.nxl-tile').forEach(b=>b.onclick=()=>play(b.dataset.m));
+  }
+  window.nxElegirModo=openModes;
+
+  const menuVisible=()=>{
+    const host=document.getElementById('mundial-seleccion');if(!host||!host.offsetParent)return false;
+    const est=document.getElementById('mundial-estadio');if(est&&est.style.display==='flex')return false;
+    const t=document.elementFromPoint(innerWidth/2,innerHeight*0.4);return !!(t&&host.contains(t));
+  };
+  let first=true;
+  setInterval(()=>{
+    const v=menuVisible();bar.classList.toggle('on',v);
+    if(v&&first){first=false;const last=localStorage.getItem('nx_last_mode');if(last&&MODES.some(m=>m.id===last))setMode(last,true);paint();}
+  },500);
+  // los modos de la grilla original también recuerdan la elección
+  const _sel=window.seleccionarModo;
+  if(typeof _sel==='function')window.seleccionarModo=function(m){_sel.apply(this,arguments);try{localStorage.setItem('nx_last_mode',m)}catch(e){}paint();};
+
+  // ── desafíos ──
+  const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const dec=s=>{try{s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}};
+  const nombre=()=>{try{return (localStorage.getItem('nx_online_username')||'').trim()||(typeof obtenerOMostrarApodoUniversal==='function'?obtenerOMostrarApodoUniversal():'')||'Un amigo'}catch(e){return 'Un amigo'}};
+  function scoreNow(){
+    try{const m=curMode();if(m==='penales'||m==='online'||m==='local2p')return penalesGolesFavor||0;
+      const el=document.getElementById('gameover-score-val');const n=parseInt(String(el&&el.innerText||'').replace(/[^\d]/g,' ').trim().split(/\s+/)[0]||'0',10);return isNaN(n)?0:n}catch(e){return 0}
+  }
+  function card(o){
+    const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+    const g=x.createRadialGradient(540,380,80,540,600,900);g.addColorStop(0,'#1e2b52');g.addColorStop(1,'#050914');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    x.fillStyle='rgba(34,197,94,.10)';for(let i=0;i<7;i++)x.fillRect(0,860+i*70,1080,35);
+    x.textAlign='center';x.fillStyle='#22d3ee';x.font='900 46px Outfit, Arial, sans-serif';x.fillText('C O P A   N E X O S',540,150);
+    x.fillStyle='#fff';x.font='800 50px Outfit, Arial, sans-serif';x.fillText(o.n+' te desafía',540,300);
+    x.fillStyle='#fde68a';x.font='900 300px Outfit, Arial Black, sans-serif';x.shadowColor='rgba(251,191,36,.6)';x.shadowBlur=60;x.fillText(String(o.s),540,640);x.shadowBlur=0;
+    x.fillStyle='#fed7aa';x.font='900 54px Outfit, Arial, sans-serif';x.fillText(M(o.m).u.toUpperCase()+' · '+M(o.m).n.toUpperCase(),540,740);
+    x.fillStyle='#cbd5e1';x.font='700 40px Outfit, Arial, sans-serif';x.fillText('jugando con '+o.p,540,810);
+    x.fillStyle='#4ade80';x.beginPath();x.roundRect?x.roundRect(190,1010,700,130,65):x.rect(190,1010,700,130);x.fill();
+    x.fillStyle='#06210f';x.font='900 58px Outfit, Arial, sans-serif';x.fillText('¿ME SUPERÁS?',540,1097);
+    x.fillStyle='#94a3b8';x.font='700 34px Outfit, Arial, sans-serif';x.fillText('Gratis, sin descargar · nexosmaps.com',540,1250);
+    return new Promise(r=>c.toBlob(b=>r(b),'image/png'));
+  }
+  async function share(o,txt){
+    const link=URL0+'?reto='+enc(o);const text=txt+'\n'+link;
+    let ok=false;
+    try{
+      if(navigator.share){
+        const b=await card(o);const f=b&&new File([b],'desafio-copa-nexos.png',{type:'image/png'});
+        if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});ok=true;}
+        else{await navigator.share({title:'Copa Nexos',text:txt,url:link});ok=true;}
+      }else{window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');ok=true;}
+    }catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(text);window.nxToast&&nxToast('Link copiado','Pegalo en WhatsApp para desafiar a tus amigos.');ok=true}catch(_){}}
+    if(ok){const d=new Date().toDateString();if(localStorage.getItem('nx_share_day')!==d){localStorage.setItem('nx_share_day',d);window.nxCoins&&nxCoins(30);window.nxToast&&nxToast('+30 monedas','Premio por desafiar a un amigo (una vez por día).','mis');}}
+  }
+  window.compartirRondaScore=function(){
+    const m=curMode();let p='';try{p=selectedPlayer?selectedPlayer.nombre:''}catch(e){}
+    if(m==='online'||m==='local2p')return share({n:nombre(),s:scoreNow(),m:'online',p:p||'Copa Nexos'},'⚽ ¿Te animás a un mano a mano de penales conmigo en Copa Nexos? Entrá y jugamos online:');
+    const s=scoreNow();share({n:nombre(),s:s,m:m,p:p||'mi cabezón'},'🔥 Hice '+s+' '+M(m).u+' en '+M(m).n+' de Copa Nexos. ¿Me superás?');
+  };
+  window.nxDesafiar=window.compartirRondaScore;
+
+  // botones del final del partido
+  const go=document.getElementById('gameover-overlay');
+  if(go){new MutationObserver(()=>{
+    if(go.style.display!=='flex')return;
+    const pb=document.getElementById('gameover-btn-primary');if(pb&&!/REVANCHA|JUGAR OTRA/.test(pb.textContent))pb.textContent='JUGAR OTRA ▶';
+    const sb=document.getElementById('gameover-btn-share');if(sb)sb.textContent=(curMode()==='online'||curMode()==='local2p')?'INVITAR A UN AMIGO 📲':'DESAFIAR A UN AMIGO 🔥';
+    checkReto();
+  }).observe(go,{attributes:true,attributeFilter:['style']});}
+
+  // llegada desde un desafío
+  const q=new URLSearchParams(location.search).get('reto');
+  let reto=q?dec(q):null;
+  if(reto&&typeof reto.s!=='number')reto.s=+reto.s||0;
+  if(reto){try{sessionStorage.setItem('nx_reto',JSON.stringify(reto));history.replaceState(null,'',URL0)}catch(e){}}
+  else{try{reto=JSON.parse(sessionStorage.getItem('nx_reto')||'null')}catch(e){}}
+  let retoShown=false,retoActivo=false;
+  function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+  function showReto(){
+    if(!reto||retoShown||!window.nxModal)return;retoShown=true;
+    const m=M(reto.m);const online=reto.m==='online';
+    const bonus=!localStorage.getItem('nx_reto_bonus');
+    let h='<h3>'+(online?'¡Te invitaron a jugar!':'¡Te desafiaron!')+'</h3><div class="sub">'+esc(String(reto.n).slice(0,24))+(online?' te espera en Online 1 vs 1.':' jugando con '+esc(String(reto.p).slice(0,20))+'.')+'</div>';
+    if(!online)h+='<div class="nxl-reto"><div class="u">LO QUE TENÉS QUE SUPERAR</div><div class="big">'+reto.s+'</div><div class="u">'+m.u.toUpperCase()+' EN '+m.n.toUpperCase()+'</div></div>';
+    if(bonus)h+='<div class="sub" style="color:#fde68a;font-weight:800">Regalo de bienvenida: +100 monedas</div>';
+    h+='<button class="nxe-cta">'+(online?'JUGAR ONLINE ▶':'ACEPTAR DESAFÍO ▶')+'</button>';
+    window.nxModal(h);
+    document.querySelector('#nxe-m .nxe-cta').onclick=()=>{
+      if(bonus){localStorage.setItem('nx_reto_bonus','1');window.nxCoins&&nxCoins(100);}
+      retoActivo=!online;play(reto.m);
+    };
+  }
+  function checkReto(){
+    if(!retoActivo||!reto||curMode()!==reto.m)return;
+    setTimeout(()=>{
+      const s=scoreNow();retoActivo=false;try{sessionStorage.removeItem('nx_reto')}catch(e){}
+      const sb=document.getElementById('gameover-btn-share');
+      if(s>reto.s){window.nxToast&&nxToast('¡Superaste a '+reto.n+'!',s+' contra '+reto.s+'. Mandale la revancha.','mis');if(sb)sb.textContent='MANDAR REVANCHA A '+String(reto.n).toUpperCase().slice(0,14)+' 🔥';}
+      else{window.nxToast&&nxToast('Te faltó poco',reto.n+' sigue arriba: '+reto.s+' contra '+s+'. ¡Otra!');retoActivo=true;}
+    },700);
+  }
+  if(reto){const w=setInterval(()=>{if(menuVisible()&&!(document.getElementById('nxe-m')||{}).classList?.contains('on')){clearInterval(w);showReto();}},700);}
+})();
+</script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.4.2';
+  const VER='1.4.3';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
