@@ -33524,7 +33524,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.4.4 (b183)</div>
+<div class="app-version-tag" id="nx-app-version">v1.4.5 (b184)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34020,11 +34020,11 @@ window.onAndroidBackPressed = function() {
   function openModes(){
     if(!window.nxModal)return;
     const cur=curMode();
-    let h='<h3>¿A qué jugás?</h3><div class="sub">Tocá un modo y arrancás al instante.</div><div class="nxl-grid">';
+    let h='<h3>¿A qué jugás?</h3><div class="sub">Elegí el modo y después tocá JUGAR.</div><div class="nxl-grid">';
     MODES.forEach((m,i)=>{const r=rec(m);h+='<button class="nxl-tile'+(i===0?' big':'')+(m.id===cur?' sel':'')+'" data-m="'+m.id+'">'+(i===0?'<span class="tag">EN VIVO</span>':'')+'<span class="e">'+m.e+'</span><span class="t">'+m.n+'</span><span class="d">'+m.d+'</span>'+(r?'<span class="r">Tu récord: '+r+'</span>':'')+'</button>'});
     h+='</div>';
     window.nxModal(h);
-    document.querySelectorAll('.nxl-tile').forEach(b=>b.onclick=()=>play(b.dataset.m));
+    document.querySelectorAll('.nxl-tile').forEach(b=>b.onclick=()=>{setMode(b.dataset.m,true);try{typeof playSound==='function'&&playSound('tap');typeof triggerHaptic==='function'&&triggerHaptic('light')}catch(e){}try{window.nxModalClose&&window.nxModalClose()}catch(e){}flash();});
   }
   window.nxElegirModo=openModes;
 
@@ -34128,7 +34128,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.4.4';
+  const VER='1.4.5';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
