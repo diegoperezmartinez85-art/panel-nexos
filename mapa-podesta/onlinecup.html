@@ -33521,7 +33521,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.6.3 (b189)</div>
+<div class="app-version-tag" id="nx-app-version">v1.7.0 (b190)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34284,6 +34284,8 @@ window.onAndroidBackPressed = function() {
     if(me.lg==='US')return {liga:'Liga MLS',copa:'Copa de EE.UU.',cont:'Copa Norteamericana',cp:['US']};
     const e=EUN[EUC[me.id]]||EUN.es;return {liga:e[0],copa:e[1],cont:'Copa de Campeones',cp:['EU']};
   }
+  const CLAS={xen:'mil',mil:'xen',aca:'dia',dia:'aca',can:'lep',lep:'can',pin:'lob',lob:'pin',ver:'tim',tim:'ver',tri:'tim',mer:'cul',cul:'mer',col:'mer',ros:'nez',nez:'ros',art:'blu',blu:'art',glx:'dor',dor:'glx',roj:'ciu',ciu:'roj',fla:'gal',gal:'fla',for:'gra',gra:'for',cue:'bic',bic:'cue',pei:'tri',gar:'tor',tor:'gar',vec:'nez',leo:'par',par:'leo',bav:'psg',psg:'bav'};
+  const isClasico=(a,b)=>CLAS[a]===b||CLAS[b]===a;
   const CUPR=['Octavos de final','Cuartos de final','Semifinal','Final'],CONR=['Cuartos de final','Semifinal','Final'];
   function stageK(st){return st==='Final'?rnd(['pen','combo']):st==='Semifinal'?rnd(['tl3','combo','mano1']):rnd(POOL)}
   function buildCal(){
@@ -34291,10 +34293,11 @@ window.onAndroidBackPressed = function() {
     const cupPool=CL.filter(c=>c.id!==C.club&&c.lg===club(C.club).lg);
     const contPool=cp.cont?CL.filter(c=>c.id!==C.club&&cp.cp.includes(c.lg)&&c.t>=Math.min(4,C.tier)):[];
     const lg=Object.keys(C.riv);let li=0,ci=0,ki=0;
-    const L=()=>({c:'liga',k:lp[li],opp:lg[li++%lg.length]});
+    const L=()=>({c:'liga',k:lp[li],opp:lg[(li++ +1)%lg.length]});
     const Cu=()=>{const st=CUPR[ci++];return {c:'copa',st,k:stageK(st),opp:rnd(cupPool).id}};
     const Ko=()=>{const st=CONR[ki++];return {c:'cont',st,k:stageK(st),opp:rnd(contPool.length?contPool:cupPool).id}};
-    const cal=[L(),Cu(),L()];if(qual)cal.push(Ko());cal.push(L(),Cu(),L());if(qual)cal.push(Ko());cal.push(Cu(),L());if(qual)cal.push(Ko());cal.push(Cu(),L());
+    const cal=[L(),Cu(),L()];const cr=CLAS[C.club];if(cr&&C.riv[cr]!==undefined){/* el clásico va en la fecha 4 */}if(qual)cal.push(Ko());cal.push(L(),Cu(),L());if(qual)cal.push(Ko());cal.push(Cu(),L());if(qual)cal.push(Ko());cal.push(Cu(),L());
+    const cr2=CLAS[C.club];if(cr2&&C.riv[cr2]!==undefined){const ls=cal.filter(x=>x.c==='liga');const tgt=ls[3]||ls[ls.length-1];const cur=ls.find(x=>x.opp===cr2);if(cur&&tgt&&cur!==tgt){cur.opp=tgt.opp;}if(tgt)tgt.opp=cr2;}
     return cal;
   }
   function leagueClubs(){
@@ -34302,7 +34305,7 @@ window.onAndroidBackPressed = function() {
     if(pool.length<5)pool=CL.filter(c=>c.id!==C.club&&Math.abs(c.t-C.tier)<=1);
     return pool;
   }
-  function seedRivals(){const p=leagueClubs().sort(()=>Math.random()-.5).slice(0,5);C.riv={};p.forEach(c=>C.riv[c.id]=0);C.out={};C.cups={};C.cal=buildCal();C.ci=0;}
+  function seedRivals(){let p=leagueClubs().sort(()=>Math.random()-.5);const cr=CLAS[C.club];if(cr&&p.some(c=>c.id===cr))p=[club(cr)].concat(p.filter(c=>c.id!==cr));p=p.slice(0,5);C.riv={};p.forEach(c=>C.riv[c.id]=0);C.out={};C.cups={};C.cal=buildCal();C.ci=0;}
 
   // ── pantalla principal ──
   function hub(){
@@ -34316,8 +34319,8 @@ window.onAndroidBackPressed = function() {
     let m=nextMatch();
     if(m){
       const opp=m.opp,s=SIT[m.k];
-      h+='<div class="nxc-card nxc-next"><div class="k">'+esc(m.lbl)+'</div><div class="nxc-vs"><div class="t">'+(m.self?'<span class="nxc-bd" style="width:46px;height:46px;font-size:22px;background:#0f172a">'+n[2]+'</span>':badge(me,46))+'<div>'+esc(m.self?n[1]:me.n)+'</div></div><div class="v">VS</div><div class="t">'+(opp.flag?'<span class="nxc-bd" style="width:46px;height:46px;font-size:22px;background:#0f172a">'+opp.flag+'</span>':badge(opp,46))+'<div>'+esc(opp.n)+'</div></div></div>';
-      const gk0=window.__nxCareerGk(m);h+='<div class="nxc-sit"><b>'+s.t+'</b><span>'+s.d+'</span><span style="display:block;margin-top:6px;color:#94a3b8;font-size:11px">🧤 Ataja '+esc(gk0.nombre)+'</span></div><button class="nxc-go'+(m.final?' gold':'')+'">JUGAR ▶</button></div>';
+      h+='<div class="nxc-card nxc-next"'+(m.cl?' style="border-color:rgba(239,68,68,.55);box-shadow:0 0 22px rgba(239,68,68,.2)"':'')+'><div class="k">'+(m.cl?'<span style="background:#ef4444;color:#fff;padding:2px 7px;border-radius:6px;margin-right:6px">🔥 CLÁSICO</span>':'')+esc(m.lbl)+'</div><div class="nxc-vs"><div class="t">'+(m.self?'<span class="nxc-bd" style="width:46px;height:46px;font-size:22px;background:#0f172a">'+n[2]+'</span>':badge(me,46))+'<div>'+esc(m.self?n[1]:me.n)+'</div></div><div class="v">VS</div><div class="t">'+(opp.flag?'<span class="nxc-bd" style="width:46px;height:46px;font-size:22px;background:#0f172a">'+opp.flag+'</span>':badge(opp,46))+'<div>'+esc(opp.n)+'</div></div></div>';
+      const gk0=window.__nxCareerGk(m);h+='<div class="nxc-sit"><b>'+s.t+'</b><span>'+s.d+'</span><span style="display:block;margin-top:6px;color:#94a3b8;font-size:11px">🧤 Ataja '+esc(gk0.nombre)+'</span></div><button class="nxc-go'+(m.final||m.cl?' gold':'')+'">JUGAR ▶</button></div>';
     }
     if(C.phase==='liga'){
       const cp=comps();
@@ -34330,10 +34333,12 @@ window.onAndroidBackPressed = function() {
       const cl=cupLine('copa',cp.copa)+cupLine('cont',cp.cont);
       if(cl)h+='<div class="nxc-card"><div class="nxc-h">COPAS</div><table class="nxc-tb">'+cl+'</table></div>';
     }
-    h+='<div class="nxc-card"><div class="nxc-h">VITRINA</div><div class="nxc-vit"><span>🏆 Ligas '+C.tit.liga+'</span><span>🌍 Copas de Naciones '+C.tit.nac+'</span><span>🏆 Copas nacionales '+(C.tit.copa||0)+'</span><span>⭐ Copa Libertad / Norteamericana '+(C.tit.cont||0)+'</span><span>⭐ Copa de Campeones '+C.tit.campeones+'</span><span style="color:#fde68a">🟡 Balón Dorado '+C.tit.bd+'</span></div></div>';
+    h+='<div class="nxc-card"><div class="nxc-h">VITRINA</div><div class="nxc-vit"><span>🏆 Ligas '+C.tit.liga+'</span><span>🌍 Copas de Naciones '+C.tit.nac+'</span><span>🏆 Copas nacionales '+(C.tit.copa||0)+'</span><span>⭐ Copa Libertad / Norteamericana '+(C.tit.cont||0)+'</span><span>⭐ Copa de Campeones '+C.tit.campeones+'</span><span>🔥 Clásicos '+(C.tit.clas||0)+'</span><span style="color:#fde68a">🟡 Balón Dorado '+C.tit.bd+'</span></div></div>';
+    h+='<button class="nxc-go" id="nxc-share" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;height:50px;font-size:15px;box-shadow:0 10px 24px rgba(234,88,12,.35)">📲 COMPARTIR MI CARRERA</button>';
     h+='<button class="nxc-link" id="nxc-ret">Retirarme y empezar otra carrera</button>';
     show(h);
-    const g=W().querySelector('.nxc-go');if(g)g.onclick=()=>playMatch(m);
+    const g=W().querySelector('.nxc-next .nxc-go');if(g)g.onclick=()=>presentar(m,()=>playMatch(m));
+    const sh=W().querySelector('#nxc-share');if(sh)sh.onclick=resumen;
     W().querySelector('#nxc-ret').onclick=()=>{if(W().querySelector('#nxc-ret').dataset.ok){C=null;try{localStorage.removeItem(K)}catch(e){}pickClub=pickNac=null;wizard();}else{const b=W().querySelector('#nxc-ret');b.dataset.ok=1;b.textContent='Tocá de nuevo para confirmar: se borra esta carrera';b.style.color='#f87171';}};
   }
   function table(){
@@ -34345,7 +34350,7 @@ window.onAndroidBackPressed = function() {
       while(C.ci<C.cal.length&&(C.cal[C.ci].skip||C.out[C.cal[C.ci].c]))C.ci++;
       const sl=C.cal[C.ci];if(!sl)return null;const cp=comps();
       const name=sl.c==='liga'?cp.liga:sl.c==='copa'?cp.copa:cp.cont;
-      return {k:sl.k,opp:club(sl.opp)||club(Object.keys(C.riv)[0]),lbl:name.toUpperCase()+' · '+(sl.c==='liga'?'FECHA '+(C.fecha+1):sl.st.toUpperCase()),final:sl.st==='Final',slot:sl};
+      return {k:sl.k,opp:club(sl.opp)||club(Object.keys(C.riv)[0]),lbl:name.toUpperCase()+' · '+(sl.c==='liga'?'FECHA '+(C.fecha+1):sl.st.toUpperCase()),final:sl.st==='Final',slot:sl,cl:isClasico(C.club,sl.opp)};
     }
     if(C.phase==='seleccion'){
       const st=['CUARTOS DE FINAL','SEMIFINAL','FINAL'][C.sel.i];const k=['pen','tl3','pen'][C.sel.i];
@@ -34407,8 +34412,9 @@ window.onAndroidBackPressed = function() {
     setTimeout(()=>result(a.m,win,g),200);
   };
   function result(m,win,g){
-    const gain=win?(m.final?6:3):-1;C.v=Math.max(30,Math.min(99,C.v+gain));
-    const pay=win?(15+C.tier*10)*(m.final?2:1):5;coins(pay);
+    const gain=win?(m.final?6:m.cl?4:3):-1;C.v=Math.max(30,Math.min(99,C.v+gain));
+    const pay=win?Math.round((15+C.tier*10)*(m.final?2:m.cl?1.5:1)):5;coins(pay);
+    if(m.cl&&win){C.tit.clas=(C.tit.clas||0)+1;}
     let extra='';
     if(C.phase==='liga'){
       const sl=C.cal[C.ci]||{c:'liga'};const cp=comps();
@@ -34441,21 +34447,77 @@ window.onAndroidBackPressed = function() {
       else{C.phase='fin';}
     }
     save();
-    resultScreen(win,gain,pay,extra);
+    resultScreen(win,gain,pay,extra,m);
   }
-  function resultScreen(win,gain,pay,extra){
+  function resultScreen(win,gain,pay,extra,m){window.__nxCarLastM=m;
     // botón del final del partido → volver a la carrera
     const pb=document.getElementById('gameover-btn-primary');
     if(pb){pb.textContent='CONTINUAR CARRERA ▶';pb.setAttribute('onclick','');pb.onclick=e=>{e.preventDefault();try{volverASeleccion()}catch(_){}setTimeout(()=>openResult(win,gain,pay,extra),250)};}
     window.__nxCarPending=[win,gain,pay,extra];
   }
   function openResult(win,gain,pay,extra){
-    window.__nxCarPending=null;
-    let h=top('MODO CARRERA')+'<div class="nxc-card nxc-big"><div class="e">'+(extra&&!/^¡A /.test(extra)?'🏆':win?'✅':'❌')+'</div><h3>'+(extra||(win?'¡GANARON!':'PERDIERON'))+'</h3><p>Valoración '+(gain>=0?'+':'')+gain+' · +'+pay+' monedas</p></div>';
+    window.__nxCarPending=null;const m=window.__nxCarLastM||{};
+    let h=top('MODO CARRERA')+'<div class="nxc-card nxc-big"><div class="e">'+(extra&&!/^¡A /.test(extra)?'🏆':win?'✅':'❌')+'</div><h3>'+(extra||(win?'¡GANARON!':'PERDIERON'))+'</h3><p>Valoración '+(gain>=0?'+':'')+gain+' · +'+pay+' monedas</p></div>'+diario(win,extra,m);
     h+='<button class="nxc-go">SEGUIR ▶</button>';
     show(h);snd(win?'success':'error');hap(win?'success':'heavy');
     W().querySelector('.nxc-go').onclick=hub;
   }
+
+  // ── tapa de diario ──
+  function diario(win,extra,m){
+    const me=club(C.club),pl=player(),opp=(m&&m.opp&&m.opp.n)||'el rival',comp=m&&m.lbl?m.lbl.split(' · ')[0]:'';
+    const compT=comp?comp.charAt(0)+comp.slice(1).toLowerCase():'';
+    let t,sub;
+    if(extra&&/CAMPEÓN/.test(extra)){t=rnd(['¡'+pl+' es leyenda!','¡Vuelta olímpica!','¡Noche histórica!']);sub=pl+' le dio a '+(m&&m.self?'la selección':me.n)+' un título inolvidable.';}
+    else if(m&&m.cl&&win){t=rnd(['¡El clásico es nuestro!','¡'+pl+' se adueñó del clásico!','Fiesta total en el clásico']);sub=me.n+' le ganó a '+opp+' y la hinchada no para de cantar.';}
+    else if(m&&m.cl){t=rnd(['Dolor en el clásico','Clásico perdido','Golpe en el clásico']);sub=opp+' se quedó con el clásico. '+pl+' promete revancha.';}
+    else if(extra&&/^¡A /.test(extra)){t=rnd(['¡Sigue el sueño!','¡A paso firme!','¡Pasaron de ronda!']);sub=me.n+' eliminó a '+opp+' en la '+compT+'.';}
+    else if(win){t=rnd(['¡'+pl+' la clavó!','¡Ganó '+me.n.split(' ')[0]+'!','Golazo y victoria','¡Qué definición!']);sub=me.n+' superó a '+opp+(compT?' por el '+compT:'')+'.';}
+    else{t=rnd(['Tarde para el olvido','Se escapó','Golpe duro','A levantarse']);sub=opp+' se llevó el partido. Viene una nueva chance.';}
+    return '<div class="nxc-card" style="background:#f5f1e6;color:#1f1a14;border:0;font-family:Georgia,serif;transform:rotate(-1deg)"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #1f1a14;padding-bottom:4px;margin-bottom:6px;font:900 11px Georgia,serif;letter-spacing:2px"><span>EL CABEZÓN DEPORTIVO</span><span>T'+C.temp+'</span></div><div style="font:900 22px/1.1 Georgia,serif;margin:4px 0">'+esc(t)+'</div><div style="font:15px/1.35 Georgia,serif;color:#3f3a33">'+esc(sub)+'</div></div>';
+  }
+  // ── presentación VS antes del partido ──
+  function presentar(m,go){
+    const me=club(C.club),n=nac(C.nac),gk=window.__nxCareerGk(m);
+    const L=m.self?'<span class="nxc-bd" style="width:86px;height:86px;font-size:44px;background:#0f172a">'+n[2]+'</span>':badge(me,86);
+    const Rt=m.opp.flag?'<span class="nxc-bd" style="width:86px;height:86px;font-size:44px;background:#0f172a">'+m.opp.flag+'</span>':badge(m.opp,86);
+    const el=document.createElement('div');el.id='nxc-vs';
+    el.innerHTML='<style>#nxc-vs{position:fixed;inset:0;z-index:99995;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 50%,'+(m.cl?'#7f1d1d':'#1e3a8a')+' 0%,#050914 70%);color:#fff;font-family:Outfit,system-ui,sans-serif;animation:nxvIn .25s ease-out}@keyframes nxvIn{from{opacity:0}}#nxc-vs .row{display:flex;align-items:center;gap:22px}#nxc-vs .s{width:120px;text-align:center;font-weight:900;font-size:13px}#nxc-vs .s small{display:block;color:#94a3b8;font-weight:700;margin-top:4px;font-size:11px}#nxc-vs .l{animation:nxvL .5s cubic-bezier(.2,1.4,.4,1)}#nxc-vs .r{animation:nxvR .5s cubic-bezier(.2,1.4,.4,1)}@keyframes nxvL{from{transform:translateX(-120px);opacity:0}}@keyframes nxvR{from{transform:translateX(120px);opacity:0}}#nxc-vs .vs{font:900 44px Outfit,sans-serif;color:#fbbf24;text-shadow:0 0 24px rgba(251,191,36,.7);animation:nxvP .6s cubic-bezier(.2,1.6,.4,1)}@keyframes nxvP{from{transform:scale(3);opacity:0}}</style>'
+      +(m.cl?'<div style="background:#ef4444;padding:5px 14px;border-radius:8px;font-weight:900;letter-spacing:2px">🔥 CLÁSICO</div>':'')
+      +'<div style="font-weight:900;letter-spacing:2px;color:#22d3ee;font-size:13px">'+esc(m.lbl)+'</div>'
+      +'<div class="row"><div class="s l">'+L+'<div style="margin-top:8px">'+esc(m.self?n[1]:me.n)+'</div><small>'+esc(player())+'</small></div><div class="vs">VS</div><div class="s r">'+Rt+'<div style="margin-top:8px">'+esc(m.opp.n)+'</div><small>🧤 '+esc(gk.nombre)+'</small></div></div>'
+      +'<div style="margin-top:10px;font-size:12px;color:#cbd5e1">'+esc(SIT[m.k].t)+'</div><div style="font-size:11px;color:#64748b">Tocá para empezar</div>';
+    document.body.appendChild(el);snd('whistle');hap('medium');
+    let done=false;const fin=()=>{if(done)return;done=true;el.remove();go();};
+    el.onclick=fin;setTimeout(fin,2300);
+  }
+  // ── resumen de carrera para compartir ──
+  async function resumen(){
+    const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#1b2550');g.addColorStop(1,'#050914');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    x.textAlign='center';x.fillStyle='#22d3ee';x.font='900 40px Outfit, Arial, sans-serif';x.fillText('C O P A   N E X O S  ·  M O D O   C A R R E R A',540,110);
+    x.fillStyle='#fff';x.font='900 78px Outfit, Arial, sans-serif';x.fillText(player(),540,220);
+    x.fillStyle='#fde68a';x.font='800 40px Outfit, Arial, sans-serif';x.fillText('Valoración '+C.v+'  ·  '+C.temp+' temporada'+(C.temp>1?'s':'')+'  ·  '+nac(C.nac)[1],540,285);
+    const path=[];(C.hist||[]).forEach(hh=>{if(!path.length||path[path.length-1]!==hh.club)path.push(hh.club)});if(!path.length)path.push(C.club);
+    const shown=path.slice(-4);const step=1080/(shown.length+1);
+    shown.forEach((id,i)=>{const c=club(id),cx=step*(i+1),cy=470,r=78;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.fillStyle=c.c1;x.fillRect(cx-r,cy-r,2*r,r*2);x.fillStyle=c.c2;x.beginPath();x.moveTo(cx+r,cy-r);x.lineTo(cx+r,cy+r);x.lineTo(cx-r,cy+r);x.fill();x.restore();
+      x.lineWidth=6;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.fillStyle='#fff';x.font='900 46px Outfit, Arial, sans-serif';x.lineWidth=8;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(ab(c),cx,cy+16);x.fillText(ab(c),cx,cy+16);
+      x.fillStyle='#cbd5e1';x.font='700 26px Outfit, Arial, sans-serif';const w=c.n.split(' ');x.fillText(w.slice(0,Math.ceil(w.length/2)).join(' '),cx,cy+125);x.fillText(w.slice(Math.ceil(w.length/2)).join(' '),cx,cy+157);
+      if(i<shown.length-1){x.fillStyle='#fbbf24';x.font='900 50px Arial';x.fillText('→',cx+step/2,cy+16);}});
+    const T=C.tit||{};const items=[['🏆','Ligas',T.liga||0],['🏆','Copas',(T.copa||0)],['⭐','Internacionales',(T.cont||0)+(T.campeones||0)],['🌍','Con la selección',T.nac||0],['🔥','Clásicos ganados',T.clas||0],['🟡','Balón Dorado',T.bd||0]];
+    items.forEach((it,i)=>{const col=i%2,row=Math.floor(i/2),bx=120+col*440,by=720+row*130;x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.roundRect?x.roundRect(bx,by,400,105,24):x.rect(bx,by,400,105);x.fill();x.textAlign='left';x.font='60px Arial';x.fillText(it[0],bx+24,by+73);x.fillStyle='#fde68a';x.font='900 56px Outfit, Arial, sans-serif';x.fillText(String(it[2]),bx+110,by+72);x.fillStyle='#cbd5e1';x.font='700 28px Outfit, Arial, sans-serif';x.fillText(it[1],bx+190,by+66);x.fillStyle='#fff';});
+    x.textAlign='center';x.fillStyle='#4ade80';x.font='900 46px Outfit, Arial, sans-serif';x.fillText('¿Llegás más lejos que yo?',540,1180);
+    x.fillStyle='#94a3b8';x.font='700 32px Outfit, Arial, sans-serif';x.fillText('Gratis, sin descargar · nexosmaps.com',540,1250);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const link=location.origin+location.pathname;const first=club(path[0]).n,last=club(C.club).n;
+    const text='⚽ Mi carrera en Copa Nexos: de '+(path.length>1?first+' a '+last:last)+', '+(T.liga||0)+' ligas'+((T.bd||0)?' y '+T.bd+' Balón Dorado':'')+'. ¿Llegás más lejos?\n'+link;
+    try{const f=new File([blob],'mi-carrera-copa-nexos.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text});
+      else if(navigator.share)await navigator.share({title:'Copa Nexos',text});
+      else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+    }catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(text);window.nxToast&&nxToast('Copiado','Pegalo en WhatsApp.')}catch(_){}}
+  }
+  window.__nxCarResumen=resumen;
 
   // ── fin de temporada: Balón Dorado y ofertas ──
   function seasonEnd(){
@@ -34474,7 +34536,9 @@ window.onAndroidBackPressed = function() {
     h+='<div class="nxc-card"><div class="nxc-h">OFERTAS DE FICHAJE</div>';
     C.offers.forEach(o=>{const c=club(o.id);h+='<div class="nxc-offer">'+badge(c,44)+'<div class="i"><div class="n">'+esc(c.n)+'</div><div class="s">'+(o.tier===1?'Reserva':o.tier===2&&C.tier===1?'Primera división':LG[c.lg])+' · '+(o.tier>C.tier?'Un salto en tu carrera':'Mismo nivel')+' · 🪙'+o.prima+' de prima</div></div><button data-o="'+o.id+'">FIRMAR</button></div>'});
     h+='<div class="nxc-offer" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)">'+badge(me,44)+'<div class="i"><div class="n">Quedarme en '+esc(me.n)+'</div><div class="s">'+(C.tier===1&&C.v>=55?'Subís a Primera con tu club':'Ser ídolo del club')+'</div></div><button data-o="stay" style="background:linear-gradient(180deg,#e2e8f0,#94a3b8)">QUEDARME</button></div></div>';
+    h+='<button class="nxc-go" id="nxc-share2" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;height:50px;font-size:15px">📲 COMPARTIR MI CARRERA</button>';
     show(h);if(C.bdWin){snd('success');hap('success');}
+    const s2=W().querySelector('#nxc-share2');if(s2)s2.onclick=resumen;
     W().querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>sign(b.dataset.o));
   }
   function offers(){
@@ -34615,7 +34679,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.6.3';
+  const VER='1.7.0';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
