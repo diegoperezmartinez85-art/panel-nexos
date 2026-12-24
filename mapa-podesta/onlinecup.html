@@ -33523,7 +33523,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.8.6 (b197)</div>
+<div class="app-version-tag" id="nx-app-version">v1.8.7 (b198)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -33719,7 +33719,10 @@ window.onAndroidBackPressed = function() {
 
   // ── avisos premium (reemplaza los alert del juego) ──
   const tb=document.createElement('div');tb.id='nxe-t';document.body.appendChild(tb);
+  const tq=[];
+  setInterval(()=>{if(tq.length&&!(window.__nxQuiet&&window.__nxQuiet())){const x=tq.shift();toast(x[0],x[1],x[2]);}},700);
   function toast(title,body,kind){
+    if(window.__nxQuiet&&window.__nxQuiet()){tq.push([title,body,kind]);if(tq.length>4)tq.shift();return;}
     const ic={lvl:'⬆',mis:'★'}[kind]||'i';
     const el=document.createElement('div');el.className='nxe-to '+(kind||'');
     el.innerHTML='<div class="ic">'+ic+'</div><div>'+(title?'<b></b>':'')+'<span></span></div>';
@@ -34409,7 +34412,7 @@ window.onAndroidBackPressed = function() {
         else return;
       }catch(e){return}
       clearInterval(iv);
-      const gk=active&&active.gk;window.nxToast&&nxToast(s.t,s.d+(m.opp?'\nvs '+m.opp.n:'')+(gk?'\nAtaja: '+gk.nombre:''));
+      /* la presentación ya mostró la jugada */
     },120);
   }
   const _ev=window.__nxEv;
@@ -34670,6 +34673,7 @@ window.onAndroidBackPressed = function() {
   }
   function dynTick(ctx){
     try{drawAim(ctx)}catch(e){}
+    if(dyn){const sh=document.getElementById('swipe-hint');if(sh&&sh.style.display!=='none'){sh.style.opacity='0';sh.style.display='none';}}
     if(!dyn||!active)return;let p;try{p=pelota}catch(e){return}
     if(p.isShot){dyn=null;return;}
     const now=performance.now(),t=now-dyn.t0;
@@ -34721,11 +34725,12 @@ window.onAndroidBackPressed = function() {
       window.__nxFx={from:lf?[6,46]:[394,46],to:[x,208],t0:performance.now()};
       dyn={kind:'corner',t0:performance.now()+350,arr:700,dur:2400,from:lf?[8,46]:[392,46],to:[x,208]};pelota.x=dyn.from[0];pelota.y=dyn.from[1];}
     else if(kind==='bomba'){put(185+Math.random()*30,278);wall(200,172,3);}
-    if(s.set.length>1&&idx>0)setTimeout(()=>{window.nxToast&&nxToast(NOM[kind]||'',(idx+1)+'.ª jugada de '+s.s)},300);
+    if(s.set.length>1&&idx>0)window.__nxStep={t:(idx+1)+'.ª JUGADA: '+(NOM[kind]||''),until:performance.now()+2200};
   };
   window.__nxFx=null;
   window.__nxFxDraw=function(ctx){
     dynTick(ctx);
+    const st=window.__nxStep;if(st&&performance.now()<st.until){try{ctx.save();ctx.font='900 10px Outfit, sans-serif';const w=ctx.measureText(st.t).width+18;ctx.fillStyle='rgba(2,6,23,.78)';ctx.beginPath();ctx.roundRect?ctx.roundRect(200-w/2,112,w,20,10):ctx.rect(200-w/2,112,w,20);ctx.fill();ctx.fillStyle='#facc15';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(st.t,200,122.5);ctx.restore();}catch(e){}}
     const f=window.__nxFx;if(!f)return;const t=(performance.now()-f.t0)/900;if(t>1.25){window.__nxFx=null;return;}
     try{ctx.save();const cx=(f.from[0]+f.to[0])/2,cy=Math.min(f.from[1],f.to[1])-55;
       ctx.setLineDash([4,5]);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(255,255,255,'+(0.65*Math.max(0,1.25-t))+')';ctx.beginPath();ctx.moveTo(f.from[0],f.from[1]);ctx.quadraticCurveTo(cx,cy,f.to[0],f.to[1]);ctx.stroke();ctx.setLineDash([]);
@@ -34736,6 +34741,7 @@ window.onAndroidBackPressed = function() {
     if(lastSet==='penal'||lastSet==='mano'||lastSet==='corner'){try{vientoActual=0;vientoVisible=0}catch(e){}}
   };
   window.__nxDecisive=function(){try{if(active)return remainingShots<=1||!!active.m.final;if(gameMode==='penales')return !!isDecisiveShot;if(gameMode==='clasico'||gameMode==='dianas')return remainingShots<=1;}catch(e){}return false};
+  window.__nxQuiet=function(){if(!active)return false;const e=document.getElementById('mundial-estadio');return !!(e&&e.style.display==='flex')};
   window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{active=null;dyn=null;unwear();window.__nxCarPenal=false;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
   // si se vuelve al menú sin tocar "Continuar", mostrar el resultado igual
   setInterval(()=>{if(window.__nxCarPending){const host=document.getElementById('mundial-seleccion');const go=document.getElementById('gameover-overlay');if(host&&host.offsetParent&&(!go||go.style.display!=='flex')){const p=window.__nxCarPending;openResult(p[0],p[1],p[2],p[3]);}}},800);
@@ -34866,7 +34872,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.8.6';
+  const VER='1.8.7';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
