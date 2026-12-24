@@ -1,0 +1,19 @@
+{
+  "id": "/mapa-podesta/onlinecup.html",
+  "name": "Copa Nexos",
+  "short_name": "Copa Nexos",
+  "description": "Penales, tiros libres y duelos online 1 vs 1.",
+  "start_url": "/mapa-podesta/onlinecup.html?app=1",
+  "scope": "/mapa-podesta/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060b18",
+  "theme_color": "#060b18",
+  "categories": ["games", "sports"],
+  "lang": "es",
+  "icons": [
+    {"src": "cup-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "cup-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "cup-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
