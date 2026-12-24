@@ -33523,7 +33523,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.8.4 (b195)</div>
+<div class="app-version-tag" id="nx-app-version">v1.8.5 (b196)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34620,41 +34620,49 @@ window.onAndroidBackPressed = function() {
     setTimeout(()=>{try{remainingShots=Math.max(0,remainingShots-1);const e=document.getElementById('estadio-tiros');if(e)e.innerText=remainingShots+'/'+(window.__nxShotsMax||5);
       if(remainingShots<=0)finalizarRondaJuego();else resetPelota();}catch(e){}},900);
   }
-  function headerAim(T){
-    let fz=76;try{fz=selectedPlayer.fuerza||76;if(rachaActual>=3)fz=160}catch(e){}
-    let pm=1+(fz/100)*.25;try{if(rachaActual>=3||selectedBallSkin==='fuego'||selectedBallSkin==='oro')pm*=1.35}catch(e){}
-    const cap=Math.min(1.25,pm),x0=pelota.x,y0=pelota.y;let best=null;
-    for(let dx=-70;dx<=70;dx+=2)for(let dy=-130;dy<=-6;dy+=2){
-      const dist=Math.hypot(dx,dy);if(dist<=10)continue;
-      const D=Math.max(30,Math.round((40-(dist/85)*8)/cap));
-      const tY=Math.min(92,260+dy*2.85),vx=(dx*1.65)/D,vy=((tY-260)-.13*D*D)/D;
-      for(let t=1;t<=D;t++){const x=x0+vx*t,y=y0+vy*t+.13*t*t;const e=Math.abs(y-T.y)*1.2+Math.abs(x-T.x);if(!best||e<best.e)best={e,dx,dy};}
-    }
-    return best;
+  // ── cabezazo: apuntás con el dedo una mira dentro del arco y soltás ──
+  let hd=null; // {x,y} posición lógica del dedo
+  const inHeader=()=>!!(dyn&&dyn.kind==='corner'&&dyn.landed&&active);
+  const clampGoal=pos=>({x:Math.max(114,Math.min(286,pos.x)),y:Math.max(52,Math.min(96,pos.y))});
+  const lpos=pt=>{try{return getMousePos({clientX:pt.clientX,clientY:pt.clientY})}catch(e){return null}};
+  function hDown(ev){
+    if(!inHeader())return;let shot=false;try{shot=pelota.isShot}catch(e){}if(shot)return;
+    const pt=ev.touches?ev.touches[0]:ev;const pos=pt&&lpos(pt);if(!pos)return;
+    ev.stopImmediatePropagation();if(ev.cancelable)ev.preventDefault();
+    hd=clampGoal(pos);
   }
-  function onHeaderTap(ev){
-    if(!dyn||dyn.kind!=='corner'||!dyn.landed)return;
-    let aiming=false;try{aiming=isAiming}catch(e){}if(!aiming)return;
-    const pt=ev.changedTouches?ev.changedTouches[0]:ev;if(!pt||!tapStart)return;
-    if(Math.hypot(pt.clientX-tapStart.x,pt.clientY-tapStart.y)>14||performance.now()-tapStart.t>600)return;
-    let pos;try{pos=getMousePos({clientX:pt.clientX,clientY:pt.clientY})}catch(e){return}
-    if(pos.y>135||pos.x<85||pos.x>315)return;
+  function hMove(ev){
+    if(!hd)return;const pt=ev.touches?ev.touches[0]:ev;const pos=pt&&lpos(pt);if(!pos)return;
+    ev.stopImmediatePropagation();if(ev.cancelable)ev.preventDefault();hd=clampGoal(pos);
+  }
+  function hUp(ev){
+    if(!hd)return;ev.stopImmediatePropagation();const T0=hd;hd=null;
+    if(!inHeader())return;
     let pr=76;try{pr=selectedPlayer.precision||76}catch(e){}
     const err=(100-pr)/100*16;
-    const T={x:Math.max(112,Math.min(288,pos.x+(Math.random()-.5)*2*err)),y:Math.max(50,Math.min(98,pos.y+(Math.random()-.5)*err))};
-    // disparo válido para el motor y después la trayectoria exacta hacia donde tocó
-    aimCurrent.x=aimStart.x+(T.x<200?14:-14);aimCurrent.y=aimStart.y+40;
-    setTimeout(()=>{try{if(!pelota.isShot)return;window.ballSpinX=0;window.ballSpinY=0;pelota.superKickType='';
+    const T={x:Math.max(110,Math.min(290,T0.x+(Math.random()-.5)*2*err)),y:Math.max(50,Math.min(98,T0.y+(Math.random()-.5)*err))};
+    try{
+      isAiming=true;aimStart.x=0;aimStart.y=0;aimCurrent.x=(T.x<200?14:-14);aimCurrent.y=40;
+      onAimEnd();
+    }catch(e){return}
+    try{if(!pelota.isShot)return;window.ballSpinX=0;window.ballSpinY=0;pelota.superKickType='';
       let mod=1;try{if(selectedBallSkin==='fuego'||rachaActual>=3)mod=1.05}catch(e){}
       const D=24,x0=pelota.x,y0=pelota.y;let vx=(T.x-x0)/D,vy=((T.y-y0)-.13*D*D)/D;
       const sim=(vx,vy)=>{let x=x0,y=y0;for(let i=0;i<D;i++){x+=vx*mod;y+=vy*mod;vy+=.26;const sp=Math.hypot(vx,vy),dr=.0045+sp*.00035;vx*=1-dr;vy*=1-dr*.7;}return [x,y]};
       for(let k=0;k<12;k++){const f=sim(vx,vy);vx+=(T.x-f[0])/D*1.15;vy+=(T.y-f[1])/D*1.15;}
-      pelota.vx=vx;pelota.vy=vy;pelota.flightDuration=D;pelota.flightFrame=0;}catch(e){}},0);
+      pelota.vx=vx;pelota.vy=vy;pelota.flightDuration=D;pelota.flightFrame=0;}catch(e){}
   }
-  let tapStart=null;const onDown=ev=>{const pt=ev.touches?ev.touches[0]:ev;if(pt)tapStart={x:pt.clientX,y:pt.clientY,t:performance.now()};};
-  window.addEventListener('touchstart',onDown,true);window.addEventListener('mousedown',onDown,true);
-  window.addEventListener('touchend',onHeaderTap,true);window.addEventListener('mouseup',onHeaderTap,true);
+  window.addEventListener('touchstart',hDown,{capture:true,passive:false});window.addEventListener('mousedown',hDown,true);
+  window.addEventListener('touchmove',hMove,{capture:true,passive:false});window.addEventListener('mousemove',hMove,true);
+  window.addEventListener('touchend',hUp,true);window.addEventListener('mouseup',hUp,true);
+  function drawAim(ctx){
+    if(!inHeader())return;let p;try{p=pelota}catch(e){return}
+    const T=hd||{x:200,y:74};const a=hd?1:.45;
+    ctx.save();ctx.globalAlpha=a;ctx.setLineDash([5,5]);ctx.lineWidth=2.5;ctx.strokeStyle='#facc15';ctx.beginPath();ctx.moveTo(p.x,p.y-6);ctx.quadraticCurveTo((p.x+T.x)/2,Math.min(p.y,T.y)-28,T.x,T.y);ctx.stroke();ctx.setLineDash([]);
+    ctx.lineWidth=2.5;ctx.strokeStyle='#facc15';ctx.beginPath();ctx.arc(T.x,T.y,9,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(T.x-13,T.y);ctx.lineTo(T.x+13,T.y);ctx.moveTo(T.x,T.y-13);ctx.lineTo(T.x,T.y+13);ctx.stroke();ctx.restore();
+  }
   function dynTick(ctx){
+    try{drawAim(ctx)}catch(e){}
     if(!dyn||!active)return;let p;try{p=pelota}catch(e){return}
     if(p.isShot){dyn=null;return;}
     const now=performance.now(),t=now-dyn.t0;
@@ -34665,9 +34673,9 @@ window.onAndroidBackPressed = function() {
     if(dyn.kind==='mano'){try{arquero.y=dyn.gy+(150-dyn.gy)*(1-q);}catch(e){}}
     // anillo de tiempo alrededor de la pelota
     try{ctx.save();ctx.lineWidth=3;ctx.strokeStyle=q>.35?'#4ade80':'#ef4444';ctx.beginPath();ctx.arc(p.x,p.y,15,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();
-      ctx.font='900 13px Outfit, sans-serif';ctx.textAlign='center';ctx.fillStyle=q>.35?'#fff':'#fecaca';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=4;const tx=(dyn.kind==='corner'?'TOCÁ EL ARCO PARA CABECEAR · ':'¡DEFINÍ YA! · ')+Math.ceil(left/1000);ctx.strokeText(tx,200,262);ctx.fillText(tx,200,262);
+      ctx.font='900 13px Outfit, sans-serif';ctx.textAlign='center';ctx.fillStyle=q>.35?'#fff':'#fecaca';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=4;const tx=(dyn.kind==='corner'?'APUNTÁ CON LA MIRA · ':'¡DEFINÍ YA! · ')+Math.ceil(left/1000);ctx.strokeText(tx,200,262);ctx.fillText(tx,200,262);
       if(dyn.kind==='corner'){const a=.35+.3*Math.sin(now/120);ctx.lineWidth=3;ctx.strokeStyle='rgba(74,222,128,'+a+')';ctx.setLineDash([6,5]);ctx.strokeRect(108,50,184,50);ctx.setLineDash([]);ctx.fillStyle='rgba(74,222,128,'+(a*.25)+')';ctx.fillRect(108,50,184,50);}ctx.restore();}catch(e){}
-    let aiming=false;try{aiming=!!isAiming}catch(e){}
+    let aiming=!!hd;try{aiming=aiming||!!isAiming}catch(e){}
     if(left<=0&&!aiming)miss(dyn.kind==='corner'?'¡SE TE PASÓ EL CENTRO!':'¡TE LA SACÓ EL ARQUERO!');
   }
   let saved=null;
@@ -34852,7 +34860,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.8.4';
+  const VER='1.8.5';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
