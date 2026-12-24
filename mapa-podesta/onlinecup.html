@@ -33523,7 +33523,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.8.1 (b192)</div>
+<div class="app-version-tag" id="nx-app-version">v1.8.2 (b193)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34789,7 +34789,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.8.1';
+  const VER='1.8.2';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -34826,13 +34826,16 @@ window.onAndroidBackPressed = function() {
   // ── aviso de versión nueva ──
   const enPartido=()=>{try{return typeof gameMode!=='undefined'&&document.getElementById('mundial-estadio')&&document.getElementById('mundial-estadio').style.display==='flex'}catch(e){return false}};
   let pend=null;
-  function check(){
+  let first=true;
+  function check(){const wasFirst=first;first=false;
     fetch('cup-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
       const nv=x=>String(x).split('.').map(n=>+n||0),gt=(a,b)=>{a=nv(a);b=nv(b);for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false};
+      if(d&&d.v&&gt(d.v,VER)&&wasFirst&&!enPartido()){try{if(sessionStorage.getItem('nx_heal')!==d.v){sessionStorage.setItem('nx_heal',d.v);window.nxToast&&nxToast('Actualizando','Cargando la versión '+d.v+'…');
+        Promise.resolve().then(async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^cup-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+d.v+'&t='+Date.now());});return;}}catch(e){}}
       if(d&&d.v&&gt(d.v,VER)){pend=d.v;if(!enPartido())show('upd','Nueva versión '+d.v,'Mejoras y arreglos listos. Tarda un segundo.','ACTUALIZAR');}
     }).catch(()=>{});
   }
-  setTimeout(check,4000);setInterval(check,20*60e3);
+  setTimeout(check,1500);setInterval(check,20*60e3);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
   setInterval(()=>{if(pend&&!enPartido()&&!bar.classList.contains('on'))show('upd','Nueva versión '+pend,'Mejoras y arreglos listos. Tarda un segundo.','ACTUALIZAR')},5000);
 
