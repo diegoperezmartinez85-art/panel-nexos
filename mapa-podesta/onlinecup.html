@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><script>(function(){var Q=[],busy=false,started=false;function next(){if(busy||!Q.length)return;busy=true;var it=Q.shift();fetch('cup-audio/'+it[0]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]||'')};fr.readAsDataURL(b)})}).then(function(v){try{it[1](v)}catch(e){}}).catch(function(){}).then(function(){busy=false;setTimeout(next,30)})}
+<head><style>#nx-boot{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(circle at 50% 40%,#13204a,#060b18 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e2e8f0;font:800 15px system-ui,-apple-system,sans-serif;text-align:center;padding:24px}#nx-boot img{width:96px;height:96px;border-radius:24px;box-shadow:0 0 40px rgba(251,191,36,.35)}#nx-boot .bar{width:180px;height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}#nx-boot .bar i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#fde047,#f59e0b);animation:nxbt 1.1s ease-in-out infinite}@keyframes nxbt{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}#nx-boot small{color:#94a3b8;font-weight:600;max-width:300px;line-height:1.4}#nx-boot button{margin-top:6px;height:46px;padding:0 22px;border:0;border-radius:14px;font:900 15px system-ui;color:#1a1204;background:linear-gradient(180deg,#fde047,#f59e0b)}</style><script>window.__nxErr=[];addEventListener('error',function(e){try{__nxErr.push((e.message||'error')+(e.lineno?' @'+e.lineno:''))}catch(_){}});setTimeout(function(){var b=document.getElementById('nx-boot');if(!b)return;b.querySelector('.t').textContent='Está tardando más de lo normal';b.querySelector('small').textContent=(window.__nxErr.length?'Error: '+window.__nxErr.slice(0,2).join(' | '):'Puede ser la señal de internet.');var k=document.createElement('button');k.textContent='REINTENTAR';k.onclick=function(){location.replace(location.pathname+'?v='+Date.now())};b.appendChild(k)},15000);</script><script>(function(){var Q=[],busy=false,started=false;function next(){if(busy||!Q.length)return;busy=true;var it=Q.shift();fetch('cup-audio/'+it[0]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]||'')};fr.readAsDataURL(b)})}).then(function(v){try{it[1](v)}catch(e){}}).catch(function(){}).then(function(){busy=false;setTimeout(next,30)})}
 function go(){if(started)return;started=true;next()}
 window.__nxAud=function(f,cb){Q.push([f,cb]);if(started)next()};
 window.addEventListener('load',function(){setTimeout(go,1200)});['pointerdown','touchstart','keydown'].forEach(function(e){window.addEventListener(e,go,{once:true,passive:true})})})();</script>
@@ -4982,6 +4982,7 @@ window.addEventListener('load',function(){setTimeout(go,1200)});['pointerdown','
 </style>
 </head>
 <body>
+<div id="nx-boot"><img src="cup-icon-192.png" alt=""><div class="t">Cargando Copa Nexos…</div><div class="bar"><i></i></div><small>Un segundo</small></div>
 <script>
   // Fail-safe: si el usuario toca la pantalla de inicio, forzar su desaparición inmediata
   document.addEventListener('click', function(e) {
@@ -33523,7 +33524,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.9.1 (b201)</div>
+<div class="app-version-tag" id="nx-app-version">v1.9.2 (b202)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -35084,7 +35085,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.9.1';
+  const VER='1.9.2';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -35149,6 +35150,9 @@ window.onAndroidBackPressed = function() {
     },1500);
   }
   if(ios)setTimeout(offer,3000);
+  // ── listo: sacar la pantalla de carga ──
+  function bootOff(){const b=document.getElementById('nx-boot');if(b&&window.__nxErr&&__nxErr.length&&!b.dataset.err){b.dataset.err=1;b.querySelector('.t').textContent='Algo falló al cargar';b.querySelector('small').textContent='Error: '+__nxErr.slice(0,2).join(' | ');const k=document.createElement('button');k.textContent='REINTENTAR';k.onclick=()=>location.replace(location.pathname+'?v='+Date.now());const c=document.createElement('button');c.textContent='Seguir igual';c.style.background='rgba(255,255,255,.12)';c.style.color='#fff';c.onclick=()=>b.remove();b.querySelector('.bar').remove();b.appendChild(k);b.appendChild(c);return;}if(b&&!b.dataset.err){b.style.transition='opacity .3s';b.style.opacity='0';setTimeout(()=>b.remove(),320);}}
+  if(document.readyState==='complete')setTimeout(bootOff,150);else window.addEventListener('load',()=>setTimeout(bootOff,150));setTimeout(bootOff,4000);
   window.nxInstalarCup=()=>{if(deferred){mode='inst';bar.querySelector('.go').click()}else if(ios)show('inst','Instalá Copa Nexos','En Safari tocá Compartir y después "Agregar a inicio".','');else show('inst','Instalá Copa Nexos','Abrí el menú del navegador (⋮) y elegí "Instalar aplicación".','');};
 })();
 </script>

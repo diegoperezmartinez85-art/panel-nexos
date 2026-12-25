@@ -1,7 +1,8 @@
 /* Copa Nexos service worker: juego siempre fresco si hay red, funciona sin red, audios en caché */
-const V = 'cup-v1.9.1';
+const V = 'cup-v1.9.2';
 const SHELL = ['onlinecup.html', 'cup-manifest.json', 'cup-icon-192.png', 'cup-icon-512.png', 'cup-icon-180.png'];
 self.addEventListener('install', e => {
+  self.skipWaiting();
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}));
 });
 self.addEventListener('activate', e => {
@@ -13,11 +14,13 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url); if (u.origin !== location.origin) return;
   const p = u.pathname;
   if (p.endsWith('/onlinecup.html')) {
-    // red primero: siempre la última versión; sin red, la guardada
-    e.respondWith(fetch(r, { cache: 'no-store' }).then(res => {
+    // con ?v= (actualización): red primero. Si no: abre al instante desde la copia guardada y se actualiza en segundo plano
+    const net = fetch(r, { cache: 'no-store' }).then(res => {
       if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put('onlinecup.html', cp)); }
       return res;
-    }).catch(() => caches.match('onlinecup.html')));
+    });
+    if (u.searchParams.has('v')) e.respondWith(net.catch(() => caches.match('onlinecup.html')));
+    else { e.respondWith(caches.match('onlinecup.html').then(hit => hit || net)); e.waitUntil(net.catch(() => {})); }
     return;
   }
   if (p.includes('/cup-audio/') && !r.headers.has('range')) {
