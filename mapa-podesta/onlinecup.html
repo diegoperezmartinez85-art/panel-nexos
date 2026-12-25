@@ -33524,7 +33524,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.9.3 (b203)</div>
+<div class="app-version-tag" id="nx-app-version">v1.9.4 (b204)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34334,7 +34334,7 @@ window.onAndroidBackPressed = function() {
   function stageK(st){return st==='Final'?rnd(['pend','combo','mano1']):st==='Semifinal'?rnd(['combo','mano1','corner']):rnd(['mano','corner','pen1','mano1','ang'])}
   function buildCal(){
     const cp=comps();const lp=plan();const qual=!!cp.cont&&(C.qual||C.tier>=5);
-    const cupPool=CL.filter(c=>c.id!==C.club&&c.lg===club(C.club).lg);
+    const cupPool=CL.filter(c=>c.id!==C.club&&c.lg===club(C.club).lg&&(c.lg!=='EU'||EUC[c.id]===EUC[C.club]));
     const contPool=cp.cont?CL.filter(c=>c.id!==C.club&&cp.cp.includes(c.lg)&&c.t>=Math.min(4,C.tier)):[];
     const lg=Object.keys(C.riv);let li=0,ci=0,ki=0;
     const L=()=>({c:'liga',k:lp[li],opp:lg[(li++ +1)%lg.length]});
@@ -34356,7 +34356,11 @@ window.onAndroidBackPressed = function() {
   function hub(){
     if(!C)return wizard();
     lockPlayer();
-    {const me=club(C.club);if(me.lg==='EU'&&C.phase==='liga'&&!(C.fecha||0)&&!(C.ci||0)&&Object.keys(C.riv||{}).some(id=>EUC[id]!==EUC[me.id])){seedRivals();save();}}
+    {const me=club(C.club);const bad=id=>{const c=club(id);return !c||(me.lg==='EU'&&(c.lg!=='EU'||EUC[id]!==EUC[me.id]));};
+     if(me.lg==='EU'){const same=CL.filter(c=>c.id!==C.club&&!bad(c.id)).map(c=>c.id);let ch=0;(C.cal||[]).forEach((sl,i)=>{if(sl.c==='copa'&&i>=(C.ci||0)&&bad(sl.opp)&&same.length){sl.opp=rnd(same);ch=1;}});if(ch)save();}
+     if(C.riv&&Object.keys(C.riv).some(bad)){const pool=leagueClubs().filter(c=>!(c.id in C.riv)&&!bad(c.id)).map(c=>c.id).sort(()=>Math.random()-.5);const map={};const nr={};
+       Object.keys(C.riv).forEach(id=>{if(bad(id)&&pool.length){const n=pool.shift();map[id]=n;nr[n]=C.riv[id];}else nr[id]=C.riv[id];});C.riv=nr;
+       (C.cal||[]).forEach(sl=>{if(sl.c==='liga'&&map[sl.opp])sl.opp=map[sl.opp];});save();}}
     if(C.phase==='liga'&&C.cal&&!nextMatch()){closeLiga();save();}
     if(C.phase==='fin')return seasonEnd();
     if(C.ev&&C.phase==='liga')return showEv(hub);
@@ -34660,14 +34664,14 @@ window.onAndroidBackPressed = function() {
   // ── tapa de diario ──
   function hito(ic,txt){C.hitos=C.hitos||[];C.hitos.push({t:C.temp,ic,txt});if(C.hitos.length>40)C.hitos.shift();}
   function noticia(h,sub,q,f){C.news=C.news||[];C.news.unshift({t:C.temp,f:f||'',h,s:sub,q:q||''});if(C.news.length>12)C.news.pop();try{save()}catch(_){}}
-  function retrato(sz){
-    try{const pl=Object.assign({},selectedPlayer);const k=clubKit(club(C.club));pl.jersey=[k[1],k[2]];pl.jerseyPattern=k[0];pl.shortColor=k[3];
+  function retrato(sz,self){
+    try{const pl=Object.assign({},selectedPlayer);const k=self?natKit(C.nac):clubKit(club(C.club));pl.jersey=[k[1],k[2]];pl.jerseyPattern=k[0];pl.shortColor=k[3];
       const c=document.createElement('canvas');c.width=sz*3;c.height=sz*3;const x=c.getContext('2d');x.scale(3*sz/120,3*sz/120);
       const g=x.createRadialGradient(60,55,10,60,60,70);g.addColorStop(0,'#fde68a');g.addColorStop(1,'#b45309');x.fillStyle=g;x.fillRect(0,0,120,120);
       x.translate(60,74);x.scale(1.75,1.75);drawCabezonPreview(x,0,0,pl);return c.toDataURL('image/png');}catch(e){return ''}
   }
   function diario(win,extra,m){
-    const me=club(C.club),pl=player(),opp=(m&&m.opp&&m.opp.n)||'el rival',comp=m&&m.lbl?m.lbl.split(' · ')[0]:'';
+    const me=m&&m.self?{n:nac(C.nac)[1]}:club(C.club),pl=player(),opp=(m&&m.opp&&m.opp.n)||'el rival',comp=m&&m.lbl?m.lbl.split(' · ')[0]:'';
     const compT=comp?comp.charAt(0)+comp.slice(1).toLowerCase():'';const tgT=totals(true).g;const mil=Math.floor(tgT/50);const gT=(win&&mil>(C.mil||0)&&mil>0)?(C.mil=mil,mil*50):0;const racha=C.streak||0;
     const kind=m&&m.k?tipo(m.k).replace(/^\S+\s/,'').toLowerCase():'la jugada';
     let t,sub,q;
@@ -34681,7 +34685,7 @@ window.onAndroidBackPressed = function() {
     else if(racha<=-3){t='CRISIS';sub=me.n+' perdió otra vez, ahora ante '+opp+'. '+pl+' no encuentra su mejor versión.';q='Hay que levantar la cabeza y trabajar';}
     else{t=rnd(['TARDE PARA EL OLVIDO','SE ESCAPÓ','GOLPE DURO']);sub=opp+' se llevó el partido. '+pl+' tendrá revancha en la próxima.';q='Ya pensamos en lo que viene';}
     const f=(comp?compT+' · ':'')+'Temporada '+C.temp;noticia(t,sub,q,f);
-    const img=retrato(120);
+    const img=retrato(120,m&&m.self);
     return '<div class="nxc-card nxd" style="background:#f4efe2;color:#1b1712;border:0;padding:14px;font-family:Georgia,serif;transform:rotate(-1.2deg);box-shadow:0 18px 40px rgba(0,0,0,.55);animation:nxdIn .55s cubic-bezier(.2,1.4,.4,1)"><style>@keyframes nxdIn{from{transform:rotate(-14deg) scale(1.6);opacity:0}}</style>'
       +'<div style="text-align:center;border-bottom:3px double #1b1712;padding-bottom:4px"><div style="font:900 22px Georgia,serif;letter-spacing:1px">El Cabezón Deportivo</div><div style="display:flex;justify-content:space-between;font:700 9.5px Georgia,serif;letter-spacing:1px;margin-top:2px"><span>'+esc(f.toUpperCase())+'</span><span>EDICIÓN ESPECIAL</span></div></div>'
       +'<div style="font:900 30px/1.02 Georgia,serif;margin:10px 0 8px;text-transform:uppercase;letter-spacing:-.5px">'+esc(t)+'</div>'
@@ -35085,7 +35089,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.9.3';
+  const VER='1.9.4';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
