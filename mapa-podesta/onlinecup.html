@@ -33524,7 +33524,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.9.2 (b202)</div>
+<div class="app-version-tag" id="nx-app-version">v1.9.3 (b203)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -35085,7 +35085,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.9.2';
+  const VER='1.9.3';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -35126,8 +35126,8 @@ window.onAndroidBackPressed = function() {
   function check(){const wasFirst=first;first=false;
     fetch('cup-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
       const nv=x=>String(x).split('.').map(n=>+n||0),gt=(a,b)=>{a=nv(a);b=nv(b);for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false};
-      if(d&&d.v&&gt(d.v,VER)&&wasFirst&&!enPartido()){try{if(sessionStorage.getItem('nx_heal')!==d.v){sessionStorage.setItem('nx_heal',d.v);window.nxToast&&nxToast('Actualizando','Cargando la versión '+d.v+'…');
-        Promise.resolve().then(async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^cup-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?v='+d.v+'&t='+Date.now());});return;}}catch(e){}}
+      if(d&&d.v&&gt(d.v,VER)&&wasFirst&&!enPartido()){try{if(sessionStorage.getItem('nx_heal')!==d.v){const u0=location.pathname+'?v='+d.v+'&t='+Date.now();fetch(u0,{cache:'no-store'}).then(r=>r.text()).then(t=>{if(t.indexOf("VER='"+d.v+"'")<0){first=true;setTimeout(check,20000);return;}sessionStorage.setItem('nx_heal',d.v);window.nxToast&&nxToast('Actualizando','Cargando la versión '+d.v+'…');
+        Promise.resolve().then(async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/^cup-v/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.replace(u0);});}).catch(()=>{first=true;setTimeout(check,20000);});return;}}catch(e){}}
       if(d&&d.v&&gt(d.v,VER)){pend=d.v;if(!enPartido())show('upd','Nueva versión '+d.v,'Mejoras y arreglos listos. Tarda un segundo.','ACTUALIZAR');}
     }).catch(()=>{});
   }
