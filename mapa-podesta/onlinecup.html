@@ -33523,7 +33523,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.9.0 (b200)</div>
+<div class="app-version-tag" id="nx-app-version">v1.9.1 (b201)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -34157,7 +34157,19 @@ window.onAndroidBackPressed = function() {
     ['mer','Merengues de Madrid','EU',5,'#ffffff','#c9a227'],['cul','Culés de Barcelona','EU',5,'#a50044','#004d98'],
     ['col','Colchoneros de Madrid','EU',5,'#cb3524','#ffffff'],['ciu','Ciudadanos Celestes','EU',5,'#6cabdd','#ffffff'],
     ['roj','Rojos de Anfield','EU',5,'#c8102e','#ffffff'],['nez','Neroazzurri de Milán','EU',5,'#0068a8','#111111'],
-    ['vec','Vecchia Signora de Turín','EU',5,'#111111','#ffffff'],['psg','Parisinos del Parque','EU',5,'#004170','#da291c']
+    ['vec','Vecchia Signora de Turín','EU',5,'#111111','#ffffff'],['psg','Parisinos del Parque','EU',5,'#004170','#da291c'],
+    ['man','Diablos de Mánchester','EU',4,'#da291c','#ffffff'],['tot','Gallos del Norte de Londres','EU',4,'#ffffff','#132257'],
+    ['new','Urracas de Newcastle','EU',4,'#111111','#ffffff'],['avl','Villanos de Birmingham','EU',4,'#670e36','#95bfe5'],
+    ['val','Che de Valencia','EU',4,'#ffffff','#ee3524'],['bet','Béticos de Sevilla','EU',4,'#00954c','#ffffff'],
+    ['rso','Txuri-Urdin de San Sebastián','EU',4,'#0067b1','#ffffff'],['sub','Submarino Amarillo','EU',4,'#ffe667','#005187'],
+    ['rom','Lobos de Roma','EU',4,'#8e1f2f','#f0bc42'],['laz','Águilas de Roma','EU',4,'#87d8f7','#ffffff'],
+    ['fio','Viola de Florencia','EU',4,'#592c82','#ffffff'],['ata','Diosa de Bérgamo','EU',4,'#1e71b8','#111111'],
+    ['bvb','Negro-Amarillos de Dortmund','EU',4,'#fde100','#111111'],['lev','Farmacéuticos de Leverkusen','EU',4,'#e32221','#111111'],
+    ['rbl','Toros de Leipzig','EU',4,'#ffffff','#dd0741'],['sge','Águilas de Fráncfort','EU',4,'#111111','#e1000f'],
+    ['vfb','Suabos de Stuttgart','EU',4,'#ffffff','#e32219'],
+    ['mar','Olímpicos de Marsella','EU',4,'#ffffff','#2faee0'],['lyo','Leones de Lyon','EU',4,'#ffffff','#da0812'],
+    ['lil','Dogos de Lille','EU',4,'#e01e13','#20325f'],['mon','Monegascos del Principado','EU',4,'#e51b22','#ffffff'],
+    ['len','Sangre y Oro de Lens','EU',4,'#fff200','#ec1c24']
   ].map(a=>({id:a[0],n:a[1],lg:a[2],t:a[3],c1:a[4],c2:a[5]}));
   // camisetas: patrón (lisa, bastones, franja-horizontal, banda, mitades) y color del short
   const KIT={xen:['franja-horizontal','#0b3d91'],mil:['banda','#111111'],aca:['bastones','#111111'],dia:['lisa','#0b2a6f'],cue:['bastones','#1d3a8a'],can:['bastones','#ffffff'],
@@ -34165,22 +34177,40 @@ window.onAndroidBackPressed = function() {
     fla:['franja-horizontal','#ffffff'],ver:['lisa','#ffffff'],tri:['franja-horizontal','#ffffff'],tim:['lisa','#111111'],pei:['lisa','#ffffff'],gal:['bastones','#111111'],
     gar:['lisa','#111111'],glx:['franja-horizontal','#ffffff'],dor:['lisa','#111111'],tor:['lisa','#ffffff'],leo:['bastones','#111111'],par:['lisa','#ffffff'],
     art:['lisa','#ffffff'],blu:['lisa','#034694'],ros:['bastones','#ffffff'],bav:['lisa','#dc052d'],mer:['lisa','#ffffff'],cul:['bastones','#004d98'],
-    col:['bastones','#1d3a8a'],ciu:['lisa','#ffffff'],roj:['lisa','#c8102e'],nez:['bastones','#111111'],vec:['bastones','#111111'],psg:['franja-horizontal','#004170']};
+    col:['bastones','#1d3a8a'],ciu:['lisa','#ffffff'],roj:['lisa','#c8102e'],nez:['bastones','#111111'],vec:['bastones','#111111'],psg:['franja-horizontal','#004170'],
+    man:['lisa','#ffffff'],tot:['lisa','#132257'],new:['bastones','#111111'],avl:['lisa','#ffffff'],val:['lisa','#111111'],bet:['bastones','#ffffff'],rso:['bastones','#ffffff'],sub:['lisa','#ffe667'],
+    rom:['lisa','#ffffff'],laz:['lisa','#ffffff'],fio:['lisa','#ffffff'],ata:['bastones','#111111'],bvb:['lisa','#111111'],lev:['lisa','#111111'],rbl:['lisa','#ffffff'],sge:['lisa','#111111'],vfb:['franja-horizontal','#ffffff'],
+    mar:['lisa','#ffffff'],lyo:['lisa','#ffffff'],lil:['lisa','#20325f'],mon:['mitades','#ffffff'],len:['franja-horizontal','#111111']};
   const NKIT={ar:['bastones','#6cb4ee','#ffffff','#111111'],br:['lisa','#facc15','#16a34a','#1d4ed8'],uy:['lisa','#6cb4ee','#ffffff','#111111'],co:['lisa','#facc15','#1d3a8a','#1d3a8a'],
     cl:['lisa','#d0021b','#ffffff','#1d3a8a'],mx:['lisa','#166534','#ffffff','#ffffff'],py:['bastones','#d0021b','#ffffff','#1d3a8a'],es:['lisa','#c8102e','#facc15','#1d3a8a'],
     fr:['lisa','#1d3a8a','#ffffff','#ffffff'],it:['lisa','#1d6fd6','#ffffff','#ffffff'],de:['lisa','#ffffff','#111111','#111111'],en:['lisa','#ffffff','#1d3a8a','#1d3a8a'],
     pt:['lisa','#9f1239','#166534','#166534'],us:['lisa','#ffffff','#1d3a8a','#1d3a8a']};
-  const GKN=['El Pulpo','Manotas','La Muralla','El Gato','Candado','Paredón','El Arañazo','Tenaza','Guantes','El Muro','Cerrojo','La Araña'];
-  const SUR={AR:['Ferreyra','Godoy','Benítez','Ríos','Cardozo','Olmedo','Sosa','Villalba','Quiroga','Acosta','Ledesma','Peralta'],BR:['Souza','Lima','Ribeiro','Barbosa','Carvalho','Teixeira','Moura','Pires'],
-    US:['Miller','Walker','Brooks','Turner','Ramírez','Carter','Hayes','Reyes'],EU:['Rossi','Müller','Moreau','García','Novak','Bianchi','Lindqvist','Duarte','Kovač','Martens']};
-  const SKIN=['#ffedd5','#fde2c4','#f5d0a9','#e0ac69','#c68642','#8d5524','#5c3a21'],HAIRC=['#18181b','#2b1a0a','#5c4033','#a16207','#eab308','#d4d4d8'];
-  const HAIRT=['corto-oscuro','rubio-corto','buzz','calvo','pelado','rastas','blonde'];
+  const GKN=['El Pulpo','La Muralla','El Gato','Paredón','El Muro','La Araña','El Halcón','Cerrojo'];
+  const FN={AR:['Tomás','Facundo','Nahuel','Agustín','Franco','Lautaro','Matías','Gonzalo','Ezequiel','Leandro','Cristian','Marcos','Julián','Bruno','Iván','Santiago','Ramiro','Germán'],
+    BR:['Thiago','Rafael','Lucas','Weverton','Everson','Cássio','Fábio','Diego','Bruno','Hugo','Gabriel','Matheus'],
+    US:['Matt','Brad','Zack','Sean','Tyler','Ethan','Kyle','Chris','Jake','Drake','Josh','Andre'],
+    en:['Jack','Harry','Sam','Tom','Aaron','Jordan','James','Ben','Callum','Dean','Luke','Ollie'],es:['Álex','Unai','Iñaki','David','Sergio','Pau','Jon','Rubén','Joan','Diego','Adrián','Marc'],
+    it:['Gianluca','Marco','Alessio','Davide','Federico','Matteo','Simone','Lorenzo','Andrea','Pietro','Nicolò','Luca'],de:['Lukas','Jonas','Leon','Florian','Kevin','Niklas','Tim','Moritz','Jan','Felix','Marvin','Oliver'],
+    fr:['Hugo','Lucas','Mathis','Théo','Benoît','Alban','Mike','Kévin','Steve','Brice','Yann','Rémi']};
+  const SN={en:['Pickford','Walsh','Henderson','Fletcher','Bennett','Hughes','Pope','Ramsdale','Carter','Shaw','Wright','Morris'],es:['Remiro','Iturbe','Sánchez','Garrido','Llorente','Ortega','Soler','Arrizabalaga','Herrero','Villar','Martín','Agirre'],
+    it:['Rossi','Ferrari','Esposito','Bianchi','Romano','Ricci','Marino','Greco','Bruno','Galli','Conti','Caruso'],de:['Müller','Schmidt','Becker','Hoffmann','Wagner','Schulz','Koch','Richter','Krüger','Wolf','Zimmermann','Braun'],
+    fr:['Moreau','Lefebvre','Dubois','Laurent','Girard','Bonnet','Fournier','Mercier','Lambert','Faure','Rousseau','Blanc']};
+  const SUR={AR:['Ferreyra','Godoy','Benítez','Ríos','Cardozo','Olmedo','Sosa','Villalba','Quiroga','Acosta','Ledesma','Peralta','Rossi','Lanzini','Medina','Herrera','Aguirre','Molina','Domínguez','Paredes','Romero','Ibáñez','Correa','Ojeda'],BR:['Souza','Lima','Ribeiro','Barbosa','Carvalho','Teixeira','Moura','Pires','Santos','Oliveira','Alves','Rocha','Nascimento','Araújo','Mendes','Costa'],
+    US:['Miller','Walker','Brooks','Turner','Ramírez','Carter','Hayes','Reyes','Johnson','Bennett','Cooper','Morgan','Parker','Steffen','Horvath','Zimmerman'],EU:['Rossi','Müller','Moreau','García','Novak','Bianchi','Lindqvist','Duarte','Kovač','Martens']};
+  const SKIN=['#ffedd5','#fde2c4','#f5d0a9','#e0ac69','#c68642','#8d5524','#5c3a21'],HAIRC=['#18181b','#18181b','#2b1a0a','#2b1a0a','#3f2a1d','#5c4033'],HAIRB=['#a16207','#c8a165'];
+  const HAIRT=['corto-despeinado','corto-despeinado','buzz','rapado-oscuro','rulos-cortos','corto-despeinado','buzz','calvo'];
   const GKC=['#22c55e','#f97316','#a855f7','#facc15','#06b6d4','#ec4899','#84cc16'];
   const GST=['dibu','curpua','neube','malisson'];
   const hsh=t=>{let h=7;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return h};
   function person(seed,lg,kit,goalie){
     const h=hsh(seed),pick=(a,k)=>a[(h>>>k)%a.length];
-    const o={id:'nxc_'+seed,nombre:goalie?pick(GKN,1)+' '+pick(SUR[lg]||SUR.AR,5):pick(SUR[lg]||SUR.AR,3),pais:'',skin:pick(SKIN,7),hair:pick(HAIRC,9),hairType:pick(HAIRT,11),beard:(h>>>13)%3===0?pick(HAIRC,15):null,beardType:(h>>>13)%3===0?'beard':'none'};
+    const ctry=String(lg).length===2&&lg===lg.toLowerCase()?lg:null;const L=ctry?'EU':lg;
+    const sur=ctry&&SN[ctry]?SN[ctry]:(SUR[L]||SUR.AR),fn=FN[ctry||L]||FN.AR;
+    const skin=pick(SKIN,7),dark=SKIN.indexOf(skin)>=4;
+    const ht=dark&&(h>>>21)%3===0?'afro-short':pick(HAIRT,11);
+    const hc=(ctry==='de'||ctry==='en'||L==='US')&&!dark&&(h>>>23)%4===0?pick(HAIRB,25):pick(HAIRC,9);
+    const nm=goalie?((h>>>27)%5===0?pick(GKN,1)+' '+pick(sur,5):pick(fn,1)+' '+pick(sur,5)):pick(sur,3);
+    const o={id:'nxc_'+seed,nombre:nm,pais:'',skin,hair:hc,hairType:ht,beard:(h>>>13)%3===0?hc:null,beardType:(h>>>13)%3===0?'beard':'none'};
     if(goalie){const c=pick(GKC,17);o.jersey=[c,c];o.jerseyPattern='lisa';o.shortColor='#111111';o.nxStyle=pick(GST,19);}
     else{o.jersey=[kit[1],kit[2]];o.jerseyPattern=kit[0];o.shortColor=kit[3];}
     return o;
@@ -34188,8 +34218,8 @@ window.onAndroidBackPressed = function() {
   const clubKit=c=>{const k=KIT[c.id]||['lisa',c.c1];return [k[0],c.c1,c.c2,k[1]]};
   const natKit=id=>NKIT[id]||NKIT.ar;
   function rivalOf(m){
-    if(m.opp.flag){const n=NAC.find(x=>x[1]===m.opp.n)||NAC[0];return {lg:'EU',kit:natKit(n[0]),key:'nat_'+n[0]};}
-    return {lg:m.opp.lg,kit:clubKit(m.opp),key:m.opp.id};
+    if(m.opp.flag){const n=NAC.find(x=>x[1]===m.opp.n)||NAC[0];const L={ar:'AR',br:'BR',us:'US',mx:'AR',uy:'AR',co:'AR',cl:'AR',py:'AR',pt:'es'}[n[0]]||n[0];return {lg:L,kit:natKit(n[0]),key:'nat_'+n[0]+'_e'+Math.floor(((C&&C.temp)||1)/3)};}
+    return {lg:m.opp.lg==='EU'?(EUC[m.opp.id]||'es'):m.opp.lg,kit:clubKit(m.opp),key:m.opp.id+'_e'+Math.floor(((C&&C.temp)||1)/3)};
   }
   window.__nxCareerGk=function(m){const r=rivalOf(m);return person(r.key+'_gk',r.lg,r.kit,true)};
   const LIGA={1:'Reserva · Liga Argentina',2:'Primera · Liga Argentina',3:'Brasileirão / MLS',4:'Europa',5:'Europa · Elite'};
@@ -34232,6 +34262,7 @@ window.onAndroidBackPressed = function() {
   const css=`#nxc{position:fixed;inset:0;z-index:99990;display:none;overflow:auto;background:radial-gradient(120% 50% at 50% 0%,#1b2550 0%,#070b18 60%);color:#f1f5f9;font-family:'Outfit',system-ui,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom))}
   #nxc.on{display:block}#nxc .w{max-width:480px;margin:0 auto}
   .nxc-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.nxc-top h2{flex:1;margin:0;font:900 20px 'Outfit',system-ui,sans-serif;letter-spacing:1px;background:linear-gradient(90deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  body.nxc-lock #mundial-seleccion,body.nxc-lock #mundial-seleccion *{pointer-events:none!important}
   .nxc-x{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cbd5e1;font-size:18px;cursor:pointer}
   .nxc-bd{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.4);flex:0 0 auto}
   .nxc-bd b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px #000;font-weight:900;letter-spacing:.5px}
@@ -34261,7 +34292,7 @@ window.onAndroidBackPressed = function() {
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const ov=document.createElement('div');ov.id='nxc';ov.innerHTML='<div class="w"></div>';document.body.appendChild(ov);
   const W=()=>ov.querySelector('.w');
-  function show(html){W().innerHTML=html;ov.classList.add('on');ov.scrollTop=0;const x=ov.querySelector('.nxc-x');if(x)x.onclick=close;}
+  function show(html){W().innerHTML=html;ov.classList.add('on');ov.scrollTop=0;const x=ov.querySelector('.nxc-x');if(x)x.onclick=()=>{document.body.classList.remove('nxc-lock');close();};}
   function close(){ov.classList.remove('on');}
   const top=t=>'<div class="nxc-top"><h2>'+t+'</h2><button class="nxc-x" aria-label="Cerrar">×</button></div>';
 
@@ -34283,11 +34314,11 @@ window.onAndroidBackPressed = function() {
     W().querySelectorAll('[data-num]').forEach(b=>b.onclick=()=>{pickNum=+b.dataset.num;hap('light');wizard()});
     W().querySelectorAll('[data-foot]').forEach(b=>b.onclick=()=>{pickFoot=b.dataset.foot;hap('light');wizard()});
     const g=W().querySelector('.nxc-go');if(pickClub&&pickNac)g.onclick=()=>{
-      C={age0:17,num:pickNum,foot:pickFoot,fans:50,seasons:[],firstWin:0,hitos:[{t:1,ic:'🌱',txt:'Debutó a los 17 años en la Reserva de '+club(pickClub).n}],news:[],stats:{pj:0,pg:0,gt:0},v:45+bonusIni(),club:pickClub,tier:1,nac:pickNac,temp:1,fecha:0,res:[],pts:0,riv:{},phase:'liga',sel:null,tit:{liga:0,nac:0,campeones:0,bd:0},hist:[{t:1,club:pickClub,tier:1}],conv:false};
+      C={pid:(selectedPlayer&&selectedPlayer.id)||null,age0:17,num:pickNum,foot:pickFoot,fans:50,seasons:[],firstWin:0,hitos:[{t:1,ic:'🌱',txt:'Debutó a los 17 años en la Reserva de '+club(pickClub).n}],news:[],stats:{pj:0,pg:0,gt:0},v:45+bonusIni(),club:pickClub,tier:1,nac:pickNac,temp:1,fecha:0,res:[],pts:0,riv:{},phase:'liga',sel:null,tit:{liga:0,nac:0,campeones:0,bd:0},hist:[{t:1,club:pickClub,tier:1}],conv:false};
       seedRivals();save();snd('success');hap('success');hub();
     };
   }
-  const EUC={leo:'es',col:'es',mer:'es',cul:'es',art:'en',blu:'en',ciu:'en',roj:'en',par:'it',ros:'it',nez:'it',vec:'it',bav:'de',psg:'fr'};
+  const EUC={leo:'es',col:'es',mer:'es',cul:'es',val:'es',bet:'es',rso:'es',sub:'es',art:'en',blu:'en',ciu:'en',roj:'en',man:'en',tot:'en',new:'en',avl:'en',par:'it',ros:'it',nez:'it',vec:'it',rom:'it',laz:'it',fio:'it',ata:'it',bav:'de',bvb:'de',lev:'de',rbl:'de',sge:'de',vfb:'de',psg:'fr',mar:'fr',lyo:'fr',lil:'fr',mon:'fr',len:'fr'};
   const EUN={es:['Liga Española','Copa del Rey'],en:['Liga Inglesa','Copa de Inglaterra'],it:['Liga Italiana','Copa Italia'],de:['Liga Alemana','Copa de Alemania'],fr:['Liga Francesa','Copa de Francia']};
   function comps(){
     const me=club(C.club);
@@ -34296,7 +34327,7 @@ window.onAndroidBackPressed = function() {
     if(me.lg==='US')return {liga:'Liga MLS',copa:'Copa de EE.UU.',cont:'Copa Norteamericana',cp:['US']};
     const e=EUN[EUC[me.id]]||EUN.es;return {liga:e[0],copa:e[1],cont:'Copa de Campeones',cp:['EU']};
   }
-  const CLAS={xen:'mil',mil:'xen',aca:'dia',dia:'aca',can:'lep',lep:'can',pin:'lob',lob:'pin',ver:'tim',tim:'ver',tri:'tim',mer:'cul',cul:'mer',col:'mer',ros:'nez',nez:'ros',art:'blu',blu:'art',glx:'dor',dor:'glx',roj:'ciu',ciu:'roj',fla:'gal',gal:'fla',for:'gra',gra:'for',cue:'bic',bic:'cue',pei:'tri',gar:'tor',tor:'gar',vec:'nez',leo:'par',par:'leo',bav:'psg',psg:'bav'};
+  const CLAS={xen:'mil',mil:'xen',aca:'dia',dia:'aca',can:'lep',lep:'can',pin:'lob',lob:'pin',ver:'tim',tim:'ver',tri:'tim',mer:'cul',cul:'mer',col:'mer',ros:'nez',nez:'ros',art:'blu',blu:'art',glx:'dor',dor:'glx',roj:'ciu',ciu:'roj',fla:'gal',gal:'fla',for:'gra',gra:'for',cue:'bic',bic:'cue',pei:'tri',gar:'tor',tor:'gar',vec:'nez',leo:'rso',rso:'leo',par:'rom',man:'ciu',tot:'art',bet:'val',rom:'laz',laz:'rom',fio:'vec',bav:'bvb',bvb:'bav',psg:'mar',mar:'psg',lyo:'mar',lil:'len',len:'lil',sge:'vfb',vfb:'sge'};
   const isClasico=(a,b)=>CLAS[a]===b||CLAS[b]===a;
   const CUPR=['Octavos de final','Cuartos de final','Semifinal','Final'],CONR=['Cuartos de final','Semifinal','Final'];
   function stageK(st){return st==='Final'?rnd(['pend','combo','mano1']):st==='Semifinal'?rnd(['combo','mano1','corner']):rnd(['mano','corner','pen1','mano1','ang'])}
@@ -34313,15 +34344,18 @@ window.onAndroidBackPressed = function() {
     return cal;
   }
   function leagueClubs(){
-    const me=club(C.club);let pool=CL.filter(c=>c.id!==C.club&&(C.tier<=2?c.lg==='AR':(me.lg==='EU'?c.lg==='EU':c.t===C.tier||c.lg===me.lg)));
+    const me=club(C.club);let pool=CL.filter(c=>c.id!==C.club&&(C.tier<=2&&me.lg==='AR'?c.lg==='AR':(me.lg==='EU'?c.lg==='EU'&&EUC[c.id]===EUC[me.id]:c.lg===me.lg)));
     if(pool.length<5)pool=CL.filter(c=>c.id!==C.club&&Math.abs(c.t-C.tier)<=1);
     return pool;
   }
   function seedRivals(){let p=leagueClubs().sort(()=>Math.random()-.5);const cr=CLAS[C.club];if(cr&&p.some(c=>c.id===cr))p=[club(cr)].concat(p.filter(c=>c.id!==cr));p=p.slice(0,5);C.riv={};p.forEach(c=>C.riv[c.id]=0);C.out={};C.cups={};C.cal=buildCal();C.ci=0;}
 
   // ── pantalla principal ──
+  function lockPlayer(){if(!C)return;try{if(!C.pid&&selectedPlayer){C.pid=selectedPlayer.id;save();}const p=(window.MUNDIAL_JUGADORES||[]).find(x=>x.id===C.pid);if(p&&selectedPlayer!==p){selectedPlayer=window.selectedPlayer=p;try{renderPlayersList()}catch(e){}}}catch(e){}}
   function hub(){
     if(!C)return wizard();
+    lockPlayer();
+    {const me=club(C.club);if(me.lg==='EU'&&C.phase==='liga'&&!(C.fecha||0)&&!(C.ci||0)&&Object.keys(C.riv||{}).some(id=>EUC[id]!==EUC[me.id])){seedRivals();save();}}
     if(C.phase==='liga'&&C.cal&&!nextMatch()){closeLiga();save();}
     if(C.phase==='fin')return seasonEnd();
     if(C.ev&&C.phase==='liga')return showEv(hub);
@@ -34393,6 +34427,7 @@ window.onAndroidBackPressed = function() {
   function diffFor(m){return (.85+C.tier*.08+(m.final?.08:0))*(1-formOf()*.035)}
   function playMatch(m){
     if(!m)return;
+    lockPlayer();document.body.classList.add('nxc-lock');
     const s=SIT[m.k];active={m,s,t0:Date.now()};
     window.__nxCareerDiff=diffFor(m);
     close();
@@ -34918,7 +34953,8 @@ window.onAndroidBackPressed = function() {
   };
   window.__nxDecisive=function(){try{if(active)return remainingShots<=1||!!active.m.final;if(gameMode==='penales')return !!isDecisiveShot;if(gameMode==='clasico'||gameMode==='dianas')return remainingShots<=1;}catch(e){}return false};
   window.__nxQuiet=function(){if(!active)return false;const e=document.getElementById('mundial-estadio');return !!(e&&e.style.display==='flex')};
-  window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{active=null;dyn=null;unwear();window.__nxCarPenal=false;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
+  {let idle=0;setInterval(()=>{if(!document.body.classList.contains('nxc-lock'))return idle=0;const go=document.getElementById('gameover-overlay');if(!active&&!ov.classList.contains('on')&&!window.__nxCarPending&&!(go&&go.style.display==='flex')){if(++idle>=3){document.body.classList.remove('nxc-lock');idle=0;}}else idle=0;},1000);}
+  window.nxCarrera={open:()=>{hub()},hasCareer:()=>!!C,cancel:()=>{document.body.classList.remove('nxc-lock');active=null;dyn=null;unwear();window.__nxCarPenal=false;window.__nxCareerDiff=1;window.__nxShotsMax=5;}};
   // si se vuelve al menú sin tocar "Continuar", mostrar el resultado igual
   setInterval(()=>{if(window.__nxCarPending){const host=document.getElementById('mundial-seleccion');const go=document.getElementById('gameover-overlay');if(host&&host.offsetParent&&(!go||go.style.display!=='flex')){const p=window.__nxCarPending;openResult(p[0],p[1],p[2],p[3]);}}},800);
 })();
@@ -35048,7 +35084,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.9.0';
+  const VER='1.9.1';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
