@@ -29026,13 +29026,13 @@ if (player.hairType === 'rulos-cortos') {
       ctx.fillRect(0, adY + adH - 1, adW, 1);
 
       // Definir los carteles (todas las 6 marcas)
-      const ads = [
-        { text: '⚽ COPA NEXOS 26',  bg: '#1a237e', fg: '#ffffff', accent: '#ffd600' },
-        { text: '📦 MERCADO LIEBRE', bg: '#fff159', fg: '#2d3277', accent: '#3483fa' }, // Mercado Libre allusion
-        { text: '👟 ADIDES',          bg: '#0a0a0c', fg: '#ffffff', accent: '#00f0ff' }, // Adidas
-        { text: '🥤 COLALOCA',        bg: '#b71c1c', fg: '#ffffff', accent: '#ff8f00' }, // Coca-Cola
-        { text: '🍔 MCRONALDS',       bg: '#e65100', fg: '#ffffff', accent: '#ffee58' }, // McDonald's
-        { text: '📺 HISENSER',        bg: '#007575', fg: '#ffffff', accent: '#fbbf24' }  // Hisense
+      const ads = (window.__nxAds && window.__nxAds.length === 6) ? window.__nxAds : [
+        { text: '⚽ COPA NEXOS',          bg: '#1a237e', fg: '#ffffff', accent: '#ffd600' },
+        { text: '🗺️ NEXOS MAPS',          bg: '#0b1a4a', fg: '#ffffff', accent: '#22d3ee' },
+        { text: '📢 TU MARCA ACÁ',        bg: '#facc15', fg: '#1a1204', accent: '#0b1a4a' },
+        { text: '🏆 DESAFÍO DEL DÍA',     bg: '#b45309', fg: '#ffffff', accent: '#fde68a' },
+        { text: '👥 LIGA DE AMIGOS',      bg: '#15803d', fg: '#ffffff', accent: '#bbf7d0' },
+        { text: '🌐 NEXOSMAPS.COM',       bg: '#111827', fg: '#ffffff', accent: '#f472b6' }
       ];
 
       // Scroll continuo para 6 carteles
@@ -33527,7 +33527,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.9.7 (b207)</div>
+<div class="app-version-tag" id="nx-app-version">v1.9.8 (b208)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -35334,7 +35334,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.9.7';
+  const VER='1.9.8';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
