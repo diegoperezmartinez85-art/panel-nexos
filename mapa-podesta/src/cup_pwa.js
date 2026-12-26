@@ -1,6 +1,6 @@
 /* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.9.5';
+  const VER='1.9.6';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -13,7 +13,7 @@
   #pwa-guia-instalacion{display:none!important}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const bar=document.createElement('div');bar.id='nxp-bar';
-  bar.innerHTML='<img src="cup-icon-192.png" alt=""><div class="i"><div class="t"></div><div class="s"></div></div><button class="go"></button><button class="no" aria-label="Cerrar">×</button>';
+  bar.innerHTML='<img src="cup-icon2-192.png" alt=""><div class="i"><div class="t"></div><div class="s"></div></div><button class="go"></button><button class="no" aria-label="Cerrar">×</button>';
   document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(bar));if(document.body)document.body.appendChild(bar);
   let mode='';
   function show(m,t,s,btn){mode=m;bar.querySelector('.t').textContent=t;bar.querySelector('.s').textContent=s;const g=bar.querySelector('.go');g.textContent=btn||'';g.style.display=btn?'':'none';bar.classList.add('on');}

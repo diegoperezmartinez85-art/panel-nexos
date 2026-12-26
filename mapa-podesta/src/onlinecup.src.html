@@ -42,9 +42,9 @@ window.addEventListener('load',function(){setTimeout(go,1200)});['pointerdown','
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="NEXOS">
-  <link rel="apple-touch-icon" href="cup-icon-180.png">
-  <link rel="icon" type="image/png" href="cup-icon-192.png">
+  
+  <link rel="apple-touch-icon" href="cup-icon2-180.png">
+  <link rel="icon" type="image/png" href="cup-icon2-192.png">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
 
@@ -4982,7 +4982,7 @@ window.addEventListener('load',function(){setTimeout(go,1200)});['pointerdown','
 </style>
 </head>
 <body>
-<div id="nx-boot"><img src="cup-icon-192.png" alt=""><div class="t">Cargando Copa Nexos…</div><div class="bar"><i></i></div><small>Un segundo</small></div>
+<div id="nx-boot"><img src="cup-icon2-192.png" alt=""><div class="t">Cargando Copa Nexos…</div><div class="bar"><i></i></div><small>Un segundo</small></div>
 <script>
   // Fail-safe: si el usuario toca la pantalla de inicio, forzar su desaparición inmediata
   document.addEventListener('click', function(e) {
@@ -33524,7 +33524,7 @@ ctx.fillStyle = 'rgba(15, 23, 42, ' + (typeof ball3dShadowAlpha !== 'undefined' 
 
 
 </script>
-<div class="app-version-tag" id="nx-app-version">v1.9.5 (b205)</div>
+<div class="app-version-tag" id="nx-app-version">v1.9.6 (b206)</div>
 <script id="nx-back-button-handler">
 window.onAndroidBackPressed = function() {
   try {
@@ -35257,7 +35257,7 @@ window.onAndroidBackPressed = function() {
 </script>
 <script>/* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.9.5';
+  const VER='1.9.6';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -35270,7 +35270,7 @@ window.onAndroidBackPressed = function() {
   #pwa-guia-instalacion{display:none!important}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const bar=document.createElement('div');bar.id='nxp-bar';
-  bar.innerHTML='<img src="cup-icon-192.png" alt=""><div class="i"><div class="t"></div><div class="s"></div></div><button class="go"></button><button class="no" aria-label="Cerrar">×</button>';
+  bar.innerHTML='<img src="cup-icon2-192.png" alt=""><div class="i"><div class="t"></div><div class="s"></div></div><button class="go"></button><button class="no" aria-label="Cerrar">×</button>';
   document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(bar));if(document.body)document.body.appendChild(bar);
   let mode='';
   function show(m,t,s,btn){mode=m;bar.querySelector('.t').textContent=t;bar.querySelector('.s').textContent=s;const g=bar.querySelector('.go');g.textContent=btn||'';g.style.display=btn?'':'none';bar.classList.add('on');}
