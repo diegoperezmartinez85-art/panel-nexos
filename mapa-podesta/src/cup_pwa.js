@@ -1,6 +1,6 @@
 /* Copa Nexos: instalable + actualizaciones */
 (function(){
-  const VER='1.9.8';
+  const VER='1.9.9';
   window.NX_CUP_VER=VER;
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);

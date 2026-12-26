@@ -829,7 +829,7 @@
     if(dyn.kind==='corner'&&t<dyn.arr){const u=t/dyn.arr,f=dyn.from,to=dyn.to,cx=(f[0]+to[0])/2,cy=Math.min(f[1],to[1])-55;p.x=(1-u)*(1-u)*f[0]+2*(1-u)*u*cx+u*u*to[0];p.y=(1-u)*(1-u)*f[1]+2*(1-u)*u*cy+u*u*to[1];return;}
     if(dyn.kind==='corner'&&!dyn.landed){dyn.landed=1;p.x=dyn.to[0];p.y=dyn.to[1];try{isAiming=false}catch(e){}if(window.__nxFirePend){setTimeout(window.__nxFirePend,0);}}
     const left=dyn.dur-(t-dyn.arr),q=Math.max(0,left/dyn.dur);
-    if(dyn.kind==='mano'){try{arquero.y=dyn.gy+(150-dyn.gy)*(1-q);}catch(e){}}
+    if(dyn.kind==='mano'){try{arquero.y=dyn.gy+((dyn.gy2||118)-dyn.gy)*(1-q);}catch(e){}}
     // anillo de tiempo alrededor de la pelota
     try{ctx.save();ctx.lineWidth=3;ctx.strokeStyle=q>.35?'#4ade80':'#ef4444';ctx.beginPath();ctx.arc(p.x,p.y,15,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();
       ctx.font='900 13px Outfit, sans-serif';ctx.textAlign='center';ctx.fillStyle=q>.35?'#fff':'#fecaca';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=4;const tx=(dyn.kind==='corner'?'APUNTÁ CON LA MIRA · ':'¡DEFINÍ YA! · ')+Math.ceil(left/1000);ctx.strokeText(tx,200,262);ctx.fillText(tx,200,262);
@@ -856,7 +856,7 @@
   }
   function unwear(){if(saved&&saved.p){saved.p.jersey=saved.j;saved.p.jerseyPattern=saved.jp;saved.p.shortColor=saved.sc;}saved=null;}
   window.__nxShotSetup=function(){
-    lastSet=null;dyn=null;pendT=null;hd=null;
+    lastSet=null;dyn=null;pendT=null;hd=null;window.__nxWallTxt=null;window.__nxManoEase=1;
     wear();
     if(!active||!active.s.set)return;
     try{if(gameMode!=='clasico')return;}catch(e){return}
@@ -866,9 +866,9 @@
     const put=(x,y)=>{pelota.x=x;pelota.y=y;playerX=left?x+18:x-50;playerY=y-18;};
     const wall=(bx,by,n)=>{const o=n===2?[-11,11]:n===3?[-22,0,22]:[-33,-11,11,33];defensores=o.map((d,i)=>({x:bx+d,y:by+(Math.abs(d)>15?5:0),r:8.5,targetY:by+(Math.abs(d)>15?5:0),vy:0,baseX:bx+d}));};
     if(kind==='penal'){put(200,260);defensores=[];}
-    else if(kind==='mano'){const x=170+Math.random()*60;put(x,214);defensores=[];arquero.y=92;arquero.x=200+(x-200)*.35;dyn={kind:'mano',t0:performance.now()+350,arr:0,dur:2900,gy:92};}
+    else if(kind==='mano'){const x=170+Math.random()*60;put(x,214);defensores=[];arquero.y=88;arquero.x=200+(x-200)*.2;window.__nxManoEase=.6;dyn={kind:'mano',t0:performance.now()+350,arr:0,dur:3700,gy:88,gy2:118};}
     else if(kind==='ang'){const r=Math.random()<.5;put(r?252:148,258);wall(r?233:167,160,2);}
-    else if(kind==='corner'){const lf=Math.random()<.5;const x=lf?172+Math.random()*12:216+Math.random()*12;put(x,208);playerX=x-34;playerY=194;
+    else if(kind==='corner'){window.__nxWallTxt='¡LA DESPEJÓ EL DEFENSOR!';const lf=Math.random()<.5;const x=lf?172+Math.random()*12:216+Math.random()*12;put(x,208);playerX=x-34;playerY=194;
       defensores=[{x:x+(lf?22:-22),y:176,r:8.5,targetY:176,vy:0,baseX:x+(lf?22:-22)},{x:200+(lf?18:-18),y:150,r:8.5,targetY:150,vy:0,baseX:200+(lf?18:-18)}];arquero.y=82;
       window.__nxFx={from:lf?[6,46]:[394,46],to:[x,208],t0:performance.now()};
       dyn={kind:'corner',t0:performance.now()+350,arr:700,dur:2400,from:lf?[8,46]:[392,46],to:[x,208]};pelota.x=dyn.from[0];pelota.y=dyn.from[1];}
@@ -884,7 +884,7 @@
     ataja:['¡Atajó {g}! ¡Qué manos!','¡Tapadón de {g}!','¡Voló {g} y la sacó!','¡Una muralla, {g}!','¡Qué atajada!'],
     afuera:['¡Afuera! {p} se lo pierde','¡Uff! ¡Por muy poquito!','¡La tiró a la tribuna!','¡Se fue besando el palo!'],
     palo:['¡Palo! ¡Se escuchó en todo el estadio!','¡El travesaño le dijo que no a {p}!'],
-    barrera:['¡En la barrera! Bien parados atrás','¡Rebotó en la barrera!'],
+    barrera:['¡En la barrera! Bien parados atrás','¡Rebotó en la barrera!'],despeje:['¡Cabezazo… y la saca el defensor!','¡Se anticipó el central y la revoleó!'],
     rival:['¡Gol del rival! Silencio en la tribuna','¡Se la clavaron! Hay que reaccionar']};
   const INTRO={corner:['Córner. ¡Atento {p}!','Va el centro… ¡{p} en el área!'],mano:['¡{p} mano a mano con {g}!','¡Se escapa {p}! Solo contra {g}'],mano1:['¡Última contra! {p} solo'],
     pen:['Penal. {p} frente a {g}'],pen1:['Penal. {p} acomoda la pelota'],pend:['Penal decisivo… ¡silencio!'],
@@ -894,8 +894,8 @@
   function fillRel(t){const g=(arqueroJugador&&arqueroJugador.nombre)||'el arquero';const pn=(selectedPlayer&&selectedPlayer.nombre)||'el 10';const c=C?club(C.club).n:'el equipo';return t.replace(/\{p\}/g,pn).replace(/\{g\}/g,g).replace(/\{c\}/g,c);}
   function say(k,pool){const a=(pool||REL)[k];if(!a)return;let t=fillRel(rnd(a));if(active&&active.m&&(active.m.final||active.m.cl)&&pool===INTRO)t="89' · "+t;relT={t,until:performance.now()+2300,t0:performance.now()};}
   function relWatch(){try{if(typeof gameMode!=='undefined'&&gameMode==='online')return;const b=String(bannerTxt||'');if(b===lastBanner)return;lastBanner=b;if(!b)return;
-      if(/GOL DEL RIVAL/.test(b))say('rival');else if(/PALO Y ADENTRO/.test(b))say('palogol');else if(/🕸️/.test(b))say('ang');else if(/GOL|SIU|\+\d+/.test(b)&&!/ATAJ|AFUER|PALO|TRAVES|BARRERA/.test(b))say('gol');
-      else if(/ATAJ/.test(b))say('ataja');else if(/PALO|TRAVES/.test(b))say('palo');else if(/BARRERA/.test(b))say('barrera');else if(/AFUER/.test(b))say('afuera');}catch(e){}}
+      if(/GOL DEL RIVAL/.test(b))say('rival');else if(/PALO Y ADENTRO/.test(b))say('palogol');else if(/🕸️/.test(b))say('ang');else if(/GOL|SIU|\+\d+/.test(b)&&!/ATAJ|AFUER|PALO|TRAVES|BARRERA|DESPEJ/.test(b))say('gol');
+      else if(/ATAJ/.test(b))say('ataja');else if(/PALO|TRAVES/.test(b))say('palo');else if(/DESPEJ/.test(b))say('despeje');else if(/BARRERA/.test(b))say('barrera');else if(/AFUER/.test(b))say('afuera');}catch(e){}}
   function relDraw(ctx){relWatch();if(!relT)return;const now=performance.now();if(now>relT.until){relT=null;return;}
     const a=Math.min(1,(now-relT.t0)/180,(relT.until-now)/250);try{ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.font='800 9px Outfit, sans-serif';
       const MAX=200;const words=relT.t.split(' ');const lines=[''];words.forEach(wd=>{const tr=(lines[lines.length-1]+' '+wd).trim();if(ctx.measureText(tr).width>MAX&&lines[lines.length-1])lines.push(wd);else lines[lines.length-1]=tr;});

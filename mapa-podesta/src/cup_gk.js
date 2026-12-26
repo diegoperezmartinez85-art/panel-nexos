@@ -11,8 +11,8 @@
   const cpuGk=()=>{try{return gameMode!=='dianas'&&gameMode!=='local2p'&&gameMode!=='online'&&!(gameMode==='penales'&&penalesTurno==='defensa')}catch(e){return false}};
   const hist=[];let misses=0,goals=0,lastRead=false;
 
-  window.__nxGkFake=()=>{const s=sty();return Math.min(.92,(s.fake+(goals>=3?.1:0))*(window.__nxCareerDiff||1))};
-  window.__nxGkTrack=()=>{const s=sty();let k=s.track;if(goals>=3)k*=1.12;if(misses>=2)k*=.85;return k*(window.__nxCareerDiff||1)};
+  window.__nxGkFake=()=>{const s=sty();return Math.min(.92,(s.fake+(goals>=3?.1:0))*(window.__nxCareerDiff||1)*(window.__nxManoEase||1))};
+  window.__nxGkTrack=()=>{const s=sty();let k=s.track;if(goals>=3)k*=1.12;if(misses>=2)k*=.85;return k*(window.__nxCareerDiff||1)*(window.__nxManoEase||1)};
 
   // decide el lado: lee al pateador si repite siempre el mismo palo
   window.__nxGkDecide=function(isLeft,isRight){
@@ -58,7 +58,7 @@
       if(k!==introKey){introKey=k;say(sty().n.charAt(0)+sty().n.slice(1).toLowerCase()+': ¡vení!',1600);}
       const st=pelota.status;
       if(st!==lastStatus){
-        if(st==='bloqueado'){const nearGk=Math.hypot(pelota.x-arquero.x,pelota.y-arquero.y)<38&&!/BARRERA/i.test(String(typeof bannerTxt!=='undefined'?bannerTxt:''));if(nearGk)say(lastRead?pick(READ):pick(SAVE));misses++;goals=0;}
+        if(st==='bloqueado'){const nearGk=Math.hypot(pelota.x-arquero.x,pelota.y-arquero.y)<38&&!/BARRERA|DESPEJ/i.test(String(typeof bannerTxt!=='undefined'?bannerTxt:''));if(nearGk)say(lastRead?pick(READ):pick(SAVE));misses++;goals=0;}
         else if(st==='gol'){goals++;misses=0;}
         else if(st==='afuera'||st==='palo'){misses++;goals=0;}
         lastStatus=st;
