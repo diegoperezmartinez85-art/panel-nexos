@@ -81,18 +81,18 @@
   function openModes(){
     if(!window.nxModal)return;
     const cur=barMode();
-    let h='<h3>¿A qué jugás?</h3><div class="sub">Elegí el modo y después tocá JUGAR.</div><div class="nxl-grid">'+dailyTile()+ligaTile();
+    let h='<h3>¿A qué jugás?</h3><div class="sub">Elegí el modo y después tocá JUGAR.</div><div class="nxl-grid">'+dailyTile()+ligaTile()+(window.nxFestejos?'<button class="nxl-tile big" id="nxl-fest"><span class="e">🎉</span><span class="t">Mis festejos</span><span class="d">Elegí cómo festejás tus goles: avioncito, SIUUU, corazón…</span></button>':'');
     MODES.forEach((m,i)=>{const r=rec(m);h+='<button class="nxl-tile'+(i===0?' big':'')+(m.id===cur?' sel':'')+'" data-m="'+m.id+'">'+(i===0?'<span class="tag">NUEVO</span>':i===1?'<span class="tag" style="background:#0ea5e9">EN VIVO</span>':'')+'<span class="e">'+m.e+'</span><span class="t">'+m.n+'</span><span class="d">'+m.d+'</span>'+(r?'<span class="r">Tu récord: '+r+'</span>':'')+'</button>'});
     h+='</div>';
     window.nxModal(h);
-    {const dt=document.getElementById('nxl-daily');if(dt)dt.onclick=()=>{try{window.nxModalClose&&window.nxModalClose()}catch(e){}startDaily();};const lt=document.getElementById('nxl-liga');if(lt)lt.onclick=openLiga;}
-    document.querySelectorAll('.nxl-tile:not(#nxl-daily):not(#nxl-liga)').forEach(b=>b.onclick=()=>{setMode(b.dataset.m,true);try{typeof playSound==='function'&&playSound('tap');typeof triggerHaptic==='function'&&triggerHaptic('light')}catch(e){}try{window.nxModalClose&&window.nxModalClose()}catch(e){}flash();});
+    {const dt=document.getElementById('nxl-daily');if(dt)dt.onclick=()=>{try{window.nxModalClose&&window.nxModalClose()}catch(e){}startDaily();};const lt=document.getElementById('nxl-liga');if(lt)lt.onclick=openLiga;const fb=document.getElementById('nxl-fest');if(fb)fb.onclick=()=>window.nxFestejos();}
+    document.querySelectorAll('.nxl-tile:not(#nxl-daily):not(#nxl-liga):not(#nxl-fest)').forEach(b=>b.onclick=()=>{setMode(b.dataset.m,true);try{typeof playSound==='function'&&playSound('tap');typeof triggerHaptic==='function'&&triggerHaptic('light')}catch(e){}try{window.nxModalClose&&window.nxModalClose()}catch(e){}flash();});
   }
   window.nxElegirModo=openModes;
   // ── desafío del día: el mismo para todos, 3 intentos, se comparte ──
   const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  function dailyDef(){const k=dk();let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const mode=h%3===0?'penales':'clasico';
-    const target=mode==='penales'?[3,4,4,5][(h>>>3)%4]:[450,600,600,750,900][(h>>>3)%5];return {k,mode,target,n:k.slice(8)+'/'+k.slice(5,7)};}
+  function dailyDef(){const k=dk();let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const mode='clasico';
+    const target=[450,600,600,750,900][(h>>>3)%5];return {k,mode,target,n:k.slice(8)+'/'+k.slice(5,7)};}
   const DST='nx_daily_v1';const dGet=()=>{try{const o=JSON.parse(localStorage.getItem(DST)||'{}');return o.k===dailyDef().k?o:{k:dailyDef().k,tries:0,best:0,done:0,scores:[]}}catch(e){return {k:dailyDef().k,tries:0,best:0,done:0,scores:[]}}};
   const dSet=o=>{try{localStorage.setItem(DST,JSON.stringify(o))}catch(e){}};
   let dailyActive=false,dailyShareNext=false;

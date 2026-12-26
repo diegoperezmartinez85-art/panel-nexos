@@ -1,5 +1,5 @@
 /* Copa Nexos service worker: juego siempre fresco si hay red, funciona sin red, audios en caché */
-const V = 'cup-v1.9.6';
+const V = 'cup-v1.9.7';
 const SHELL = ['onlinecup.html', 'cup-manifest.json', 'cup-icon2-192.png', 'cup-icon2-512.png', 'cup-icon2-180.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();

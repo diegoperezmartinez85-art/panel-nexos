@@ -301,6 +301,7 @@
     if(!m)return;
     lockPlayer();document.body.classList.add('nxc-lock');
     const s=SIT[m.k];active={m,s,t0:Date.now()};
+    window.__nxBigMatch=!!(m.final||m.cl||m.wc);window.__nxKitCols=()=>{const k=m.self?natKit(C.nac):clubKit(club(C.club));return [k[1],k[2]];};
     window.__nxCareerDiff=diffFor(m);
     close();
     try{window.nxModalClose&&nxModalClose()}catch(e){}
@@ -458,7 +459,7 @@
     if(C.conv){C.phase='seleccion';C.sel={i:0};}else C.phase='fin';
     return ex;
   }
-  function result(m,win,g,opt){opt=opt||{};
+  function result(m,win,g,opt){opt=opt||{};window.__nxBigMatch=false;window.__nxKitCols=null;
     if(opt.inj&&C.inj>0)C.inj--;
     const gain=opt.inj?0:opt.sim?(win?1:-1):win?(m.final?6:m.cl?4:3):-1;C.v=Math.max(30,Math.min(99,C.v+gain));
     const pay=Math.round((win?Math.round((15+C.tier*10)*(m.final?2:m.cl?1.5:1)):5)*(opt.sim||opt.inj?.5:1));coins(pay);FAN(win?(m.cl?6:2):(m.cl?-6:-2));if(m.slot)m.slot.done=1;
